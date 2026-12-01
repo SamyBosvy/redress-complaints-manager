@@ -57,3 +57,5 @@
 - Fonts are bundled locally with Latin and Latin-extended coverage; never load third-party font hosts. Why: keep visitors’ IP addresses private.
 - Privacy server actions require a validated active organisation ID and an active Org Admin membership in that organisation. Why: multi-firm users must never inherit another firm’s permissions.
 - Platform hints share device.ts; public validation summaries share field IDs and localized issue mapping. Why: consistent cross-device behavior and accessible error navigation.
+- Triage copilot (complaint_triage) is advisory: rows are inserted only by the authenticated assessMessage server function after a role check and redaction; people may only record a decision once. Keyword rules can only make an AI verdict stricter (explicit complaints, escalation and vulnerability always need a person). AI runs only when the Org Admin enables copilot_enabled and ANTHROPIC_API_KEY is set. Why: no automated complaint decisions and no customer text leaves Redress without opt-in.
+- Migration 0042 was applied directly and recorded in drizzle.__drizzle_migrations; it is written to be safe to re-run. Why: built outside Lovable's agent.

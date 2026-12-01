@@ -2,8 +2,8 @@ import { AccessibleField } from '@/components/accessible-field';
 import { TEST_COMPLAINT } from '@/lib/onboarding';
 import { DuplicateWarning, useDuplicateWarning } from '@/components/customer-history';
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,7 +18,10 @@ import { COUNTRIES } from "@/lib/countries";
 import { CATEGORIES, CHANNELS, LANGUAGES, PRODUCTS, countriesQuery, membersQuery } from "@/lib/complaints";
 
 export const Route = createFileRoute("/_authenticated/app/new")({
-  validateSearch: (search:Record<string,unknown>):{test?:boolean} => search['test']===true||search['test']==='true'?{test:true}:{},
+  validateSearch: (search:Record<string,unknown>):{test?:boolean;triage?:string} => ({
+    ...(search['test']===true||search['test']==='true'?{test:true}:{}),
+    ...(typeof search['triage']==='string'&&/^[0-9a-f-]{36}$/i.test(search['triage'])?{triage:search['triage']}:{}),
+  }),
   loader: async ({ context }) => {
     const m = await context.queryClient.ensureQueryData(membershipQuery);
     await Promise.all([
@@ -61,7 +64,18 @@ function NewComplaint() {
   const { data: members } = useSuspenseQuery(membersQuery(orgId));
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const test = Route.useSearch().test === true;
+  const search = Route.useSearch();
+  const test = search.test === true;
+  const triageId = search.triage;
+  const { data: triage } = useQuery({
+    queryKey: ['triage-prefill', triageId],
+    enabled: !!triageId,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('complaint_triage').select('id,channel,language,message_redacted,suggested_product,suggested_category,vulnerability_signals,decision').eq('id', triageId!).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
   const [busy, setBusy] = useState(false);
   const [v, setV] = useState({
     received_at: nowLocal(), channel: "", country_code: countries.length === 1 ? countries[0]!.country_code : "",
@@ -70,6 +84,21 @@ function NewComplaint() {
     assigned_to: m.role === "agent" ? m.user.id : "none", priority: "standard",
   });
   const set = (k: keyof typeof v) => (val: string | boolean) => setV((p) => ({ ...p, [k]: val }));
+  const [prefilled, setPrefilled] = useState<string | null>(null);
+  useEffect(() => {
+    if (!triage || prefilled === triage.id || triage.decision !== 'pending') return;
+    const signals = Array.isArray(triage.vulnerability_signals) ? triage.vulnerability_signals : [];
+    setV(p => ({
+      ...p,
+      channel: triage.channel,
+      language: triage.language,
+      product: triage.suggested_product ?? p.product,
+      category: triage.suggested_category ?? p.category,
+      summary: triage.message_redacted.slice(0, 10000),
+      vulnerable: p.vulnerable || signals.length > 0,
+    }));
+    setPrefilled(triage.id);
+  }, [triage, prefilled]);
   const duplicateLookup = useDuplicateWarning(orgId, { customerRef: v.customer_ref, email: v.complainant_email });
 
   if (m.role === "read_only") return <p className="text-muted-foreground">Read-only users cannot log complaints.</p>;
@@ -89,9 +118,14 @@ function NewComplaint() {
       vulnerable: d.vulnerable,
       product: d.product, category: d.category, summary: d.summary, desired_outcome: d.desired_outcome || null,
       assigned_to: d.assigned_to === "none" ? null : d.assigned_to, priority: d.priority,
-    }).select("reference").single();
+    }).select("id,reference").single();
     setBusy(false);
     if (error) { toast.error(error.message); return; }
+    if (prefilled) {
+      const { error: linkError } = await supabase.from("complaint_triage").update({ decision: "logged", complaint_id: data.id }).eq("id", prefilled);
+      if (linkError) toast.error("The complaint was logged, but the triage record could not be linked.");
+      await qc.invalidateQueries({ queryKey: ["triage-history", orgId] });
+    }
     await qc.invalidateQueries({ queryKey: ["queue"] });
     await qc.invalidateQueries({ queryKey: ["setup-progress",orgId] });
     toast.success(`Complaint ${data.reference} logged.`);
@@ -104,6 +138,7 @@ function NewComplaint() {
     <form onSubmit={submit} className="mx-auto max-w-4xl">
       <h1 className="text-2xl font-semibold">New complaint</h1>
       <p className="mt-1 text-sm text-muted-foreground">Fields marked * are required. The reference and deadlines are set automatically.</p>
+      {prefilled && <p className="mt-2 rounded-md border bg-muted/40 p-3 text-sm">Pre-filled from triage. Check every field: identifiers were removed from the summary, so add the customer's details yourself.</p>}
 
       <Section title="Receipt">
         <F label="Date and time received *"><Input type="datetime-local" className="tabular" value={v.received_at} onChange={(e) => set("received_at")(e.target.value)} /></F>

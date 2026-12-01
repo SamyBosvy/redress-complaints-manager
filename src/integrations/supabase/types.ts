@@ -542,6 +542,90 @@ export type Database = {
           },
         ]
       }
+      complaint_triage: {
+        Row: {
+          ai_status: string
+          channel: Database["public"]["Enums"]["complaint_channel"]
+          complaint_id: string | null
+          confidence: number | null
+          created_at: string
+          created_by: string
+          decided_at: string | null
+          decided_by: string | null
+          decision: string
+          id: string
+          language: string
+          message_redacted: string
+          message_sha256: string
+          model: string | null
+          needs_person: boolean
+          needs_person_reasons: string[]
+          org_id: string
+          reasons: Json
+          redactions: Json
+          rule_signals: Json
+          suggested_category: Database["public"]["Enums"]["complaint_category"] | null
+          suggested_product: Database["public"]["Enums"]["complaint_product"] | null
+          suggested_root_cause_id: string | null
+          verdict: string
+          vulnerability_signals: Json
+        }
+        Insert: {
+          ai_status: string
+          channel: Database["public"]["Enums"]["complaint_channel"]
+          complaint_id?: string | null
+          confidence?: number | null
+          created_at?: string
+          created_by: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision?: string
+          id?: string
+          language: string
+          message_redacted: string
+          message_sha256: string
+          model?: string | null
+          needs_person?: boolean
+          needs_person_reasons?: string[]
+          org_id: string
+          reasons?: Json
+          redactions?: Json
+          rule_signals?: Json
+          suggested_category?: Database["public"]["Enums"]["complaint_category"] | null
+          suggested_product?: Database["public"]["Enums"]["complaint_product"] | null
+          suggested_root_cause_id?: string | null
+          verdict: string
+          vulnerability_signals?: Json
+        }
+        Update: {
+          ai_status?: string
+          channel?: Database["public"]["Enums"]["complaint_channel"]
+          complaint_id?: string | null
+          confidence?: number | null
+          created_at?: string
+          created_by?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision?: string
+          id?: string
+          language?: string
+          message_redacted?: string
+          message_sha256?: string
+          model?: string | null
+          needs_person?: boolean
+          needs_person_reasons?: string[]
+          org_id?: string
+          reasons?: Json
+          redactions?: Json
+          rule_signals?: Json
+          suggested_category?: Database["public"]["Enums"]["complaint_category"] | null
+          suggested_product?: Database["public"]["Enums"]["complaint_product"] | null
+          suggested_root_cause_id?: string | null
+          verdict?: string
+          vulnerability_signals?: Json
+        }
+        Relationships: []
+      }
       complaints: {
         Row: {
           ack_due: string | null
@@ -1173,6 +1257,7 @@ export type Database = {
       }
       organisations: {
         Row: {
+          copilot_enabled: boolean
           auto_assign_match_language: boolean
           auto_assign_mode: Database["public"]["Enums"]["auto_assign_mode"]
           auto_assign_sources: string[]
@@ -1198,6 +1283,7 @@ export type Database = {
           trial_ends_at: string
         }
         Insert: {
+          copilot_enabled?: boolean
           auto_assign_match_language?: boolean
           auto_assign_mode?: Database["public"]["Enums"]["auto_assign_mode"]
           auto_assign_sources?: string[]
@@ -1223,6 +1309,7 @@ export type Database = {
           trial_ends_at?: string
         }
         Update: {
+          copilot_enabled?: boolean
           auto_assign_match_language?: boolean
           auto_assign_mode?: Database["public"]["Enums"]["auto_assign_mode"]
           auto_assign_sources?: string[]
@@ -1909,6 +1996,7 @@ export type Database = {
       }
     }
     Functions: {
+      triage_retention_job: { Args: never; Returns: number }
       accept_org_invite: { Args: { _hash: string }; Returns: string }
       acknowledgement_on_time: {
         Args: { "": Database["public"]["Views"]["complaint_queue"]["Row"] }

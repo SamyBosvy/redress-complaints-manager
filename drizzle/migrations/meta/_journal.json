@@ -288,20 +288,6 @@
       "when": 1795141237331,
       "tag": "0040_cross_device_qa_access",
       "breakpoints": true
-    },
-    {
-      "idx": 41,
-      "version": "7",
-      "when": 1796159259915,
-      "tag": "0041_github_sync_check",
-      "breakpoints": true
-    },
-    {
-      "idx": 42,
-      "version": "7",
-      "when": 1796160242295,
-      "tag": "0042_complaint_triage",
-      "breakpoints": true
     }
   ]
 }

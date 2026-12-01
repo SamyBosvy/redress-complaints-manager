@@ -4,10 +4,10 @@ import type { AppRole } from './org';
 
 describe('app shell navigation visibility', () => {
   const cases: [AppRole, string[][]][] = [
-    ['org_admin', [['My day', 'Queue', 'Workload', 'Triage', 'New complaint', 'QA review'], ['Reports', 'Audit log'], ['Templates', 'Public form', 'Privacy & data', 'Settings']]],
-    ['complaints_manager', [['My day', 'Queue', 'Workload', 'Triage', 'New complaint', 'QA review'], ['Reports', 'Audit log'], ['Templates', 'Settings']]],
-    ['agent', [['My day', 'Queue', 'Triage', 'New complaint', 'QA review'], ['Templates']]],
-    ['qa_reviewer', [['My day', 'Queue', 'Workload', 'Triage', 'New complaint', 'QA review'], ['Templates']]],
+    ['org_admin', [['My day', 'Queue', 'Workload', 'New complaint', 'QA review'], ['Reports', 'Audit log'], ['Templates', 'Public form', 'Privacy & data', 'Settings']]],
+    ['complaints_manager', [['My day', 'Queue', 'Workload', 'New complaint', 'QA review'], ['Reports', 'Audit log'], ['Templates', 'Settings']]],
+    ['agent', [['My day', 'Queue', 'New complaint', 'QA review'], ['Templates']]],
+    ['qa_reviewer', [['My day', 'Queue', 'Workload', 'New complaint', 'QA review'], ['Templates']]],
     ['read_only', [['My day', 'Queue', 'Workload', 'QA review'], ['Reports', 'Audit log']]],
   ];
   it.each(cases)('keeps existing links and exposes role-scoped QA analytics for %s', (role, expected) => {

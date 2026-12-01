@@ -1,5 +1,7 @@
 # Redress roadmap
 
+- [ ] Triage copilot part 1: one managed migration, advisory redaction/rules/optional Lovable AI, role-scoped decisions and complaint prefill, organisation switch, privacy/retention and tests in UTC/Sydney.
+
 - [x] Board report: managed 0039 frozen issued snapshots/hash/version links, writer/issued-reader roles, shared report reads/projection/calculations, quarter/custom comparisons, aggregate-only data and small-cell suppression, Reports tab, commentary, PDF/CSV. All 922 tests passed in UTC and Australia/Sydney; automatic build clean; hosted policies and three guards verified. Multilingual 14-page sample PDF rendered and every page visually checked: no clipping/overlap found. Existing regulatory figures, billing/public form/email/notifications unchanged.
 - [ ] Board report signed-in draft/issue/readback, firm-logo and phone/dark verification — hosted auth has no users; protected Reports safely redirects to sign-in without runtime errors. Received-cohort and resolution definitions deliberately retain the existing regulatory pack's UTC/resolved basis, disclosed in methodology; commentary requires aggregate-only staff input.
 

@@ -486,6 +486,129 @@ export type Database = {
           },
         ]
       }
+      complaint_triage: {
+        Row: {
+          ai_status: string
+          channel: Database["public"]["Enums"]["complaint_channel"]
+          complaint_id: string | null
+          confidence: number
+          created_at: string
+          created_by: string
+          decided_at: string | null
+          decided_by: string | null
+          decision: string
+          id: string
+          language: string
+          message_redacted: string
+          message_sha256: string
+          needs_person: boolean
+          needs_person_reasons: string[]
+          org_id: string
+          reasons: NonNullable<Json>
+          redactions: NonNullable<Json>
+          rule_signals: NonNullable<Json>
+          suggested_category:
+            | Database["public"]["Enums"]["complaint_category"]
+            | null
+          suggested_product:
+            | Database["public"]["Enums"]["complaint_product"]
+            | null
+          suggested_root_cause_id: string | null
+          verdict: string
+          vulnerability_signals: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          ai_status: string
+          channel: Database["public"]["Enums"]["complaint_channel"]
+          complaint_id?: string | null
+          confidence: number
+          created_at?: string
+          created_by: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision?: string
+          id?: string
+          language: string
+          message_redacted: string
+          message_sha256: string
+          needs_person: boolean
+          needs_person_reasons?: string[]
+          org_id: string
+          reasons?: NonNullable<Json>
+          redactions?: NonNullable<Json>
+          rule_signals?: NonNullable<Json>
+          suggested_category?:
+            | Database["public"]["Enums"]["complaint_category"]
+            | null
+          suggested_product?:
+            | Database["public"]["Enums"]["complaint_product"]
+            | null
+          suggested_root_cause_id?: string | null
+          verdict: string
+          vulnerability_signals?: NonNullable<Json>
+        }
+        Update: {
+          ai_status?: string
+          channel?: Database["public"]["Enums"]["complaint_channel"]
+          complaint_id?: string | null
+          confidence?: number
+          created_at?: string
+          created_by?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision?: string
+          id?: string
+          language?: string
+          message_redacted?: string
+          message_sha256?: string
+          needs_person?: boolean
+          needs_person_reasons?: string[]
+          org_id?: string
+          reasons?: NonNullable<Json>
+          redactions?: NonNullable<Json>
+          rule_signals?: NonNullable<Json>
+          suggested_category?:
+            | Database["public"]["Enums"]["complaint_category"]
+            | null
+          suggested_product?:
+            | Database["public"]["Enums"]["complaint_product"]
+            | null
+          suggested_root_cause_id?: string | null
+          verdict?: string
+          vulnerability_signals?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "complaint_triage_complaint_id_fkey"
+            columns: ["complaint_id"]
+            isOneToOne: false
+            referencedRelation: "complaint_queue"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "complaint_triage_complaint_id_fkey"
+            columns: ["complaint_id"]
+            isOneToOne: false
+            referencedRelation: "complaints"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "complaint_triage_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "complaint_triage_suggested_root_cause_id_fkey"
+            columns: ["suggested_root_cause_id"]
+            isOneToOne: false
+            referencedRelation: "root_causes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       complaint_vulnerability: {
         Row: {
           adjustments: string[]
@@ -1198,6 +1321,7 @@ export type Database = {
           auto_assign_sources: string[]
           base_currency: string
           complaints_email: string | null
+          copilot_enabled: boolean
           created_at: string
           created_by: string
           firm_address: string
@@ -1224,6 +1348,7 @@ export type Database = {
           auto_assign_sources?: string[]
           base_currency?: string
           complaints_email?: string | null
+          copilot_enabled?: boolean
           created_at?: string
           created_by: string
           firm_address?: string
@@ -1249,6 +1374,7 @@ export type Database = {
           auto_assign_sources?: string[]
           base_currency?: string
           complaints_email?: string | null
+          copilot_enabled?: boolean
           created_at?: string
           created_by?: string
           firm_address?: string
@@ -2198,6 +2324,20 @@ export type Database = {
         }
         Returns: string
       }
+      reserve_triage: {
+        Args: {
+          _assessment: Json
+          _channel: Database["public"]["Enums"]["complaint_channel"]
+          _hash: string
+          _language: string
+          _message: string
+          _org: string
+          _redactions: Json
+          _rules: Json
+          _user: string
+        }
+        Returns: string
+      }
       resolve_rule_set: {
         Args: { _country: string; _org: string; _product: string }
         Returns: string
@@ -2234,6 +2374,10 @@ export type Database = {
       transfer_org_admin: {
         Args: { _member: string; _org: string }
         Returns: undefined
+      }
+      triage_retention_job: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       valid_time_zone: { Args: { _zone: string }; Returns: boolean }
       withdraw_reopen_request: {

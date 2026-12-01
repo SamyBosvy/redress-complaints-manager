@@ -57,3 +57,4 @@
 - Fonts are bundled locally with Latin and Latin-extended coverage; never load third-party font hosts. Why: keep visitors’ IP addresses private.
 - Privacy server actions require a validated active organisation ID and an active Org Admin membership in that organisation. Why: multi-firm users must never inherit another firm’s permissions.
 - Platform hints share device.ts; public validation summaries share field IDs and localized issue mapping. Why: consistent cross-device behavior and accessible error navigation.
+- Triage persists redacted rules under atomic rate-limit locks before optional Gateway inference; clients only make final decisions. Why: prevent identifier disclosure, concurrent quota bypass and automated complaint handling.

@@ -16,18 +16,22 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { membershipQuery, useMembership } from "@/lib/org";
 import { COUNTRIES } from "@/lib/countries";
 import { CATEGORIES, CHANNELS, LANGUAGES, PRODUCTS, countriesQuery, membersQuery } from "@/lib/complaints";
+import {triagePrefillQuery,decideTriage} from '@/lib/triage-query';
 
 export const Route = createFileRoute("/_authenticated/app/new")({
-  validateSearch: (search:Record<string,unknown>):{test?:boolean} => search['test']===true||search['test']==='true'?{test:true}:{},
-  loader: async ({ context }) => {
+  validateSearch: (search:Record<string,unknown>):{test?:boolean;triage?:string} => ({...(search['test']===true||search['test']==='true'?{test:true}:{}),...(z.string().uuid().safeParse(search['triage']).success?{triage:String(search['triage'])}:{})}),
+  loaderDeps:({search})=>({triage:search.triage}),
+  loader: async ({ context,deps }) => {
     const m = await context.queryClient.ensureQueryData(membershipQuery);
+    if(!m?.org)throw new Error('Select an organisation.');
     await Promise.all([
-      context.queryClient.ensureQueryData(countriesQuery(m!.org!.id)),
-      context.queryClient.ensureQueryData(membersQuery(m!.org!.id)),
+      context.queryClient.ensureQueryData(countriesQuery(m.org.id)),
+      context.queryClient.ensureQueryData(membersQuery(m.org.id)),
     ]);
+    return {triage:deps.triage?await context.queryClient.ensureQueryData(triagePrefillQuery(m.org.id,deps.triage)):null};
   },
   head: () => ({ meta: [{ title: "New complaint — Redress" }, { name: "description", content: "Log a customer complaint for your firm." }, { property: "og:title", content: "New complaint — Redress" }, { property: "og:description", content: "Log a customer complaint for your firm." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
-  component: NewComplaint,
+  component: ()=><NewComplaint key={Route.useSearch().triage??'manual'}/>,
 });
 
 const schema = z.object({
@@ -62,11 +66,13 @@ function NewComplaint() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const test = Route.useSearch().test === true;
+  const triage=Route.useLoaderData().triage;
+  const [saved,setSaved]=useState<{id:string;reference:string}|null>(null);
   const [busy, setBusy] = useState(false);
   const [v, setV] = useState({
-    received_at: nowLocal(), channel: "", country_code: countries.length === 1 ? countries[0]!.country_code : "",
-    language: "en", complainant_name: test?TEST_COMPLAINT.complainant_name:"", complainant_email: "", complainant_phone: "", customer_ref: test?TEST_COMPLAINT.customer_ref:"",
-    vulnerable: false, product: "", category: "", summary: test?TEST_COMPLAINT.summary:"", desired_outcome: "",
+    received_at: nowLocal(), channel: triage?.channel??"", country_code: countries.length === 1 ? countries[0]?.country_code??'' : "",
+    language: triage?.language??"en", complainant_name: test?TEST_COMPLAINT.complainant_name:"", complainant_email: "", complainant_phone: "", customer_ref: test?TEST_COMPLAINT.customer_ref:"",
+    vulnerable: Array.isArray(triage?.vulnerability_signals)&&triage.vulnerability_signals.length>0, product: triage?.suggested_product??"", category: triage?.suggested_category??"", summary: triage?.message_redacted??(test?TEST_COMPLAINT.summary:""), desired_outcome: "",
     assigned_to: m.role === "agent" ? m.user.id : "none", priority: "standard",
   });
   const set = (k: keyof typeof v) => (val: string | boolean) => setV((p) => ({ ...p, [k]: val }));
@@ -76,6 +82,7 @@ function NewComplaint() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if(saved&&triage){setBusy(true);try{await decideTriage(orgId,triage.id,'logged',saved.id);await finish(saved.reference);}catch{toast.error(`Complaint ${saved.reference} is saved. Retry to record the triage link; do not log it again.`);}finally{setBusy(false);}return;}
     const p = schema.safeParse(v);
     if (!p.success) { toast.error(p.error.issues[0]?.message ?? "Check the form"); return; }
     setBusy(true);
@@ -89,12 +96,17 @@ function NewComplaint() {
       vulnerable: d.vulnerable,
       product: d.product, category: d.category, summary: d.summary, desired_outcome: d.desired_outcome || null,
       assigned_to: d.assigned_to === "none" ? null : d.assigned_to, priority: d.priority,
-    }).select("reference").single();
+    }).select("id,reference").single();
     setBusy(false);
     if (error) { toast.error(error.message); return; }
+    if(triage){setSaved(data);setBusy(true);try{await decideTriage(orgId,triage.id,'logged',data.id);}catch{toast.error(`Complaint ${data.reference} is saved. Retry to record the triage link; do not log it again.`);setBusy(false);return;}setBusy(false);}
+    await finish(data.reference);
+  }
+  async function finish(reference:string){
     await qc.invalidateQueries({ queryKey: ["queue"] });
     await qc.invalidateQueries({ queryKey: ["setup-progress",orgId] });
-    toast.success(`Complaint ${data.reference} logged.`);
+    await qc.invalidateQueries({queryKey:['triage',orgId]});
+    toast.success(`Complaint ${reference} logged.`);
     navigate({ to: "/app" });
   }
 
@@ -104,6 +116,8 @@ function NewComplaint() {
     <form onSubmit={submit} className="mx-auto max-w-4xl">
       <h1 className="text-2xl font-semibold">New complaint</h1>
       <p className="mt-1 text-sm text-muted-foreground">Fields marked * are required. The reference and deadlines are set automatically.</p>
+      {triage&&<p role="note" className="mt-4 border-l-4 border-primary bg-primary/5 p-3 text-sm">Prefilled from an advisory triage assessment. Add the customer’s details and check all suggestions before saving.{triage.message_redacted.length>10000&&' Shorten the summary to the existing 10,000-character limit before saving.'}</p>}
+      {saved&&<p role="alert" className="mt-3 text-sm">Complaint {saved.reference} has already been saved. Retry only records its triage link.</p>}
 
       <Section title="Receipt">
         <F label="Date and time received *"><Input type="datetime-local" className="tabular" value={v.received_at} onChange={(e) => set("received_at")(e.target.value)} /></F>
@@ -142,7 +156,7 @@ function NewComplaint() {
       <DuplicateWarning lookup={duplicateLookup} />
       <div className="mt-6 flex justify-end gap-2">
         <Button type="button" variant="ghost" onClick={() => navigate({ to: "/app" })}>Cancel</Button>
-        <Button type="submit" disabled={busy}>Log complaint</Button>
+        <Button type="submit" disabled={busy}>{saved?'Retry triage link':'Log complaint'}</Button>
       </div>
     </form>
   );

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { hasAdrBlock, mergeTemplate, statusAfterLetter, caseMergeValues, unknownPlaceholders, insertAtCursor, MERGE_FIELDS, MERGE_GROUPS, SAMPLE_VALUES } from "./letters";
+import { adrScheme, adrReferralText, adrReferralLanguageIssue, FOS_REFERRAL, FSPO_REFERRAL } from "./letters";
 import { composerGroups, choiceValue, parseChoice, letterTypeLabel, needsAdrBlock, validateLetterTypeName } from "./letters";
 import { withLetterTypeNames } from "./privacy";
 
@@ -84,5 +85,31 @@ describe('custom letter types', () => {
   it('adds the custom type name to exported letters', () => {
     expect(withLetterTypeNames([{ id: '1', custom_type_id: 'a' }, { id: '2', custom_type_id: null }], [{ id: 'a', name: 'Account statement' }]))
       .toEqual([{ id: '1', custom_type_id: 'a', custom_type_name: 'Account statement' }, { id: '2', custom_type_id: null, custom_type_name: null }]);
+  });
+  it('picks referral wording from the configured ADR body', () => {
+    expect(adrScheme('Financial Ombudsman Service')).toBe('fos');
+    expect(adrScheme('FOS')).toBe('fos');
+    expect(adrScheme('Financial Services and Pensions Ombudsman')).toBe('fspo');
+    expect(adrScheme('FSPO (Ireland)')).toBe('fspo');
+    expect(adrScheme('Médiateur de l\'AMF')).toBe('generic');
+    expect(adrScheme('')).toBe('generic');
+    expect(adrReferralText('Financial Ombudsman Service', 'old@example.com')).toBe(FOS_REFERRAL);
+    expect(FOS_REFERRAL).toContain('within six months of the date of this letter');
+    expect(FOS_REFERRAL).toContain('Exchange Tower, London E14 9SR');
+    expect(adrReferralText('FSPO', '')).toBe(FSPO_REFERRAL);
+    expect(FSPO_REFERRAL).toContain('Lincoln House, Lincoln Place, Dublin 2, D02 VH29');
+    expect(adrReferralText('Arbitro Bancario Finanziario', 'www.arbitrobancariofinanziario.it')).toBe('If you are not satisfied with our response, you may refer your complaint to Arbitro Bancario Finanziario free of charge. Contact: www.arbitrobancariofinanziario.it.');
+    expect(adrReferralText('KNF', '')).toBe('If you are not satisfied with our response, you may refer your complaint to KNF free of charge.');
+  });
+  it('leaves {adr_referral} visible when no ADR body is set and merges it per case', () => {
+    expect(mergeTemplate('{adr_referral}', caseMergeValues({}, { firm: 'F' }))).toBe('{adr_referral}');
+    expect(mergeTemplate('A\n\n{adr_referral}', caseMergeValues({}, { firm: 'F', adrName: 'FSPO' }))).toBe('A\n\n' + FSPO_REFERRAL);
+  });
+  it('accepts {adr_referral} as the ADR block and limits it to English templates', () => {
+    expect(hasAdrBlock('x {adr_referral}')).toBe(true);
+    expect(hasAdrBlock('x {adr_body_name}')).toBe(false);
+    expect(adrReferralLanguageIssue('{adr_referral}', 'en')).toBeNull();
+    expect(adrReferralLanguageIssue('{adr_referral}', 'fr')).toContain('English wording');
+    expect(adrReferralLanguageIssue('{adr_body_name} {adr_body_contact}', 'fr')).toBeNull();
   });
 });

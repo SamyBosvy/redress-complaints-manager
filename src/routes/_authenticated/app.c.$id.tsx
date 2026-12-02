@@ -38,7 +38,7 @@ import { membershipQuery, useMembership } from "@/lib/org";
 import { COUNTRIES } from "@/lib/countries";
 import { letterTemplateFor } from "@/lib/template-language";
 import { CATEGORIES, CHANNELS, LANGUAGES, PRODUCTS, STATUSES, countriesQuery, membersQuery, type Status } from "@/lib/complaints";
-import { CUSTOM_LETTER_NOTE, caseMergeValues, composerGroups, formatDate, hasAdrBlock, isFinal, letterTypeLabel, mergeTemplate, needsAdrBlock, parseChoice, statusAfterLetter, type CustomLetterType } from "@/lib/letters";
+import { CUSTOM_LETTER_NOTE, adrScheme, caseMergeValues, composerGroups, formatDate, hasAdrBlock, isFinal, letterTypeLabel, mergeTemplate, needsAdrBlock, parseChoice, statusAfterLetter, type CustomLetterType } from "@/lib/letters";
 import { customLetterTypesQuery } from "@/lib/custom-letter-types";
 import { SelectGroup, SelectLabel } from "@/components/ui/select";
 import { templatesQuery } from "./app.templates";
@@ -390,6 +390,7 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
           {finalBlocked && <p className="text-sm text-warning">A final response cannot be re-sent while awaiting QA or after it has been sent.</p>}
           {adrMissing && <p className="text-sm text-warning">This {kind === "custom" ? "letter" : "final response"} template has no ADR referral block.</p>}
           {!adr?.adr_name && isFinal(kind) && <p className="text-sm text-warning">No ADR body is set for this customer's country.</p>}
+          {adrScheme(adr?.adr_name) === "fos" && isFinal(kind) && <p className="text-sm text-warning">Enclose the Financial Ombudsman Service consumer leaflet with this final response.</p>}
           <Input aria-label="Letter subject" value={subject} onChange={(e) => setSubject(e.target.value)} />
           <Textarea aria-label="Letter body" rows={14} value={body} onChange={(e) => setBody(e.target.value)} />
           {kind === "holding" && (

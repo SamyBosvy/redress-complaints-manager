@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { membershipQuery, useMembership } from "@/lib/org";
 import { englishStarter, languageLabel } from "@/lib/template-language";
 import { LANGUAGES, countriesQuery, membersQuery } from "@/lib/complaints";
-import { MERGE_GROUPS, MERGE_LABELS, SAMPLE_VALUES, caseMergeValues, mergeTemplate, unknownPlaceholders, insertAtCursor, type MergeValues, TEMPLATE_KINDS, hasAdrBlock, BUILT_IN_KINDS, choiceValue, parseChoice, needsAdrBlock, letterTypeLabel } from "@/lib/letters";
+import { MERGE_GROUPS, MERGE_LABELS, SAMPLE_VALUES, caseMergeValues, mergeTemplate, unknownPlaceholders, insertAtCursor, type MergeValues, TEMPLATE_KINDS, hasAdrBlock, adrReferralLanguageIssue, BUILT_IN_KINDS, choiceValue, parseChoice, needsAdrBlock, letterTypeLabel } from "@/lib/letters";
 import { customLetterTypesQuery } from "@/lib/custom-letter-types";
 import { LetterTypes } from "@/components/letter-types";
 import { rootCausesQuery, rootCauseLabel } from '@/lib/root-causes';
@@ -85,8 +85,9 @@ function Templates() {
   }});
   const unknown=unknownPlaceholders(subject+'\n'+body);
   const missingAdr=needsAdrBlock(kind,customType)&&!hasAdrBlock(body);
+  const referralLanguage=adrReferralLanguageIssue(subject+'\n'+body,lang);
   const archivedNew=!current&&Boolean(customType?.archived_at);
-  const valid=unknown.length===0&&!missingAdr&&!archivedNew;
+  const valid=unknown.length===0&&!missingAdr&&!archivedNew&&!referralLanguage;
   async function save() {
     if(!canEdit||!valid||busy)return;
     setBusy(true);
@@ -154,7 +155,7 @@ function Templates() {
           {missingAdr && (
             <div className="mt-4 flex gap-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm">
               <AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0 text-warning" />
-              {kind==='custom'?'This letter type requires':'Final responses must include'} the ADR referral block with {"{adr_body_name}"} and {"{adr_body_contact}"}.
+              {kind==='custom'?'This letter type requires':'Final responses must include'} the ADR referral block: {"{adr_referral}"}, or {"{adr_body_name}"} and {"{adr_body_contact}"}.
             </div>
           )}
           <div className="mt-5 grid min-w-0 gap-6 xl:grid-cols-2"><section className="min-w-0"><div className="space-y-1.5">
@@ -166,6 +167,8 @@ function Templates() {
             <Textarea id="template-body" ref={bodyRef} onFocus={()=>{target.current='body';}} aria-invalid={unknown.length>0} rows={16} className="font-mono text-sm" value={body} disabled={!canEdit} onChange={(e) => setBody(e.target.value)} />
           </div>
           <p className="mt-2 text-xs text-muted-foreground">{subject.length+body.length} characters · {body.split('\n').length} lines{dirty?' · Unsaved changes':''}</p>
+          {referralLanguage&&<p role="alert" className="mt-3 text-sm text-destructive">{referralLanguage}</p>}
+          {needsAdrBlock(kind,customType)&&lang==='en'&&<p className="mt-3 text-xs text-muted-foreground">{"{adr_referral}"} picks the wording for the customer's ombudsman: the FCA's DISP 1 Annex 3 wording for the Financial Ombudsman Service (six-month limit, not waived), the FSPO's details for Ireland, or a general referral for other ADR bodies.</p>}
           {unknown.length>0&&<p role="alert" className="mt-3 text-sm text-destructive">Unknown fields: {unknown.map(f=>`{${f}}`).join(', ')}. Correct these before saving.</p>}
           {canEdit&&<div className="mt-4"><Button disabled={!valid||busy} onClick={save}>{busy?'Saving…':'Save template'}</Button></div>}
           <aside className="mt-6 border-t pt-4"><Label htmlFor="merge-search">Merge fields</Label><Input id="merge-search" placeholder="Search fields…" value={fieldSearch} onChange={e=>setFieldSearch(e.target.value)}/>

@@ -52,7 +52,7 @@ export function validateLetterTypeName(name: string, others: readonly { id: stri
 
 export const MERGE_FIELDS = [
   "customer_name", "reference", "date_received", "final_deadline",
-  "adr_body_name", "adr_body_contact", "agent_name", "firm_name",
+  "adr_body_name", "adr_body_contact", "adr_referral", "agent_name", "firm_name",
   "complainant_first_name", "customer_ref", "product", "category", "date_of_letter", "ack_deadline", "days_to_final", "complaint_summary", "outcome", "root_cause", "redress_amount", "firm_address", "firm_complaints_email", "agent_email",
 ] as const;
 export type MergeValues = Partial<Record<(typeof MERGE_FIELDS)[number], string>>;
@@ -61,9 +61,9 @@ export const MERGE_GROUPS = {
   Complaint: ['reference', 'product', 'category', 'complaint_summary', 'agent_name', 'agent_email'],
   Deadlines: ['date_received', 'date_of_letter', 'ack_deadline', 'final_deadline', 'days_to_final'],
   Outcome: ['outcome', 'root_cause', 'redress_amount'],
-  'Firm/ADR': ['firm_name', 'firm_address', 'firm_complaints_email', 'adr_body_name', 'adr_body_contact'],
+  'Firm/ADR': ['firm_name', 'firm_address', 'firm_complaints_email', 'adr_body_name', 'adr_body_contact', 'adr_referral'],
 } satisfies Record<string, readonly (keyof MergeValues)[]>;
-export const SAMPLE_VALUES: MergeValues = { customer_name: 'Anna Kowalska', complainant_first_name: 'Anna', customer_ref: 'CUS-1042', reference: 'RDR-2026-000123', product: 'Credit transfer', category: 'Fees and charges', complaint_summary: 'An unexpected fee was charged for a transfer.', agent_name: 'Alex Martin', agent_email: 'alex@example.com', date_received: '02 Nov 2026', date_of_letter: '16 Nov 2026', ack_deadline: '09 Nov 2026', final_deadline: '23 Nov 2026', days_to_final: '5', outcome: 'Upheld', root_cause: 'Incorrect fees applied', redress_amount: 'EUR 25.00', firm_name: 'Example Payments', firm_address: '10 Example Street\nParis, France', firm_complaints_email: 'complaints@example.com', adr_body_name: 'Example ADR body', adr_body_contact: 'adr@example.com' };
+export const SAMPLE_VALUES: MergeValues = { customer_name: 'Anna Kowalska', complainant_first_name: 'Anna', customer_ref: 'CUS-1042', reference: 'RDR-2026-000123', product: 'Credit transfer', category: 'Fees and charges', complaint_summary: 'An unexpected fee was charged for a transfer.', agent_name: 'Alex Martin', agent_email: 'alex@example.com', date_received: '02 Nov 2026', date_of_letter: '16 Nov 2026', ack_deadline: '09 Nov 2026', final_deadline: '23 Nov 2026', days_to_final: '5', outcome: 'Upheld', root_cause: 'Incorrect fees applied', redress_amount: 'EUR 25.00', firm_name: 'Example Payments', firm_address: '10 Example Street\nParis, France', firm_complaints_email: 'complaints@example.com', adr_body_name: 'Example ADR body', adr_body_contact: 'adr@example.com', adr_referral: 'If you are not satisfied with our response, you may refer your complaint to Example ADR body free of charge. Contact: adr@example.com.' };
 export const MERGE_LABELS = Object.fromEntries(MERGE_FIELDS.map(f => [f, f.replaceAll('_', ' ').replace(/^./, c => c.toUpperCase())])) as Record<keyof MergeValues, string>;
 export function unknownPlaceholders(text: string) {
   return [...new Set([...text.matchAll(/\{([^{}\s]+)\}/g)].map(m => m[1]).filter(k => !MERGE_FIELDS.some(f => f === k)))];
@@ -77,7 +77,43 @@ export function caseMergeValues(c: Partial<QueueRow>, context: { firm: string; a
   const language = context.language ?? c.language ?? 'en';
   const locale = ({ en: 'en-GB', fr: 'fr-FR', es: 'es-ES', pt: 'pt-PT', pl: 'pl-PL', nl: 'nl-NL' } as Record<string, string>)[language] ?? 'en-GB';
   const date = (value?: string | null) => value ? formatDate(value) : '';
-  return { customer_name: c.complainant_name ?? '', complainant_first_name: c.complainant_name?.trim().split(/\s+/)[0] ?? '', customer_ref: c.customer_ref ?? '', reference: c.reference ?? '', product: c.product ? PRODUCTS[c.product] : '', category: c.category ? CATEGORIES[c.category] : '', complaint_summary: c.summary ?? '', date_received: date(c.received_at), date_of_letter: formatDate((context.date ?? new Date()).toISOString()), ack_deadline: date(c.ack_due), final_deadline: date(context.extended || c.holding_sent_at ? c.extended_due : c.final_due), days_to_final: c.days_left == null ? '' : String(c.days_left), outcome: c.outcome?.replaceAll('_', ' ').replace(/^./, x => x.toUpperCase()) ?? '', root_cause: context.rootCause ?? c.root_cause_category ?? '', redress_amount: c.redress_amount != null && c.redress_currency ? new Intl.NumberFormat(locale, { style: 'currency', currency: c.redress_currency, currencyDisplay: 'code' }).format(c.redress_amount) : '', firm_name: context.firm, firm_address: context.address ?? '', firm_complaints_email: context.firmEmail ?? '', agent_name: context.agent ?? '', agent_email: context.agentEmail ?? '', adr_body_name: context.adrName ?? '', adr_body_contact: context.adrContact ?? '' };
+  return { customer_name: c.complainant_name ?? '', complainant_first_name: c.complainant_name?.trim().split(/\s+/)[0] ?? '', customer_ref: c.customer_ref ?? '', reference: c.reference ?? '', product: c.product ? PRODUCTS[c.product] : '', category: c.category ? CATEGORIES[c.category] : '', complaint_summary: c.summary ?? '', date_received: date(c.received_at), date_of_letter: formatDate((context.date ?? new Date()).toISOString()), ack_deadline: date(c.ack_due), final_deadline: date(context.extended || c.holding_sent_at ? c.extended_due : c.final_due), days_to_final: c.days_left == null ? '' : String(c.days_left), outcome: c.outcome?.replaceAll('_', ' ').replace(/^./, x => x.toUpperCase()) ?? '', root_cause: context.rootCause ?? c.root_cause_category ?? '', redress_amount: c.redress_amount != null && c.redress_currency ? new Intl.NumberFormat(locale, { style: 'currency', currency: c.redress_currency, currencyDisplay: 'code' }).format(c.redress_amount) : '', firm_name: context.firm, firm_address: context.address ?? '', firm_complaints_email: context.firmEmail ?? '', agent_name: context.agent ?? '', agent_email: context.agentEmail ?? '', adr_body_name: context.adrName ?? '', adr_body_contact: context.adrContact ?? '', adr_referral: adrReferralText(context.adrName, context.adrContact) };
+}
+
+/** Which referral wording applies, from the ADR body the firm configured for the customer's country. */
+export type AdrScheme = "fos" | "fspo" | "generic";
+export function adrScheme(name?: string | null): AdrScheme {
+  const n = (name ?? "").trim();
+  if (/financial services (and|&) pensions ombudsman|\bfspo\b/i.test(n)) return "fspo";
+  if (/financial ombudsman service|\bfos\b/i.test(n)) return "fos";
+  return "generic";
+}
+/** Official contact details, checked against fspo.ie/contact and financial-ombudsman.org.uk/contact-us (Dec 2026). */
+export const FSPO_CONTACT = "Lincoln House, Lincoln Place, Dublin 2, D02 VH29, by phone on +353 1 567 7000, by email at info@fspo.ie or online at www.fspo.ie";
+export const FOS_CONTACT = "Exchange Tower, London E14 9SR, by phone on 0800 023 4567, by email at complaint.info@financial-ombudsman.org.uk or online at www.financial-ombudsman.org.uk";
+/** UK: FCA DISP 1 Annex 3 wording (1), used when the firm does not consent to waive the six-month time limit. */
+export const FOS_REFERRAL = `You have the right to refer your complaint to the Financial Ombudsman Service, free of charge – but you must do so within six months of the date of this letter.
+
+If you do not refer your complaint in time, the Ombudsman will not have our permission to consider your complaint and so will only be able to do so in very limited circumstances. For example, if the Ombudsman believes that the delay was as a result of exceptional circumstances.
+
+You can contact the Financial Ombudsman Service at ${FOS_CONTACT}.`;
+/** Ireland: Consumer Protection Code — how and when to refer, and the Ombudsman's contact details. */
+export const FSPO_REFERRAL = `If you are not satisfied with our response, you have the right to refer your complaint to the Financial Services and Pensions Ombudsman (FSPO), free of charge. The FSPO is an independent body that deals with complaints about financial service providers.
+
+You can contact the FSPO at ${FSPO_CONTACT}.`;
+/** English referral paragraph for {adr_referral}; empty when no ADR body is set, so the placeholder stays visible. */
+export function adrReferralText(name?: string | null, contact?: string | null) {
+  const scheme = adrScheme(name);
+  if (scheme === "fos") return FOS_REFERRAL;
+  if (scheme === "fspo") return FSPO_REFERRAL;
+  const n = (name ?? "").trim();
+  if (!n) return "";
+  const c = (contact ?? "").trim();
+  return `If you are not satisfied with our response, you may refer your complaint to ${n} free of charge.${c ? ` Contact: ${c}.` : ""}`;
+}
+/** {adr_referral} is English wording, so only English templates may use it. */
+export function adrReferralLanguageIssue(text: string, language: string) {
+  return language !== "en" && text.includes("{adr_referral}") ? "{adr_referral} inserts English wording. In other languages, write the referral yourself with {adr_body_name} and {adr_body_contact}." : null;
 }
 
 export function isFinal(kind: TemplateKind) {
@@ -94,7 +130,7 @@ export function mergeTemplate(text: string, values: MergeValues) {
 
 /** Final responses must tell the customer about the ADR body. */
 export function hasAdrBlock(body: string) {
-  return body.includes("{adr_body_name}") && body.includes("{adr_body_contact}");
+  return body.includes("{adr_referral}") || (body.includes("{adr_body_name}") && body.includes("{adr_body_contact}"));
 }
 
 /** Status the complaint moves to when a letter of this kind is marked sent (null = no change).

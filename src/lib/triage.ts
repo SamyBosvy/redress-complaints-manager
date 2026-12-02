@@ -85,3 +85,21 @@ export async function optionalAi(enabled:boolean,call:()=>Promise<unknown>,redac
   if(!enabled)return {ai:null,status:'disabled' as const};
   try{return {ai:validateAi(await call(),redacted,roots),status:'ok' as const};}catch{return {ai:null,status:'error' as const};}
 }
+/** Copilot part 2: reasons an AI reply draft is not allowed. Empty means a draft may be generated. */
+export type ReplyCandidate={decision:string;needs_person:boolean;verdict:string;ai_status:string;vulnerability_signals:unknown;reply_draft:string|null};
+export function replyBlockers(row:ReplyCandidate,copilotEnabled:boolean) {
+  const blockers:string[]=[];
+  if(!copilotEnabled)blockers.push('AI is off for this firm.');
+  if(row.reply_draft!==null)blockers.push('A reply has already been drafted.');
+  if(row.decision!=='pending')blockers.push('This assessment has already been decided.');
+  if(row.verdict!=='not_complaint')blockers.push('Complaints and uncertain messages are always answered by a person.');
+  if(Array.isArray(row.vulnerability_signals)&&row.vulnerability_signals.length>0)blockers.push('Possible vulnerability: a person must reply.');
+  if(row.ai_status!=='ok')blockers.push('The AI assessment did not complete.');
+  if(row.needs_person)blockers.push('A person must handle this message.');
+  return [...new Set(blockers)];
+}
+export const aiReplySchema=z.object({body:z.string().trim().min(1).max(8000)}).strict();
+/** Generated text is re-redacted so the model cannot reintroduce identifiers. */
+export function validateReply(value:unknown) {
+  return redactMessage(aiReplySchema.parse(value).body).text;
+}

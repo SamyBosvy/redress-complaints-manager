@@ -58,3 +58,4 @@
 - Privacy server actions require a validated active organisation ID and an active Org Admin membership in that organisation. Why: multi-firm users must never inherit another firm’s permissions.
 - Platform hints share device.ts; public validation summaries share field IDs and localized issue mapping. Why: consistent cross-device behavior and accessible error navigation.
 - Triage persists redacted rules under atomic rate-limit locks before optional Gateway inference; clients only make final decisions. Why: prevent identifier disclosure, concurrent quota bypass and automated complaint handling.
+- Triage reply drafts (copilot part 2) are server-written once per pending assessment that needs no person (not a complaint, no vulnerability, AI ok); the DB check and triage_reply_guard enforce this and audit omits draft text. Nothing is sent automatically. Why: AI never answers complaints or vulnerable customers, and every reply is sent by a person.

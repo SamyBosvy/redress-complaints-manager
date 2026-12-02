@@ -10,8 +10,8 @@ import {Field,Pick} from '@/components/settings/controls';
 import {membershipQuery,useMembership} from '@/lib/org';
 import {CHANNELS,LANGUAGES,PRODUCTS,CATEGORIES} from '@/lib/complaints';
 import {pageHead} from '@/lib/settings';
-import {assessMessage} from '@/lib/triage.functions';
-import {triageRoles,triageInput} from '@/lib/triage';
+import {assessMessage,draftTriageReply} from '@/lib/triage.functions';
+import {triageRoles,triageInput,replyBlockers} from '@/lib/triage';
 import {recentTriageQuery,decideTriage,type TriageRow} from '@/lib/triage-query';
 
 export const Route=createFileRoute('/_authenticated/app/triage')({
@@ -34,9 +34,24 @@ function TriagePanel({orgId,userId,manager,enabled}:{orgId:string;userId:string;
       <div className="space-y-3">{Array.isArray(row.reasons)&&row.reasons.map((reason,i)=>{if(!reason||typeof reason!=='object'||Array.isArray(reason))return null;return <blockquote key={i} className="border-l-2 pl-4"><p className="whitespace-pre-wrap break-words">“{String(reason['quote']??'')}”</p><p className="mt-1 text-sm text-muted-foreground">{String(reason['why']??'')}</p></blockquote>;})}</div>
       {Array.isArray(row.vulnerability_signals)&&row.vulnerability_signals.length>0&&<div><h3 className="font-semibold">Possible vulnerability</h3><ul className="list-disc pl-5 text-sm">{row.vulnerability_signals.map((signal,i)=><li key={i}>{String(signal)}</li>)}</ul></div>}
       <dl className="grid gap-3 text-sm sm:grid-cols-2"><div><dt className="text-muted-foreground">Suggested product</dt><dd>{row.suggested_product?PRODUCTS[row.suggested_product]:'No suggestion'}</dd></div><div><dt className="text-muted-foreground">Suggested category</dt><dd>{row.suggested_category?CATEGORIES[row.suggested_category]:'No suggestion'}</dd></div></dl>
+      <ReplyDraft row={row} orgId={orgId} enabled={enabled} canAct={manager||row.created_by===userId} onSaved={item=>{setSelected(item);void qc.invalidateQueries({queryKey:['triage',orgId]});}}/>
       <details><summary className="cursor-pointer text-sm font-medium">Redacted message</summary><p className="mt-2 whitespace-pre-wrap break-words text-sm">{row.message_redacted}</p></details>
       {row.decision==='pending'&&(manager||row.created_by===userId)?<div className="flex flex-wrap gap-2"><Button asChild disabled={decisionBusy}><Link to="/app/new" search={{triage:row.id}}>Log as complaint</Link></Button><Button variant="outline" disabled={decisionBusy} onClick={()=>void decide('not_complaint')}>Not a complaint</Button><Button variant="ghost" disabled={decisionBusy} onClick={()=>void decide('dismissed')}>Dismiss</Button></div>:<p className="text-sm text-muted-foreground">Decision: {row.decision.replace('_',' ')}</p>}
     </section>}
     <section className="border-t pt-6"><h2 className="mb-3 font-semibold">Recent assessments</h2>{recent.length===0?<p className="text-sm text-muted-foreground">No assessments yet.</p>:<ul className="divide-y">{recent.map(item=><li key={item.id}><Button variant="ghost" className="h-auto min-h-12 w-full flex-wrap justify-between gap-2 rounded-none py-3 text-left" onClick={()=>setSelected(item)}><span>{new Date(item.created_at).toLocaleString()} · {CHANNELS[item.channel]}</span><span className="text-muted-foreground">{item.verdict.replace('_',' ')} · {item.decision.replace('_',' ')}</span></Button></li>)}</ul>}</section>
   </div>;
+}
+function ReplyDraft({row,orgId,enabled,canAct,onSaved}:{row:TriageRow;orgId:string;enabled:boolean;canAct:boolean;onSaved:(row:TriageRow)=>void}){
+  const draft=useServerFn(draftTriageReply);const [busy,setBusy]=useState(false);
+  if(row.reply_draft)return <DraftText text={row.reply_draft}/>;
+  const blockers=replyBlockers(row,enabled);
+  if(row.decision!=='pending'||!enabled)return null;
+  if(blockers.length)return <p className="text-sm text-muted-foreground">No AI reply for this message: {blockers[0]}</p>;
+  if(!canAct)return null;
+  async function run(){setBusy(true);try{onSaved(await draft({data:{orgId,triageId:row.id}}));toast.success('Draft reply ready to check.');}catch(error){toast.error(error instanceof Error?error.message:'Could not draft a reply.');}finally{setBusy(false);}}
+  return <div><Button variant="outline" disabled={busy} onClick={()=>void run()}>{busy?'Drafting…':'Draft a reply'}</Button><p className="mt-1 text-xs text-muted-foreground">One AI draft per message, for ordinary queries only. You check it and send it yourself.</p></div>;
+}
+function DraftText({text}:{text:string}){
+  const [value,setValue]=useState(text);
+  return <section aria-label="Draft reply" className="space-y-2 rounded-md border p-4"><h3 className="font-semibold">Draft reply (AI)</h3><p className="text-sm text-muted-foreground">Check and edit before sending. Fill in every [CHECK: …] and replace placeholders like [EMAIL]. Redress never sends this, and your edits here are not saved.</p><Textarea rows={10} value={value} onChange={e=>setValue(e.target.value)} aria-label="Draft reply text"/><Button variant="outline" onClick={()=>void navigator.clipboard.writeText(value).then(()=>toast.success('Reply copied.'),()=>toast.error('Could not copy. Select the text and copy it manually.'))}>Copy reply</Button></section>;
 }

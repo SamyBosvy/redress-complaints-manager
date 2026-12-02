@@ -505,6 +505,8 @@ export type Database = {
           needs_person_reasons: string[]
           org_id: string
           reasons: NonNullable<Json>
+          reply_draft: string | null
+          reply_drafted_at: string | null
           redactions: NonNullable<Json>
           rule_signals: NonNullable<Json>
           suggested_category:
@@ -536,6 +538,8 @@ export type Database = {
           needs_person_reasons?: string[]
           org_id: string
           reasons?: NonNullable<Json>
+          reply_draft?: string | null
+          reply_drafted_at?: string | null
           redactions?: NonNullable<Json>
           rule_signals?: NonNullable<Json>
           suggested_category?:
@@ -566,6 +570,8 @@ export type Database = {
           needs_person_reasons?: string[]
           org_id?: string
           reasons?: NonNullable<Json>
+          reply_draft?: string | null
+          reply_drafted_at?: string | null
           redactions?: NonNullable<Json>
           rule_signals?: NonNullable<Json>
           suggested_category?:

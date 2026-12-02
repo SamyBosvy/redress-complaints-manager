@@ -69,7 +69,7 @@ export function mergeAssessment(rules:RuleSignals,ai:AiTriage|null,status:'ok'|'
   let verdict:AiTriage['verdict']=ai?.verdict??(rules.dissatisfaction.length?'unsure':'not_complaint');
   if(rules.explicit.length||rules.escalation.length)verdict='complaint';
   else if(rules.dissatisfaction.length&&verdict==='not_complaint')verdict='unsure';
-  const confidence=ai?Math.round(ai.confidence*100)/100:0;
+  const confidence=ai?Math.floor(ai.confidence*100)/100:0;
   const vulnerability_signals=[...new Set([...rules.vulnerability,...(ai?.vulnerability_signals??[])])];
   const needs_person_reasons:string[]=[];
   if(verdict==='complaint')needs_person_reasons.push('Identified as a complaint.');

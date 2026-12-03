@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { triageInput,ruleSignals,redactMessage,mergeAssessment,optionalAi,replyBlockers,validateReply } from './triage';
 import { inferTriage } from './triage.server';
 import { inferReply } from './triage-reply.server';
+import { demoAiBlocked } from './demo-ai.server';
+import { DEMO_AI_LIMIT_MESSAGE, withDemoCapReason } from './demo';
 
 export const assessMessage=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>triageInput.parse(input)).handler(async({data,context})=>{
   const {supabase,userId}=context;
@@ -12,12 +14,16 @@ export const assessMessage=createServerFn({method:'POST'}).middleware([requireSu
   const {data:org,error:orgError}=await supabase.from('organisations').select('copilot_enabled').eq('id',data.orgId).single();
   if(orgError||!org)throw new Error('Could not read the firm settings.');
   const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+  // Shared demo accounts get a small daily AI allowance; past it, keyword rules only.
+  const demoCapped=org.copilot_enabled&&await demoAiBlocked(supabase,supabaseAdmin,data.orgId,'assess');
+  const aiOn=org.copilot_enabled&&!demoCapped;
   const redacted=redactMessage(data.text);const rules=ruleSignals(data.text);
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(data.text))),byte=>byte.toString(16).padStart(2,'0')).join('');
-  const initial=mergeAssessment(rules,null,org.copilot_enabled?'error':'disabled');
+  const base=mergeAssessment(rules,null,aiOn?'error':'disabled');
+  const initial=demoCapped?withDemoCapReason(base):base;
   const {data:id,error:reserveError}=await supabaseAdmin.rpc('reserve_triage',{_org:data.orgId,_user:userId,_channel:data.channel,_language:data.language,_message:redacted.text,_hash:hash,_redactions:redacted.redactions,_rules:rules,_assessment:initial});
   if(reserveError||!id)throw new Error(reserveError?.message.startsWith('Limit reached:')?reserveError.message:'Could not save the assessment.');
-  if(org.copilot_enabled){
+  if(aiOn){
     const roots:{id:string;name:string}[]=[];
     let rootError=false;
     for(let start=0;;start+=200){const {data:page,error}=await supabase.from('root_causes').select('id,name').eq('org_id',data.orgId).eq('active',true).order('id').range(start,start+199);if(error){rootError=true;break;}roots.push(...page);if(page.length<200)break;}
@@ -47,10 +53,11 @@ export const draftTriageReply=createServerFn({method:'POST'}).middleware([requir
   if(orgError||!org)throw new Error('Could not read the firm settings.');
   const blockers=replyBlockers(row,org.copilot_enabled);
   if(blockers.length)throw new Error(blockers[0]);
+  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+  if(await demoAiBlocked(supabase,supabaseAdmin,data.orgId,'draft'))throw new Error(DEMO_AI_LIMIT_MESSAGE);
   let body:string;
   try{body=validateReply(await inferReply(row.message_redacted,row.language,org.legal_name));}
   catch{throw new Error('The AI could not draft a reply. Please write it yourself.');}
-  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
   const {data:saved,error}=await supabaseAdmin.from('complaint_triage').update({reply_draft:body,reply_drafted_at:new Date().toISOString()}).eq('id',row.id).eq('org_id',data.orgId).eq('decision','pending').eq('needs_person',false).is('reply_draft',null).select('*').single();
   if(error||!saved)throw new Error('Could not save the draft; the assessment may have been decided or already drafted.');
   return saved;

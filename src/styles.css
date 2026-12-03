@@ -188,3 +188,19 @@ html[data-density="compact"] table :is(th, td) :is(a, button, input, select) { f
   table [role="checkbox"]::before { content: ""; position: absolute; inset: -4px; }
 }
 @media (pointer: coarse) { .keyboard-hint { display: none; } }
+
+/* Printing: app chrome is hidden with print:hidden in the shell; this keeps the page content readable on paper. */
+@media print {
+  @page { margin: 15mm; }
+  html { color-scheme: light; }
+  html, body { background: #fff !important; }
+  /* Dark theme prints black on white. */
+  html.dark body, html.dark body * { color: #000 !important; background-color: transparent !important; border-color: #d4d4d4 !important; }
+  .skip-link, [data-sonner-toaster] { display: none !important; }
+  /* Hide controls; keep disclosure buttons (aria-expanded) because they carry content such as letter titles. */
+  main :is(button:not([aria-expanded]), textarea, input, select, [role="combobox"]) { display: none !important; }
+  main svg.lucide-chevron-down { display: none !important; }
+  main a { color: inherit !important; text-decoration: none !important; }
+  main :is(li, tr, section) { break-inside: avoid; }
+  main :is(h1, h2, h3) { break-after: avoid; }
+}

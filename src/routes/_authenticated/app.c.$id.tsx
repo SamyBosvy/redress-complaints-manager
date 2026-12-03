@@ -19,7 +19,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Copy, FileDown } from "lucide-react";
+import { ArrowLeft, Copy, FileDown, Printer } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -133,7 +133,7 @@ function CaseView() {
 
   return (
     <div className="mx-auto max-w-7xl">
-      <Link to="/app" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft aria-hidden="true" className="h-4 w-4" /> Queue</Link>
+      <div className="flex items-center justify-between gap-3 print:hidden"><Link to="/app" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft aria-hidden="true" className="h-4 w-4" /> Queue</Link><Button variant="outline" size="sm" onClick={() => window.print()}><Printer aria-hidden="true" className="h-4 w-4" /> Print case</Button></div>
       <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="font-mono text-sm text-muted-foreground">{c.reference}</p>

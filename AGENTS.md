@@ -66,3 +66,4 @@
 - Copyright notice text lives only in src/lib/legal.ts (fixed first-publication year, not computed); LICENSE is proprietary. Why: one place to change the owner once a business is registered, and identical SSR/client output.
 - On-screen dates use src/lib/dates.ts (formatDay '03 Dec 2026', formatDateTime '03 Dec 2026, 19:59'; date-only values never shift by time zone); letters.formatDate delegates to it. Audit evidence exports and CSVs keep their own exact formats. Why: one consistent format, no browser-locale (US-style) dates.
 - Tables and Recharts axis ticks get tabular-nums from styles.css; other figures (stat tiles, counters) use the `tabular` utility. Why: aligned numbers without per-cell classes.
+- Printing: shell chrome uses print:hidden; styles.css @media print hides controls except aria-expanded disclosure buttons and forces black-on-white in dark mode. Why: case files print cleanly for audits/ADR without losing letter titles.

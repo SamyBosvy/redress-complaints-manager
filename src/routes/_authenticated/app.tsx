@@ -146,14 +146,14 @@ function AppLayout() {
 
   return (
     <div className="flex min-h-screen min-w-0 flex-col md:flex-row">
-      <aside className="hidden w-60 shrink-0 flex-col bg-sidebar text-sidebar-foreground md:flex">
+      <aside className="hidden w-60 shrink-0 flex-col bg-sidebar text-sidebar-foreground md:flex print:hidden">
         <div className="px-5 py-4"><Logo className="text-sidebar-accent-foreground" /><p className="mt-1 truncate text-xs">{m?.org?.legal_name}</p></div>
         <Button variant="outline" className="mx-3 justify-between border-sidebar-border bg-sidebar text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" onClick={() => setCommandOpen(true)} aria-label="Search commands and complaints">Search… {shortcut && <kbd className="keyboard-hint text-xs">{shortcut}</kbd>}</Button>
         {groupedNav}
         {userMenu}
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex min-w-0 items-center justify-between gap-2 border-b px-4 py-2 md:hidden">
+        <header className="flex min-w-0 items-center justify-between gap-2 border-b px-4 py-2 md:hidden print:hidden">
           <Logo />
           <div className="flex shrink-0 items-center gap-1">
             <Button variant="ghost" size="sm" className="px-1 text-xs" onClick={() => setCommandOpen(true)} aria-label="Search commands and complaints">Search… {shortcut && <kbd className="keyboard-hint">{shortcut}</kbd>}</Button>
@@ -170,9 +170,9 @@ function AppLayout() {
             </Sheet>
           </div>
         </header>
-        {m?.org && <TrialBanner key={m.org.id} orgId={m.org.id} endsAt={m.org.trial_ends_at} isAdmin={m.role === 'org_admin'} />}
-        <div className="hidden items-center justify-end gap-1 border-b px-4 py-2 md:flex"><span className="hidden md:block"><NotificationBell /></span><InstallAppButton variant="ghost" /></div>
-        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 p-4 md:p-8"><Suspense fallback={<TableSkeleton />}><Outlet /></Suspense></main>
+        {m?.org && <div className="print:hidden"><TrialBanner key={m.org.id} orgId={m.org.id} endsAt={m.org.trial_ends_at} isAdmin={m.role === 'org_admin'} /></div>}
+        <div className="hidden items-center justify-end gap-1 border-b px-4 py-2 md:flex print:hidden"><span className="hidden md:block"><NotificationBell /></span><InstallAppButton variant="ghost" /></div>
+        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 p-4 md:p-8 print:p-0"><Suspense fallback={<TableSkeleton />}><Outlet /></Suspense></main>
       </div>
       {m?.user&&<IdleSession user={m.user.id}/>}
       <WorkspaceCommand role={m?.role} orgId={m?.org?.id ?? ''} userId={m?.user.id ?? ''} theme={theme} changeTheme={changeTheme} density={density} changeDensity={changeDensity} open={commandOpen} setOpen={setCommandOpen} />

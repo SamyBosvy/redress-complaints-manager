@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { STATUSES, type Status } from "@/lib/complaints";
 import { STATUS_TONES, type AckState, type StatusTone } from "@/lib/queue";
@@ -38,3 +39,19 @@ export function AckBadge({ state }: { state: Exclude<AckState, null> }) {
     </span>
   );
 }
+
+/** Same pill styling as complaint statuses, for other states (members, invites). */
+export function TonePill({ tone, children, className }: { tone: StatusTone; children: ReactNode; className?: string }) {
+  return (
+    <span className={cn("inline-flex w-fit items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium", toneClasses[tone], className)}>
+      {children}
+    </span>
+  );
+}
+
+export const INVITE_TONES: Record<"Invited" | "Accepted" | "Expired" | "Revoked", StatusTone> = {
+  Invited: "progress",
+  Accepted: "done",
+  Expired: "wait",
+  Revoked: "closed",
+};

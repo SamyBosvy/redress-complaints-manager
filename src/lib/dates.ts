@@ -26,3 +26,20 @@ export function formatDateTime(value: string | Date | null | undefined, timeZone
   const time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone });
   return `${day}, ${time}`;
 }
+
+/** Plain-language age of a past timestamp: "Just now", "5 min ago", "3 hours ago", "Yesterday", "4 days ago"; older than 30 days falls back to formatDay. */
+export function formatRelative(value: string | Date | null | undefined, now: Date = new Date()): string {
+  if (!value) return EMPTY;
+  const d = toDate(value);
+  if (!d) return EMPTY;
+  const seconds = Math.max(0, Math.floor((now.getTime() - d.getTime()) / 1000));
+  if (seconds < 60) return 'Just now';
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return hours === 1 ? '1 hour ago' : `${hours} hours ago`;
+  const days = Math.floor(hours / 24);
+  if (days === 1) return 'Yesterday';
+  if (days <= 30) return `${days} days ago`;
+  return formatDay(d);
+}

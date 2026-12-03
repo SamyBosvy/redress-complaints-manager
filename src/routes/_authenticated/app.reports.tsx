@@ -187,7 +187,7 @@ function Stat({ label, value, comparisonText, search }: { label: string; value: 
   return (
     <Card>
       <CardContent className="pt-5">
-        {search?<Button variant="link" className="h-auto max-w-full whitespace-normal p-0 text-2xl" asChild><Link to="/app" search={search}>{value}</Link></Button>:<p className="text-2xl font-semibold">{value}</p>}
+        {search?<Button variant="link" className="tabular h-auto max-w-full whitespace-normal p-0 text-2xl" asChild><Link to="/app" search={search}>{value}</Link></Button>:<p className="text-2xl font-semibold tabular">{value}</p>}
         <p className="mt-1 text-xs text-muted-foreground">{label}</p>
         {comparisonText && <p className="mt-2 break-words text-xs text-muted-foreground">{comparisonText}</p>}
       </CardContent>

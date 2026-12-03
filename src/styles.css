@@ -165,6 +165,8 @@
   font-family: var(--font-display);
 }
 
+/* Figures line up in every data table and chart axis without per-cell classes. */
+table, .recharts-cartesian-axis-tick-value { font-variant-numeric: tabular-nums; }
 /* Shared density rules keep every data table consistent. */
 html[data-density="compact"] table { font-size: 0.75rem; }
 html[data-density="compact"] table :is(th, td) { padding-top: 0.375rem; padding-bottom: 0.375rem; }

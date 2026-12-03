@@ -13,6 +13,7 @@ import { publicComplaintSchema } from '@/lib/public-forms';
 import { formValidationSummary } from '@/lib/public-form-validation';
 import type { ZodIssue } from 'zod';
 import { PUBLIC_FORM_I18N, NATIVE_LANGUAGE_NAMES, resolvePublicFormLanguage, isPublicFormLanguage, interpolate, INTAKE_CORRESPONDENCE_LANGUAGES, publicFormIssueMessage, publicFormServerError } from '@/lib/public-form-i18n';
+import { DEMO_FORM_NOTICE } from '@/lib/demo';
 
 const ErrorsContext = createContext<Record<string, string>>({});
 function focusField(id: string) { const field = document.getElementById(id); field?.focus(); field?.scrollIntoView({ block: 'center', behavior: 'auto' }); }
@@ -79,7 +80,7 @@ function PublicComplaint() {
   const countries = Object.fromEntries(firm.countries.map(code => [code, (t.countries as Record<string, string>)[code] ?? code]));
   return <div className="min-h-screen bg-background">
     <header className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-4 border-b px-5 py-5">
-      <div className="flex min-w-0 items-center gap-3">{firm.logo_url && <img src={firm.logo_url} alt={interpolate(t.logo, firm.firm_name)} className="h-14 w-14 shrink-0 object-contain" />}<p className="break-words text-lg font-semibold">{firm.firm_name}</p></div>
+      <div className="flex min-w-0 items-center gap-3">{firm.logo_url && <img src={firm.logo_url} alt={interpolate(t.logo, firm.firm_name)} className="h-14 w-14 shrink-0 object-contain" />}<p className="break-words text-lg font-semibold">{firm.firm_name}</p></div>{firm.demo&&<p role="note" className="mt-4 rounded-md border bg-accent p-3 text-sm text-accent-foreground">{DEMO_FORM_NOTICE}</p>}
       <div className="w-full sm:w-64">{switcher}</div>
     </header>
     <main id="main-content" tabIndex={-1} className="mx-auto max-w-3xl px-5 py-8 sm:px-8">

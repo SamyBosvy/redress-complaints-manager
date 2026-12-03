@@ -344,6 +344,13 @@
       "when": 1796299111664,
       "tag": "0048_demo_no_auth_emails",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1796299589799,
+      "tag": "0049_demo_public_form",
+      "breakpoints": true
     }
   ]
 }

@@ -41,3 +41,6 @@ export function withDemoCapReason<T extends { needs_person_reasons: string[] }>(
     needs_person_reasons: assessment.needs_person_reasons.map(r => (r.startsWith('AI is off') ? DEMO_AI_CAPPED_REASON : r)),
   };
 }
+
+export const DEMO_BANNER_TEXT = 'Demo environment: a fictional firm with fictional customers. Data resets daily.';
+export const DEMO_FORM_NOTICE = 'This is a demo form for a fictional firm. Do not enter real personal or payment information.';

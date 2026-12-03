@@ -21,7 +21,7 @@ export const publicComplaintSchema = z.object({
   privacy_notice: z.string().min(1).max(20000), website: z.string().max(0),
 });
 export type PublicComplaintInput = z.infer<typeof publicComplaintSchema>;
-export type PublicFormDetails = { id: string; firm_name: string; privacy_notice: string; notice_language: string | null; available_languages: string[]; privacy_notice_sha256: string; logo_url: string | null; countries: string[] };
+export type PublicFormDetails = { id: string; firm_name: string; privacy_notice: string; notice_language: string | null; available_languages: string[]; privacy_notice_sha256: string; logo_url: string | null; countries: string[]; demo?: boolean };
 const escapeAttribute = (s: string) => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 export function formShareLinks(origin: string, id: string, name: string) {
   const url = new URL(`/complain/${z.string().uuid().parse(id)}`, origin).href;

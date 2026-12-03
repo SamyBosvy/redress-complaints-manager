@@ -8,6 +8,7 @@ import { setupRole } from '@/lib/onboarding';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { TableSkeleton } from '@/components/table-skeleton';
 import { TrialBanner } from '@/components/trial-banner';
+import { DemoBanner } from '@/components/demo-banner';
 import { getDensityPreference, setDensityPreference, type DensityPreference } from '@/lib/density';
 import { WorkspaceCommand } from '@/components/workspace-command';
 import { createFileRoute, Link, Outlet, redirect, useNavigate, useRouter } from "@tanstack/react-router";
@@ -170,6 +171,7 @@ function AppLayout() {
             </Sheet>
           </div>
         </header>
+        <DemoBanner user={m?.user.id} />
         {m?.org && <div className="print:hidden"><TrialBanner key={m.org.id} orgId={m.org.id} endsAt={m.org.trial_ends_at} isAdmin={m.role === 'org_admin'} /></div>}
         <div className="hidden items-center justify-end gap-1 border-b px-4 py-2 md:flex print:hidden"><span className="hidden md:block"><NotificationBell /></span><InstallAppButton variant="ghost" /></div>
         <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 p-4 md:p-8 print:p-0"><Suspense fallback={<TableSkeleton />}><Outlet /></Suspense></main>

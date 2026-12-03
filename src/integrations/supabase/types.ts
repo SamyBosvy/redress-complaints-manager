@@ -2178,6 +2178,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_demo_form: { Args: { _form: string }; Returns: boolean }
       is_demo_session: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_business_day: {
         Args: { _country: string; _d: string; _org: string }

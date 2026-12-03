@@ -50,6 +50,14 @@ describe('demo seed (0047)',()=>{
     expect((await one<{n:number}>("SELECT count(*)::int n FROM public.notifications n JOIN public.complaints c ON c.id=n.complaint_id WHERE n.org_id=$1 AND n.read_at IS NULL AND c.status<>'pending_qa'",[org])).n).toBe(0);
     expect((await one<{n:number}>("SELECT count(*)::int n FROM public.notifications WHERE org_id=$1 AND read_at IS NULL",[org])).n).toBeGreaterThan(0);
   });
+  it('flags the demo firm public form only (0049)',async()=>{
+    const form=(await one<{id:string}>('SELECT id FROM public.public_complaint_forms WHERE org_id=$1',[org])).id;
+    expect((await one<{d:boolean}>('SELECT public.is_demo_form($1) d',[form])).d).toBe(true);
+    const other=(await one<{id:string}>("INSERT INTO public.organisations(legal_name,created_by) VALUES('Real firm',gen_random_uuid()) RETURNING id")).id;
+    const otherForm=(await one<{id:string}>('SELECT id FROM public.public_complaint_forms WHERE org_id=$1',[other])).id;
+    expect((await one<{d:boolean}>('SELECT public.is_demo_form($1) d',[otherForm])).d).toBe(false);
+    expect((await one<{a:boolean;s:boolean}>("SELECT has_function_privilege('anon','public.is_demo_form(uuid)','EXECUTE') a, has_function_privilege('service_role','public.is_demo_form(uuid)','EXECUTE') s"))).toEqual({a:false,s:true});
+  });
   it('restores the caller identity afterwards',async()=>{
     expect((await one<{c:string|null}>("SELECT nullif(current_setting('request.jwt.claims',true),'') c")).c).toBeNull();
   });

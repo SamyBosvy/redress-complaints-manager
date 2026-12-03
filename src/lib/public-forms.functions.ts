@@ -35,7 +35,14 @@ export const getPublicForm = createServerFn({ method: 'GET' })
         logo_url = signedUrl.href;
       }
     }
-    return { id: parsed.id, firm_name: parsed.firm_name, privacy_notice: parsed.privacy_notice, notice_language: parsed.notice_language, available_languages: parsed.available_languages, privacy_notice_sha256: parsed.privacy_notice_sha256, countries: parsed.countries, logo_url };
+    // Demo firms warn visitors not to enter real data. Unknown counts as not demo.
+    let demo = false;
+    try {
+      const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+      const { data: flag } = await supabaseAdmin.rpc('is_demo_form', { _form: parsed.id });
+      demo = flag === true;
+    } catch { demo = false; }
+    return { demo, id: parsed.id, firm_name: parsed.firm_name, privacy_notice: parsed.privacy_notice, notice_language: parsed.notice_language, available_languages: parsed.available_languages, privacy_notice_sha256: parsed.privacy_notice_sha256, countries: parsed.countries, logo_url };
   });
 export const submitPublicComplaint = createServerFn({ method: 'POST' })
   .inputValidator((input: unknown) => publicComplaintSchema.parse(input))

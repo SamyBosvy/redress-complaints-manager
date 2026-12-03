@@ -1,0 +1,33 @@
+-- Demo accounts send no email. The app itself never emails (no sender domain),
+-- so the only possible messages are auth emails. For demo accounts the auth
+-- API may no longer issue a password-reset, re-authentication or email-change
+-- message, nor resend a confirmation once the address is verified. Body is
+-- 0045's guard plus these checks. Safe to re-run.
+CREATE OR REPLACE FUNCTION public.demo_auth_user_guard()
+RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER SET search_path = public AS $$
+BEGIN
+  IF current_user::text = 'supabase_auth_admin'
+     AND public.is_demo_user(OLD.id)
+     AND (NEW.email IS DISTINCT FROM OLD.email
+       OR coalesce(NEW.email_change, '') IS DISTINCT FROM coalesce(OLD.email_change, '')
+       OR NEW.encrypted_password IS DISTINCT FROM OLD.encrypted_password
+       OR NEW.raw_user_meta_data IS DISTINCT FROM OLD.raw_user_meta_data
+       OR NEW.recovery_sent_at IS DISTINCT FROM OLD.recovery_sent_at
+       OR NEW.reauthentication_sent_at IS DISTINCT FROM OLD.reauthentication_sent_at
+       OR NEW.email_change_sent_at IS DISTINCT FROM OLD.email_change_sent_at
+       OR (OLD.email_confirmed_at IS NOT NULL AND NEW.confirmation_sent_at IS DISTINCT FROM OLD.confirmation_sent_at)) THEN
+    RAISE EXCEPTION 'Demo accounts cannot be changed' USING ERRCODE = '42501';
+  END IF;
+  RETURN NEW;
+END $$;
+REVOKE ALL ON FUNCTION public.demo_auth_user_guard() FROM PUBLIC;
+DO $$ DECLARE r text; BEGIN
+  FOREACH r IN ARRAY ARRAY['anon','authenticated'] LOOP
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = r) THEN
+      EXECUTE format('REVOKE ALL ON FUNCTION public.demo_auth_user_guard() FROM %I', r);
+    END IF;
+  END LOOP;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'supabase_auth_admin') THEN
+    EXECUTE 'GRANT EXECUTE ON FUNCTION public.demo_auth_user_guard() TO supabase_auth_admin';
+  END IF;
+END $$;

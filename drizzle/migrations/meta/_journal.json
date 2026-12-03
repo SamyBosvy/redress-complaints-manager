@@ -337,6 +337,13 @@
       "when": 1796298074748,
       "tag": "0047_demo_seed",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1796299111664,
+      "tag": "0048_demo_no_auth_emails",
+      "breakpoints": true
     }
   ]
 }

@@ -11,7 +11,7 @@ DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='supabase_auth_admin') THEN CREATE ROLE supabase_auth_admin; END IF;
 END $$;
 CREATE SCHEMA auth; CREATE SCHEMA storage; CREATE SCHEMA extensions;
-CREATE TABLE auth.users(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),instance_id uuid,aud text,role text,email text,encrypted_password text,email_confirmed_at timestamptz,email_change text DEFAULT '',raw_user_meta_data jsonb DEFAULT '{}',raw_app_meta_data jsonb DEFAULT '{}',last_sign_in_at timestamptz,created_at timestamptz DEFAULT now(),updated_at timestamptz DEFAULT now());
+CREATE TABLE auth.users(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),instance_id uuid,aud text,role text,email text,encrypted_password text,email_confirmed_at timestamptz,confirmation_sent_at timestamptz,recovery_sent_at timestamptz,reauthentication_sent_at timestamptz,email_change_sent_at timestamptz,email_change text DEFAULT '',raw_user_meta_data jsonb DEFAULT '{}',raw_app_meta_data jsonb DEFAULT '{}',last_sign_in_at timestamptz,created_at timestamptz DEFAULT now(),updated_at timestamptz DEFAULT now());
 CREATE TABLE auth.sessions(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),user_id uuid,created_at timestamptz DEFAULT now(),updated_at timestamptz DEFAULT now(),refreshed_at timestamp,not_after timestamptz,user_agent text,ip inet,aal text);
 CREATE TABLE auth.mfa_factors(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),user_id uuid,status text DEFAULT 'verified',factor_type text DEFAULT 'totp',friendly_name text,created_at timestamptz DEFAULT now());
 CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS $f$SELECT coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$f$;

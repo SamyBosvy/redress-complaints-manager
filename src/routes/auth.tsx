@@ -12,15 +12,16 @@ import { Logo } from "@/components/logo";
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { membershipQuery } from '@/lib/org';
 import { defaultLanding } from '@/lib/my-day';
+import { SIGNUPS_OPEN, signupErrorMessage } from '@/lib/demo';
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { mode?: "signup"; reason?: "idle" } => ({...(s["mode"] === "signup" ? {mode:"signup" as const} : {}),...(s["reason"] === "idle" ? {reason:"idle" as const} : {})}),
   head: () => ({
     meta: [
       { title: "Sign in — Redress" },
-      { name: "description", content: "Sign in to Redress or start your 14-day free trial." },
+      { name: "description", content: "Sign in to Redress." },
       { property: "og:title", content: "Sign in — Redress" },
-      { property: "og:description", content: "Sign in to Redress or start your 14-day free trial." },
+      { property: "og:description", content: "Sign in to Redress." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -59,7 +60,7 @@ function AuthPage() {
           password: parsed.data.password,
           options: { emailRedirectTo: `${window.location.origin}/app`, data: { full_name: parsed.data.name } },
         });
-        if (error) throw error;
+        if (error) throw new Error(signupErrorMessage(error.message));
         if (!data.session) {
           toast.success("Check your email to confirm your account.");
           return;
@@ -101,9 +102,9 @@ function AuthPage() {
     <main id="main-content" tabIndex={-1} className="flex min-h-dvh items-center justify-center bg-background px-4 py-8">
       <div className="w-full max-w-sm">
         <div className="flex items-center justify-between"><Link to="/"><Logo /></Link></div>
-        <h1 className="mt-8 text-2xl font-semibold">{signup ? "Start your free trial" : "Sign in"}</h1>
+        <h1 className="mt-8 text-2xl font-semibold">{signup ? "Create an account" : "Sign in"}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {signup ? "14 days, all Growth features, no card required." : "Welcome back."}
+          {signup ? "Accounts are by invitation only." : "Welcome back."}
         </p>
         {reason==='idle'&&<p role="status" className="mt-4 text-sm text-muted-foreground">You were signed out after inactivity. Sign in again to continue. Unsaved changes were not preserved.</p>}
         <Button variant="outline" className="mt-6 w-full" onClick={google}>Continue with Google</Button>
@@ -129,9 +130,9 @@ function AuthPage() {
         </form>
         {!signup && <Button variant="link" className="mt-2 px-0" onClick={()=>{setResetEmail(form.email);setResetOpen(!resetOpen);}}>Forgot password?</Button>}
         {resetOpen && !signup && <form onSubmit={requestReset} className="mt-3 space-y-3 border-t pt-4"><Label htmlFor="reset-email">Work email</Label><Input id="reset-email" required type="email" autoComplete="email" value={resetEmail} onChange={e=>setResetEmail(e.target.value)}/><Button className="min-h-12 w-full" disabled={busy}>Send reset email</Button></form>}
-        <Button variant="link" className="mt-6 h-auto whitespace-normal px-0 text-left" onClick={() => {setSignup(!signup);setResetOpen(false);}}>
+        {(signup || SIGNUPS_OPEN) && <Button variant="link" className="mt-6 h-auto whitespace-normal px-0 text-left" onClick={() => {setSignup(!signup);setResetOpen(false);}}>
           {signup ? "Already have an account? Sign in" : "New to Redress? Start a free trial"}
-        </Button>
+        </Button>}
         <div className="mt-6 flex flex-wrap gap-4 text-xs text-muted-foreground"><Link to="/privacy" className="hover:text-primary">Privacy policy</Link><Link to="/dpa" className="hover:text-primary">Data processing agreement</Link></div>
         <p className="mt-3 text-xs text-muted-foreground">{COPYRIGHT_NOTICE}</p>
       </div>

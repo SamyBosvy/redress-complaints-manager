@@ -309,6 +309,13 @@
       "when": 1796212159156,
       "tag": "0043_adr_referral_wording",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1796294189460,
+      "tag": "0044_signup_allowlist",
+      "breakpoints": true
     }
   ]
 }

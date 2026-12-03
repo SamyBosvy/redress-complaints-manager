@@ -9,6 +9,7 @@ import { Sheet, SheetContent, SheetTitle, SheetDescription, SheetTrigger } from 
 import { MarketingPreview } from "@/components/marketing-preview";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { TRIAL_PLANS } from "@/lib/trial";
+import { SIGNUPS_OPEN } from "@/lib/demo";
 import { getRequestOrigin } from "@/lib/origin.functions";
 
 export const Route = createFileRoute("/")({
@@ -54,6 +55,7 @@ const faqs = [
 ];
 
 function TrialLink({ label = "Start 14-day free trial" }: { label?: string }) {
+  if (!SIGNUPS_OPEN) return null;
   return <Button asChild size="lg" className="min-h-11 whitespace-normal text-center"><Link to="/auth" search={{ mode: "signup" }}>{label}<ArrowRight aria-hidden="true" className="size-4 shrink-0" /></Link></Button>;
 }
 
@@ -79,7 +81,7 @@ function Index() {
                 <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
                   {sections.map(section => <a key={section} href={`#${section.toLowerCase()}`} onClick={() => setMenuOpen(false)} className="py-3 text-foreground hover:text-primary">{section}</a>)}
                 </nav>
-                <Button asChild className="min-h-12"><Link to="/auth" search={{ mode: "signup" }} onClick={() => setMenuOpen(false)}>Start free trial</Link></Button>
+                {SIGNUPS_OPEN && <Button asChild className="min-h-12"><Link to="/auth" search={{ mode: "signup" }} onClick={() => setMenuOpen(false)}>Start free trial</Link></Button>}
               </SheetContent>
             </Sheet>
           </div>

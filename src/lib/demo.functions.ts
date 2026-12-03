@@ -26,6 +26,14 @@ export const startDemoSession = createServerFn({ method: 'POST' })
     const key = process.env['SUPABASE_PUBLISHABLE_KEY'];
     const password = process.env['DEMO_PASSWORD'];
     if (!url || !key || !password) throw new Error(DEMO_UNAVAILABLE_MESSAGE);
+    // Fresh demo firm at most once a day. A failed reset never blocks sign-in.
+    try {
+      const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+      const { error } = await supabaseAdmin.rpc('demo_reset_if_stale');
+      if (error) console.error('Demo reset failed', error.message);
+    } catch (e) {
+      console.error('Demo reset failed', e instanceof Error ? e.message : e);
+    }
     const { data: auth, error } = await authClient(url, key).auth.signInWithPassword({
       email: DEMO_ACCOUNT_EMAILS[data.role],
       password,

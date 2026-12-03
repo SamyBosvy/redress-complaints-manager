@@ -2156,6 +2156,7 @@ export type Database = {
         Returns: string
       }
       create_organisation: { Args: { _legal_name: string }; Returns: string }
+      demo_reset_if_stale: { Args: { _max_age?: unknown }; Returns: boolean }
       decide_reopen_request: {
         Args: {
           _decision: string

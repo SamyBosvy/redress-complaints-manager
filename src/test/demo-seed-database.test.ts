@@ -1,0 +1,64 @@
+// Runs every repository migration in local PostgreSQL (PGlite), then seeds the
+// demo firm through the app's real triggers. Never touches the hosted database.
+// @vitest-environment node
+import {afterAll,beforeAll,describe,expect,it} from 'vitest';
+import type {PGlite} from '@electric-sql/pglite';
+import {fullSchema} from './full-schema';
+let db:PGlite;
+const accounts=[['manager@demo.test','complaints_manager'],['agent@demo.test','agent'],['qa@demo.test','qa_reviewer'],['readonly@demo.test','read_only']] as const;
+const one=async<T>(sql:string,p:unknown[]=[])=>(await db.query<T>(sql,p)).rows[0] as T;
+let org='';
+beforeAll(async()=>{
+  db=await fullSchema();
+  for(const [email,role] of accounts){
+    await db.query('INSERT INTO public.signup_allowlist(email) VALUES($1)',[email]);
+    await db.query('INSERT INTO auth.users(email,email_confirmed_at) VALUES($1,now())',[email]);
+    await db.query('INSERT INTO public.demo_accounts(email,role) VALUES($1,$2)',[email,role]);
+  }
+  await db.query('SELECT public.demo_reset_if_stale()');
+  org=(await one<{org_id:string}>('SELECT org_id FROM public.demo_state')).org_id;
+},240000);
+afterAll(async()=>{await db.close();});
+describe('demo seed (0047)',()=>{
+  it('creates one fictional firm with the four demo members and no Org Admin',async()=>{
+    expect((await one<{n:string}>('SELECT legal_name n FROM public.organisations WHERE id=$1',[org])).n).toContain('Northwind');
+    const m=(await db.query<{role:string}>('SELECT role::text FROM public.org_members WHERE org_id=$1 AND active ORDER BY role',[org])).rows.map(r=>r.role);
+    expect(m.sort()).toEqual(['agent','complaints_manager','qa_reviewer','read_only']);
+    expect((await one<{q:number;c:boolean}>('SELECT qa_sample_pct q,copilot_enabled c FROM public.organisations WHERE id=$1',[org]))).toEqual({q:10,c:true});
+  });
+  it('seeds 40 complaints across every state',async()=>{
+    const rows=(await db.query<{status:string;n:number}>('SELECT status::text,count(*)::int n FROM public.complaints WHERE org_id=$1 GROUP BY 1',[org])).rows;
+    const by=Object.fromEntries(rows.map(r=>[r.status,r.n]));
+    expect(Object.values(by).reduce((a,b)=>a+b,0)).toBe(40);
+    for(const s of ['received','acknowledged','under_investigation','holding_response_sent','pending_qa','final_response_sent','closed','escalated_to_adr'])expect(by[s]??0).toBeGreaterThan(0);
+  });
+  it('keeps the case history in the past and in order',async()=>{
+    expect((await one<{n:number}>('SELECT count(*)::int n FROM public.complaint_events WHERE org_id=$1 AND created_at>now()',[org])).n).toBe(0);
+    expect((await one<{n:number}>('SELECT count(*)::int n FROM public.letters WHERE org_id=$1 AND sent_at>now()',[org])).n).toBe(0);
+    expect((await one<{n:number}>(`SELECT count(*)::int n FROM public.complaints c WHERE org_id=$1 AND EXISTS(SELECT 1 FROM public.letters l WHERE l.complaint_id=c.id AND l.sent_at<c.received_at)`,[org])).n).toBe(0);
+  });
+  it('shows four-eyes QA, ADR, vulnerability and AI triage examples',async()=>{
+    expect((await one<{n:number}>("SELECT count(*)::int n FROM public.qa_reviews WHERE org_id=$1 AND kind='approval' AND status='pending'",[org])).n).toBeGreaterThanOrEqual(3);
+    expect((await one<{n:number}>("SELECT count(*)::int n FROM public.qa_reviews WHERE org_id=$1 AND status='returned'",[org])).n).toBe(1);
+    expect((await one<{n:number}>("SELECT count(*)::int n FROM public.qa_reviews q JOIN public.letters l ON l.id=q.letter_id WHERE q.org_id=$1 AND q.status='approved' AND q.reviewer=l.sent_by",[org])).n).toBe(0);
+    expect((await one<{n:number}>("SELECT count(*)::int n FROM public.adr_cases WHERE org_id=$1",[org])).n).toBe(2);
+    expect((await one<{n:number}>("SELECT count(*)::int n FROM public.complaints WHERE org_id=$1 AND vulnerable",[org])).n).toBe(3);
+    expect((await one<{n:number}>("SELECT count(*)::int n FROM public.complaint_triage WHERE org_id=$1 AND ai_status='ok' AND created_at<now()-interval '24 hours'",[org])).n).toBe(3);
+    expect((await one<{n:number}>("SELECT count(*)::int n FROM public.complaints WHERE org_id=$1 AND status='closed' AND root_cause_id IS NULL",[org])).n).toBe(0);
+  });
+  it('leaves only actionable notifications unread',async()=>{
+    expect((await one<{n:number}>("SELECT count(*)::int n FROM public.notifications n JOIN public.complaints c ON c.id=n.complaint_id WHERE n.org_id=$1 AND n.read_at IS NULL AND c.status<>'pending_qa'",[org])).n).toBe(0);
+    expect((await one<{n:number}>("SELECT count(*)::int n FROM public.notifications WHERE org_id=$1 AND read_at IS NULL",[org])).n).toBeGreaterThan(0);
+  });
+  it('restores the caller identity afterwards',async()=>{
+    expect((await one<{c:string|null}>("SELECT nullif(current_setting('request.jwt.claims',true),'') c")).c).toBeNull();
+  });
+  it('builds a fresh firm on the next stale reset',async()=>{
+    await db.exec("UPDATE public.demo_state SET reset_at=now()-interval '25 hours'");
+    await db.query('SELECT public.demo_reset_if_stale()');
+    const next=(await one<{org_id:string}>('SELECT org_id FROM public.demo_state')).org_id;
+    expect(next).not.toBe(org);
+    expect((await one<{n:number}>('SELECT count(*)::int n FROM public.complaints WHERE org_id=$1',[next])).n).toBe(40);
+    expect((await one<{n:number}>('SELECT count(*)::int n FROM public.org_members WHERE org_id=$1 AND active',[org])).n).toBe(0);
+  });
+});

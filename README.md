@@ -2,9 +2,40 @@
 
 **Every complaint answered fairly, and on time.**
 
-Redress is a complaints-management platform for EU payment institutions, e-money institutions and other payment service providers. It helps complaints teams log, track and resolve customer complaints within regulatory deadlines, keep a full audit trail, send compliant responses, and report to management, the board and regulators.
+Redress is a complaints-management app for EU payment institutions and e-money institutions. Complaints teams use it to log, track and resolve customer complaints within regulatory deadlines, keep a full audit trail, send compliant responses, and report to management, the board and regulators.
 
-I designed it from four years at Square/Block, where I ended as EU/UK Complaints Manager. Every rule in it comes from how complaints are actually handled and audited in a regulated payments firm.
+It is a portfolio project. The live demo runs on a fictional firm, and anyone can open it in one click from the home page. Links to the live demo and the walkthrough video will be added here when they go live.
+
+## The problem
+
+I spent four years at Square/Block, ending as EU/UK Complaints Manager. Complaints work in a regulated payments firm comes down to a few things that are easy to get wrong under pressure:
+
+- **The clock.** PSD2 gives a firm 15 business days for a final response, or 35 if it sends a holding response explaining the delay. Business days depend on the customer's country, and a missed deadline is a regulatory breach.
+- **The letter.** A final response has to tell the customer about their right to go to the ombudsman, with the right body and contact details for their country.
+- **A second pair of eyes.** Final responses should be checked by someone other than the person who wrote them.
+- **The record.** When a regulator, auditor or ombudsman asks what happened, the firm has to prove it, so the history must be impossible to edit after the fact.
+- **Vulnerable customers.** They need to be spotted early and handled by a person.
+
+Most teams handle this with a CRM, spreadsheets and memory. Redress makes the rules part of the system.
+
+## Key decisions
+
+- **Rules live in the database, not the screen.** Status changes, letters, QA approval, ombudsman escalation and closure are checked by PostgreSQL triggers. The app cannot skip a step even if someone calls the API directly. For example, a complaint cannot be acknowledged without a recorded acknowledgement letter, or closed without a root cause, an outcome and a final letter that names the ombudsman.
+- **Four eyes, enforced.** Nobody can approve a final response they wrote or a complaint assigned to them.
+- **An audit log nobody can edit.** Every change on every table is captured by a trigger into an append-only log. Updates and deletes are blocked, even for the firm's own admin.
+- **Deadlines from one source.** Reference numbers and due dates are set by the database when a complaint is logged, using the customer's country calendar and the firm's rule sets.
+- **AI with hard limits.** The triage copilot can say "this looks like a complaint" and quote why, but complaints, uncertain messages and vulnerable customers always go to a person. Keyword rules in 14 languages override the AI. Identifiers are removed before anything is stored or sent to the model, and nothing is sent to a customer automatically.
+- **Tenancy by row-level security.** Each firm's data is isolated in the database, not by filters in the code.
+
+## The demo
+
+The demo had to be public without becoming a risk:
+
+- **No sign-ups.** New accounts are refused in the database unless the email is on a short approved list.
+- **One-click roles.** Visitors pick Complaints Manager, Agent, QA Reviewer or Compliance. The browser only sends the role; credentials stay on the server.
+- **Locked shared accounts.** Demo accounts cannot change email, password or name, set up 2FA, sign other visitors out, or trigger any email.
+- **A daily fresh firm.** Once a day, the first visitor gets a brand-new "Northwind Payments EMI" with 40 complaints in every state. Nothing is deleted, so the audit and timeline protections never have to be switched off. The seed goes through the same database rules as a real user, acting as each demo user, so the demo data can never break them.
+- **Capped AI.** Demo visitors share a small daily AI allowance; past it, triage falls back to keyword rules.
 
 ## What it does
 
@@ -48,19 +79,23 @@ I designed it from four years at Square/Block, where I ended as EU/UK Complaints
 
 ## Roles
 
-Org Admin, Complaints Manager, Agent, QA Reviewer and Read-only (Compliance/Auditor). The person who creates an organisation becomes its Org Admin. Permissions are enforced in the database, not only in the interface.
+Org Admin, Complaints Manager, Agent, QA Reviewer and Read-only (Compliance/Auditor). Permissions are enforced in the database, not only in the interface.
 
 ## Stack
 
 - TanStack Start, React 19, TypeScript, Tailwind CSS 4, shadcn/ui
 - Lovable Cloud (Supabase Postgres and auth). Workflow rules, deadlines, reference numbers and audit capture are enforced by database triggers and row-level security.
-- Lovable AI gateway for the triage copilot. It is off by default and each firm's Org Admin switches it on.
+- Lovable AI gateway for the triage copilot, off by default per firm
 - Drizzle migrations (`drizzle/migrations`)
-- Vitest and PGlite: 1,078 tests, run in both UTC and Australia/Sydney time. They include in-memory Postgres tests of the security rules (who can read, write, decide and delete).
+
+## Testing
+
+- 1,132 tests with Vitest, run in both UTC and Australia/Sydney time so date handling can't hide a time-zone bug
+- The security and workflow rules are tested against real PostgreSQL running in memory (PGlite). `src/test/full-schema.ts` loads every migration over stand-ins for Supabase's auth and storage, so features like the demo seed are tested end to end against the real triggers.
 
 ## Status
 
-All the features above are built. Still to do before launch: end-to-end testing with signed-in firms, publishing on a custom domain, a sending domain for email (invitations, daily digest, sign-in emails), Stripe billing, final privacy policy and DPA wording, and native-speaker review of the translations.
+Redress is a portfolio project, not a commercial product, and it does not take customers. Not built yet: a sending domain for email (invitations, daily digest, sign-in emails), Stripe billing, an API and webhooks, final privacy policy and DPA wording, and native-speaker review of the translations. The EU is replacing PSD2 with a new Payment Services Regulation (PSR) and PSD3; the deadline rule sets are configurable so they can follow it.
 
 ## Development
 

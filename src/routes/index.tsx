@@ -38,7 +38,7 @@ export const Route = createFileRoute("/")({
 const sections = ["Demo", "Features", "About", "FAQ"] as const;
 const features = [
   { icon: CalendarDays, title: "Deadlines without guesswork", description: "Track deadlines per country using business-day calendars and configurable rule sets." },
-  { icon: FileText, title: "Letters that cover the essentials", description: "Generate letters in six languages from templates with ADR referral checks." },
+  { icon: FileText, title: "Letters that cover the essentials", description: "Generate letters in 14 languages from templates with ADR referral checks." },
   { icon: ClipboardCheck, title: "A second pair of eyes", description: "Review responses through QA and assess sampled cases with scorecards." },
   { icon: History, title: "A record you can rely on", description: "Keep an immutable audit log of actions, enforced at database level." },
   { icon: ChartNoAxesCombined, title: "Reporting, ready to share", description: "Export regulatory reporting packs as CSV and PDF with payments separated by currency." },
@@ -50,7 +50,7 @@ const faqs = [
   ["Which regulations does it support?", "Redress includes PSD2 15-business-day final-response deadlines and 35-business-day extended deadlines after a holding response, with country business-day calendars. Rule sets are configurable per country and product."],
   ["How is the AI used?", "The triage copilot flags whether an incoming message is a complaint, quotes the words that show it, and spots possible vulnerability. Complaints, uncertain cases and vulnerable customers always go to a person; the AI only drafts replies to ordinary questions, and nothing is sent automatically."],
   ["What is it built with?", "React and TypeScript on TanStack Start, with PostgreSQL. Tenancy, the complaint workflow, four-eyes QA and the audit log are enforced in the database itself, and over 1,100 automated tests run against the real SQL."],
-  ["Can customers submit complaints online?", "Yes. Each firm gets its own public complaint form in six languages that it can share or embed on its website."],
+  ["Can customers submit complaints online?", "Yes. Each firm gets its own public complaint form in 14 languages that it can share or embed on its website."],
 ];
 
 function DemoLink({ label = "Try the live demo" }: { label?: string }) {

@@ -1,3 +1,4 @@
+import { confirmAction } from "@/components/confirm-dialog";
 import {useQuery,useQueryClient} from '@tanstack/react-query';
 import {useState} from 'react';
 import {toast} from 'sonner';
@@ -11,6 +12,6 @@ export function ActiveSessions({user}:{user:string}){
 }
 export function MemberSessions({org,user}:{org:string;user:string}){
  const q=useQuery(orgSessionsQuery(org)),qc=useQueryClient(),[busy,setBusy]=useState(false);const session=q.data?.find(s=>s.user_id===user);
- async function revoke(){if(!window.confirm('Sign out all devices for this member? This also signs them out of every other organisation they belong to. Existing access tokens can remain valid until expiry.'))return;setBusy(true);try{const {error}=await supabase.rpc('revoke_member_sessions',{_org:org,_user:user});if(error)throw error;await qc.invalidateQueries({queryKey:['org-sessions',org]});toast.success('All member sessions revoked.');}catch{toast.error('Could not sign out member devices.');}finally{setBusy(false);}}
+ async function revoke(){if(!(await confirmAction({title:'Sign out all devices for this member?',description:'This also signs them out of every other organisation they belong to. Existing access tokens can remain valid until expiry.',confirmLabel:'Sign out all devices',destructive:true})))return;setBusy(true);try{const {error}=await supabase.rpc('revoke_member_sessions',{_org:org,_user:user});if(error)throw error;await qc.invalidateQueries({queryKey:['org-sessions',org]});toast.success('All member sessions revoked.');}catch{toast.error('Could not sign out member devices.');}finally{setBusy(false);}}
  return <div className="space-y-1 py-2 text-xs"><p>{q.isPending?'Loading sessions…':q.isError?'Sessions unavailable':`${session?.session_count??0} active sessions`}</p>{session?.last_active&&<p className="text-muted-foreground">Last active {new Date(session.last_active).toLocaleString('en-GB')}</p>}<Button variant="ghost" size="sm" disabled={busy||q.isPending||q.isError} onClick={()=>void revoke()}>Sign out all devices</Button></div>;
 }

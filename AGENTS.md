@@ -60,3 +60,6 @@
 - Triage persists redacted rules under atomic rate-limit locks before optional Gateway inference; clients only make final decisions. Why: prevent identifier disclosure, concurrent quota bypass and automated complaint handling.
 - Triage reply drafts (copilot part 2) are server-written once per pending assessment that needs no person (not a complaint, no vulnerability, AI ok); the DB check and triage_reply_guard enforce this and audit omits draft text. Nothing is sent automatically. Why: AI never answers complaints or vulnerable customers, and every reply is sent by a person.
 - Final-response referral wording comes from {adr_referral}, chosen from the configured ADR body name (FOS → DISP 1 Annex 3 wording (1) with official contacts; FSPO → Irish wording with official contacts; otherwise generic) and allowed only in English templates. Why: regulator-specific wording without per-firm edits; changing it means re-checking the source rules.
+
+## Confirmations
+- Confirmations use confirmAction() from src/components/confirm-dialog.tsx (one ConfirmHost in the _authenticated layout), never window.confirm; it resolves false when no host is mounted. Only the browser's own beforeunload prompt stays native. Why: consistent styled dialogs, and nothing destructive runs unanswered.

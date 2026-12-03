@@ -1,3 +1,4 @@
+import { confirmAction } from "@/components/confirm-dialog";
 import { EmptyState } from '@/components/empty-state';
 import { FileText } from 'lucide-react';
 import { createFileRoute, useBlocker } from "@tanstack/react-router";
@@ -70,7 +71,7 @@ function Templates() {
   const [fromEnglish, setFromEnglish] = useState(false);
   const starter = !current && lang !== 'en' ? englishStarter(data, kind, customTypeId) : null;
   const dirty = restoredFrom !== null || subject !== baseline.subject || body !== baseline.body;
-  useBlocker({ shouldBlockFn: () => dirty && !window.confirm('Discard unsaved template changes?'), enableBeforeUnload: dirty });
+  useBlocker({ shouldBlockFn: async () => dirty && !(await confirmAction({title:'Discard unsaved changes?',description:'Your edits to this template will be lost.',confirmLabel:'Discard changes',cancelLabel:'Keep editing',destructive:true})), enableBeforeUnload: dirty });
   useEffect(() => { const next={subject:current?.subject??'',body:current?.body??''}; setSubject(next.subject);setBody(next.body);setBaseline(next);setRestoredFrom(null);setVersionId('');setFromEnglish(false); }, [current?.id, choice, lang]);
   useEffect(() => {const timer=setTimeout(()=>setDebounced(caseSearch.trim()),250);return()=>clearTimeout(timer);},[caseSearch]);
   const {data:countries=[]}=useQuery(countriesQuery(orgId));
@@ -99,7 +100,7 @@ function Templates() {
       await qc.invalidateQueries({queryKey:['templates',orgId]});await qc.invalidateQueries({queryKey:['template-versions',orgId]});toast.success('Template saved.');
     }catch {toast.error('Could not save the template. Your changes are still here.');}finally{setBusy(false);}
   }
-  function changeTemplate(next:()=>void) {if(!dirty||window.confirm('Discard unsaved template changes?'))next();}
+  function changeTemplate(next:()=>void) {if(!dirty){next();return;}void confirmAction({title:'Discard unsaved changes?',description:'Your edits to this template will be lost.',confirmLabel:'Discard changes',cancelLabel:'Keep editing',destructive:true}).then(ok=>{if(ok)next();});}
   function insert(field:keyof MergeValues) {
     const control=target.current==='subject'?subjectRef.current:bodyRef.current;
     const text=target.current==='subject'?subject:body;

@@ -1,3 +1,4 @@
+import { ConfirmHost } from "@/components/confirm-dialog";
 import { TableSkeleton } from '@/components/table-skeleton';
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,5 +10,10 @@ export const Route = createFileRoute("/_authenticated")({
     const { data } = await supabase.auth.getUser();
     if (!data.user) throw redirect({ to: "/auth", search: {} });
   },
-  component: () => <Outlet />,
+  component: () => (
+    <>
+      <Outlet />
+      <ConfirmHost />
+    </>
+  ),
 });

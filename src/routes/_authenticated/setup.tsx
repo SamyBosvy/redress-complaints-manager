@@ -1,3 +1,4 @@
+import { confirmAction } from "@/components/confirm-dialog";
 import { AccessibleField } from '@/components/accessible-field';
 import { createFileRoute, redirect, useNavigate, useBlocker } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
@@ -66,7 +67,7 @@ function Setup() {
   const values = JSON.stringify({entity,countries,adr,addLater,holidays,rules});
   const dirty = draftReady && !completed.current && values !== savedValues;
   const progress = wizardProgress(step);
-  useBlocker({shouldBlockFn:()=>dirty&&!window.confirm('Leave setup with unsaved changes?'),enableBeforeUnload:dirty});
+  useBlocker({shouldBlockFn:async()=>dirty&&!(await confirmAction({title:'Leave setup?',description:'Your unsaved changes will be lost.',confirmLabel:'Leave setup',cancelLabel:'Stay',destructive:true})),enableBeforeUnload:dirty});
 
   useEffect(()=>{
     setZones(timeZones());

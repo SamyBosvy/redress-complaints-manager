@@ -63,3 +63,4 @@
 
 ## Confirmations
 - Confirmations use confirmAction() from src/components/confirm-dialog.tsx (one ConfirmHost in the _authenticated layout), never window.confirm; it resolves false when no host is mounted. Only the browser's own beforeunload prompt stays native. Why: consistent styled dialogs, and nothing destructive runs unanswered.
+- Copyright notice text lives only in src/lib/legal.ts (fixed first-publication year, not computed); LICENSE is proprietary. Why: one place to change the owner once a business is registered, and identical SSR/client output.

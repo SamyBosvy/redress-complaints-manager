@@ -1,3 +1,4 @@
+import { COPYRIGHT_NOTICE } from '@/lib/legal';
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
@@ -132,6 +133,7 @@ function AuthPage() {
           {signup ? "Already have an account? Sign in" : "New to Redress? Start a free trial"}
         </Button>
         <div className="mt-6 flex flex-wrap gap-4 text-xs text-muted-foreground"><Link to="/privacy" className="hover:text-primary">Privacy policy</Link><Link to="/dpa" className="hover:text-primary">Data processing agreement</Link></div>
+        <p className="mt-3 text-xs text-muted-foreground">{COPYRIGHT_NOTICE}</p>
       </div>
     </main>
   );

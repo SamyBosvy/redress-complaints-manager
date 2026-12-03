@@ -16,3 +16,15 @@ export function signupErrorMessage(message: string | undefined | null): string {
   ) return SIGNUPS_CLOSED_MESSAGE;
   return message || 'Sign-up failed';
 }
+
+// One-click demo access. Emails live server-side only (demo.server.ts); the
+// shared password is the DEMO_PASSWORD secret, never shipped to the browser.
+export const DEMO_ROLES = ['complaints_manager', 'agent', 'qa_reviewer', 'read_only'] as const;
+export type DemoRole = (typeof DEMO_ROLES)[number];
+export const DEMO_ROLE_LABELS: Record<DemoRole, { label: string; hint: string }> = {
+  complaints_manager: { label: 'Complaints Manager', hint: 'Whole queue, assignments, reports' },
+  agent: { label: 'Agent', hint: 'Handles assigned complaints and letters' },
+  qa_reviewer: { label: 'QA Reviewer', hint: 'Approves or returns final responses' },
+  read_only: { label: 'Compliance (read-only)', hint: 'Sees everything, changes nothing' },
+};
+export const DEMO_UNAVAILABLE_MESSAGE = "The demo isn't available right now. Please try again later.";

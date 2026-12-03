@@ -13,6 +13,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { membershipQuery } from '@/lib/org';
 import { defaultLanding } from '@/lib/my-day';
 import { SIGNUPS_OPEN, signupErrorMessage } from '@/lib/demo';
+import { DemoAccess } from '@/components/demo-access';
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { mode?: "signup"; reason?: "idle" } => ({...(s["mode"] === "signup" ? {mode:"signup" as const} : {}),...(s["reason"] === "idle" ? {reason:"idle" as const} : {})}),
@@ -107,6 +108,7 @@ function AuthPage() {
           {signup ? "Accounts are by invitation only." : "Welcome back."}
         </p>
         {reason==='idle'&&<p role="status" className="mt-4 text-sm text-muted-foreground">You were signed out after inactivity. Sign in again to continue. Unsaved changes were not preserved.</p>}
+        {!signup && <DemoAccess className="mt-6 rounded-md border p-4" />}
         <Button variant="outline" className="mt-6 w-full" onClick={google}>Continue with Google</Button>
         <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
           <div className="h-px flex-1 bg-border" />or<div className="h-px flex-1 bg-border" />

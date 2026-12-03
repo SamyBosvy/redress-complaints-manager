@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/dates';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -27,7 +28,7 @@ export function CaseTimeline({ org, id, user, search, onSearch, nameOf, renderEv
       {!rows.length && <p className="text-sm text-muted-foreground">No matching events.</p>}
       <ol className="space-y-4">{rows.map(event => { const detail = event.detail as { text?: string; mentions?: string[] }; return <li key={event.id} className="min-w-0 break-words border-l-2 pl-3 text-sm [overflow-wrap:anywhere]">
         {event.kind === 'note' ? <p className="whitespace-pre-wrap rounded bg-muted px-2 py-1">{mentionSegments(detail.text ?? '', detail.mentions ?? [], members.data ?? []).map((part, i) => part.highlighted ? <strong key={i} className="text-primary">{part.text}</strong> : <span key={i}>{part.text}</span>)}</p> : renderEvent(event)}
-        <p className="mt-0.5 text-xs text-muted-foreground tabular">{nameOf(event.actor)} · {new Date(event.created_at).toLocaleString('en-GB')}</p>
+        <p className="mt-0.5 text-xs text-muted-foreground tabular">{nameOf(event.actor)} · {formatDateTime(event.created_at)}</p>
       </li>; })}</ol>
       {query.isFetchNextPageError && <p role="status" className="mt-3 text-sm text-destructive">Couldn't load more events. Try again.</p>}
       {query.hasNextPage && <Button className="mt-4" variant="outline" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>{query.isFetchingNextPage ? 'Loading…' : 'Load more'}</Button>}

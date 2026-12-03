@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/dates';
 import { useState, type ReactNode } from 'react';
 import { queryOptions, useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
 import { Copy, Save, Trash2, Check } from 'lucide-react';
@@ -61,7 +62,7 @@ export function PrivacyNoticeEditor({ orgId, formId, defaultNotice, defaultEdito
           <Label htmlFor={`notice-${language}`}>{NATIVE_LANGUAGE_NAMES[language]} privacy notice</Label>
           <Textarea id={`notice-${language}`} lang={language} className="mt-3" rows={8} maxLength={20000} value={body(language)} disabled={busy} onChange={e => edit(language, e.target.value)} aria-describedby={`notice-count-${language}`} />
           <p id={`notice-count-${language}`} className="mt-2 text-xs text-muted-foreground">{Array.from(body(language)).length.toLocaleString('en-GB')} / 20,000 characters · Minimum 50</p>
-          {row && <p className="mt-2 text-xs text-muted-foreground">Last updated by {updater} · {new Date(row.updated_at).toLocaleString('en-GB')}</p>}
+          {row && <p className="mt-2 text-xs text-muted-foreground">Last updated by {updater} · {formatDateTime(row.updated_at)}</p>}
           <div className="mt-4 flex flex-wrap gap-2">
             <Button variant="outline" disabled={busy} onClick={() => edit(language, defaultNotice)}><Copy aria-hidden="true" className="h-4 w-4" />Copy from default</Button>
             <Button disabled={busy} onClick={() => persist(language)}><Save aria-hidden="true" className="h-4 w-4" />{busy ? 'Saving…' : 'Save translation'}</Button>

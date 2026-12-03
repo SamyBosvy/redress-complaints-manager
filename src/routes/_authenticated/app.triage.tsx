@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/dates';
 import {createFileRoute,Link} from '@tanstack/react-router';
 import {useServerFn} from '@tanstack/react-start';
 import {useQueryClient,useSuspenseQuery} from '@tanstack/react-query';
@@ -38,7 +39,7 @@ function TriagePanel({orgId,userId,manager,enabled}:{orgId:string;userId:string;
       <details><summary className="cursor-pointer text-sm font-medium">Redacted message</summary><p className="mt-2 whitespace-pre-wrap break-words text-sm">{row.message_redacted}</p></details>
       {row.decision==='pending'&&(manager||row.created_by===userId)?<div className="flex flex-wrap gap-2"><Button asChild disabled={decisionBusy}><Link to="/app/new" search={{triage:row.id}}>Log as complaint</Link></Button><Button variant="outline" disabled={decisionBusy} onClick={()=>void decide('not_complaint')}>Not a complaint</Button><Button variant="ghost" disabled={decisionBusy} onClick={()=>void decide('dismissed')}>Dismiss</Button></div>:<p className="text-sm text-muted-foreground">Decision: {row.decision.replace('_',' ')}</p>}
     </section>}
-    <section className="border-t pt-6"><h2 className="mb-3 font-semibold">Recent assessments</h2>{recent.length===0?<p className="text-sm text-muted-foreground">No assessments yet.</p>:<ul className="divide-y">{recent.map(item=><li key={item.id}><Button variant="ghost" className="h-auto min-h-12 w-full flex-wrap justify-between gap-2 rounded-none py-3 text-left" onClick={()=>setSelected(item)}><span>{new Date(item.created_at).toLocaleString()} · {CHANNELS[item.channel]}</span><span className="text-muted-foreground">{item.verdict.replace('_',' ')} · {item.decision.replace('_',' ')}</span></Button></li>)}</ul>}</section>
+    <section className="border-t pt-6"><h2 className="mb-3 font-semibold">Recent assessments</h2>{recent.length===0?<p className="text-sm text-muted-foreground">No assessments yet.</p>:<ul className="divide-y">{recent.map(item=><li key={item.id}><Button variant="ghost" className="h-auto min-h-12 w-full flex-wrap justify-between gap-2 rounded-none py-3 text-left" onClick={()=>setSelected(item)}><span>{formatDateTime(item.created_at)} · {CHANNELS[item.channel]}</span><span className="text-muted-foreground">{item.verdict.replace('_',' ')} · {item.decision.replace('_',' ')}</span></Button></li>)}</ul>}</section>
   </div>;
 }
 function ReplyDraft({row,orgId,enabled,canAct,onSaved}:{row:TriageRow;orgId:string;enabled:boolean;canAct:boolean;onSaved:(row:TriageRow)=>void}){

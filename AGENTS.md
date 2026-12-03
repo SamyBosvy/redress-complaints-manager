@@ -64,3 +64,4 @@
 ## Confirmations
 - Confirmations use confirmAction() from src/components/confirm-dialog.tsx (one ConfirmHost in the _authenticated layout), never window.confirm; it resolves false when no host is mounted. Only the browser's own beforeunload prompt stays native. Why: consistent styled dialogs, and nothing destructive runs unanswered.
 - Copyright notice text lives only in src/lib/legal.ts (fixed first-publication year, not computed); LICENSE is proprietary. Why: one place to change the owner once a business is registered, and identical SSR/client output.
+- On-screen dates use src/lib/dates.ts (formatDay '03 Dec 2026', formatDateTime '03 Dec 2026, 19:59'; date-only values never shift by time zone); letters.formatDate delegates to it. Audit evidence exports and CSVs keep their own exact formats. Why: one consistent format, no browser-locale (US-style) dates.

@@ -1,3 +1,4 @@
+import { formatDay } from './dates';
 import type { Database } from "@/integrations/supabase/types";
 import { PRODUCTS, CATEGORIES, type QueueRow } from './complaints';
 
@@ -144,6 +145,5 @@ export function statusAfterLetter(kind: TemplateKind, current: string, qaRequire
 }
 
 export function formatDate(d: string | null | undefined) {
-  if (!d) return "—";
-  return new Date(d.length === 10 ? d + "T00:00:00" : d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  return formatDay(d);
 }

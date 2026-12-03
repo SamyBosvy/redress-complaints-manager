@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/dates';
 import { CaseTimeline } from '@/components/case-timeline';
 import { NoteComposer } from '@/components/note-composer';
 import { parseTimelineSearch } from '@/lib/timeline';
@@ -173,7 +174,7 @@ function CaseView() {
 
           <Card title="Complaint">
             <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
-              <Item k="Received" v={new Date(c.received_at!).toLocaleString("en-GB")} />
+              <Item k="Received" v={formatDateTime(c.received_at)} />
               <Item k="Channel" v={CHANNELS[c.channel!]} />
               <Item k="Email" v={c.complainant_email} />
               <Item k="Phone" v={c.complainant_phone} />
@@ -364,7 +365,7 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
       if (!m.org) return;
       const { letterPdf } = await import('@/lib/letter-pdf');
       const font = await loadPdfFont();
-      letterPdf({ firm: m.org.legal_name, address: m.org.firm_address, date: new Date().toLocaleDateString('en-GB'), subject, body }, font).save(`${c.reference}-${kind === 'custom' ? (customType?.name ?? 'custom').replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase() : kind}.pdf`);
+      letterPdf({ firm: m.org.legal_name, address: m.org.firm_address, date: formatDate(new Date().toISOString()), subject, body }, font).save(`${c.reference}-${kind === 'custom' ? (customType?.name ?? 'custom').replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase() : kind}.pdf`);
     } catch (error) { toast.error(error instanceof Error ? error.message : 'Could not generate PDF.'); }
   }
 

@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/dates';
 import { confirmAction } from "@/components/confirm-dialog";
 import { EmptyState } from '@/components/empty-state';
 import { FileText } from 'lucide-react';
@@ -177,7 +178,7 @@ function Templates() {
           <section className="mt-6 border-t pt-4" aria-labelledby="version-history"><h2 id="version-history" className="font-semibold">Version history</h2>
           {versionsError&&<p className="mt-2 text-sm text-muted-foreground">Version history is unavailable.</p>}
           {!current&&<p className="mt-2 text-sm text-muted-foreground">Save this template to start its history.</p>}
-          <div className="mt-2 max-h-56 space-y-1 overflow-y-auto">{versions.map(v=><Button key={v.id} variant={v.id===versionId?'secondary':'ghost'} aria-pressed={v.id===versionId} className="h-auto w-full justify-start whitespace-normal text-left" onClick={()=>setVersionId(v.id)}>{new Date(v.saved_at).toLocaleString('en-GB')} · {members.find(x=>x.user_id===v.saved_by)?.name??'System'}{v.restored_from?' · Restored':''}</Button>)}</div>
+          <div className="mt-2 max-h-56 space-y-1 overflow-y-auto">{versions.map(v=><Button key={v.id} variant={v.id===versionId?'secondary':'ghost'} aria-pressed={v.id===versionId} className="h-auto w-full justify-start whitespace-normal text-left" onClick={()=>setVersionId(v.id)}>{formatDateTime(v.saved_at)} · {members.find(x=>x.user_id===v.saved_by)?.name??'System'}{v.restored_from?' · Restored':''}</Button>)}</div>
           {selectedVersion&&<div className="mt-3"><p className="text-sm text-muted-foreground">Selected version compared with current editor text.</p><pre className="mt-2 max-h-72 overflow-auto border bg-muted p-3 text-xs" aria-label="Line differences">{lineDiff(selectedVersion.subject+'\n'+selectedVersion.body,subject+'\n'+body).map((line,index)=><div key={index} className={line.kind==='added'?'bg-success/15':line.kind==='removed'?'bg-destructive/15':''}><span className="font-semibold">{line.kind==='added'?'+ Added: ':line.kind==='removed'?'− Removed: ':'  '}</span>{line.text}</div>)}</pre>{canEdit&&<Button className="mt-2" variant="outline" onClick={()=>{const next=restoreTemplate(selectedVersion);setSubject(next.subject);setBody(next.body);setRestoredFrom(next.restored_from);toast.info('Version loaded. Save to restore it.');}}>Restore this version</Button>}</div>}
           </section>
           </section><section className="min-w-0"><h2 className="font-semibold">Live preview</h2><Label htmlFor="preview-case" className="mt-3 block">Preview with case…</Label><Input id="preview-case" placeholder="Search case reference…" value={caseSearch} onChange={e=>setCaseSearch(e.target.value)}/>

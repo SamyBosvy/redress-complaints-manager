@@ -1,12 +1,31 @@
 import { formatDateTime } from '@/lib/dates';
+import { ArrowRightLeft, CalendarClock, CircleCheck, CirclePlus, CircleDot, FilePen, Flag, Gavel, Mail, MessageSquare, Paperclip, Pencil, RotateCcw, Scale, ShieldAlert, UserRound, type LucideIcon } from 'lucide-react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { TableSkeleton } from '@/components/table-skeleton';
-import { TIMELINE_GROUPS, mentionSegments, type TimelineEvent, type TimelineSearch } from '@/lib/timeline';
+import { TIMELINE_GROUPS, mentionSegments, eventTone, type TimelineTone, type TimelineEvent, type TimelineSearch } from '@/lib/timeline';
 import { mentionMembersQuery, timelineQuery } from '@/lib/timeline-query';
+const EVENT_ICONS: Record<string, LucideIcon> = {
+  created: CirclePlus, note: MessageSquare, letter_sent: Mail, letter_drafted: FilePen, status: ArrowRightLeft,
+  deadline: CalendarClock, deadline_recalculated: CalendarClock, reopened: RotateCcw, reopen_requested: RotateCcw,
+  reopen_request_approved: RotateCcw, reopen_request_rejected: RotateCcw, attachment: Paperclip, attachment_removed: Paperclip,
+  qa_returned: ShieldAlert, adr_escalated: Scale, adr_decision: Gavel, reassigned: UserRound, outcome: CircleCheck,
+  priority: Flag, details_edited: Pencil,
+};
+const TONE_CLASSES: Record<TimelineTone, string> = {
+  primary: 'bg-primary/10 text-primary ring-primary/25', success: 'bg-success/10 text-success ring-success/25',
+  warning: 'bg-warning/15 text-warning ring-warning/30', danger: 'bg-destructive/10 text-destructive ring-destructive/25',
+  muted: 'bg-muted text-muted-foreground ring-border',
+};
+function EventMarker({ kind, detail }: { kind: string; detail: unknown }) {
+  const tone = eventTone(kind, detail);
+  const Icon = kind === 'status' && tone === 'success' ? CircleCheck : EVENT_ICONS[kind] ?? CircleDot;
+  return <span aria-hidden="true" data-tone={tone} className={`absolute left-0 top-0 flex size-7 items-center justify-center rounded-full ring-1 ring-inset ${TONE_CLASSES[tone]}`}><Icon className="size-3.5" /></span>;
+}
+
 export function CaseTimeline({ org, id, user, search, onSearch, nameOf, renderEvent }: {
   org: string; id: string; user: string; search: TimelineSearch; onSearch: (search: TimelineSearch) => void; nameOf: (user: string | null) => string; renderEvent: (event: TimelineEvent) => React.ReactNode;
 }) {
@@ -26,7 +45,8 @@ export function CaseTimeline({ org, id, user, search, onSearch, nameOf, renderEv
     {query.isPending ? <TableSkeleton columns={1} rows={3} /> : query.isError && !query.data ? <p role="status" className="text-sm text-muted-foreground">Couldn't load timeline.</p> : <>
       <p role="status" className="mb-3 text-xs text-muted-foreground">Showing {rows.length} of {query.data?.pages[0]?.total ?? 0} events{Boolean(search.tl || search.q || search.mentions) && ` · ${query.data?.pages[0]?.matching ?? 0} match`}</p>
       {!rows.length && <p className="text-sm text-muted-foreground">No matching events.</p>}
-      <ol className="space-y-4">{rows.map(event => { const detail = event.detail as { text?: string; mentions?: string[] }; return <li key={event.id} className="min-w-0 break-words border-l-2 pl-3 text-sm [overflow-wrap:anywhere]">
+      <ol className="space-y-4">{rows.map(event => { const detail = event.detail as { text?: string; mentions?: string[] }; return <li key={event.id} className="relative min-w-0 break-words pl-10 pt-1 text-sm [overflow-wrap:anywhere] before:absolute before:left-[13.5px] before:top-8 before:-bottom-4 before:w-px before:bg-border last:before:hidden">
+        <EventMarker kind={event.kind} detail={event.detail} />
         {event.kind === 'note' ? <p className="whitespace-pre-wrap rounded bg-muted px-2 py-1">{mentionSegments(detail.text ?? '', detail.mentions ?? [], members.data ?? []).map((part, i) => part.highlighted ? <strong key={i} className="text-primary">{part.text}</strong> : <span key={i}>{part.text}</span>)}</p> : renderEvent(event)}
         <p className="mt-0.5 text-xs text-muted-foreground tabular">{nameOf(event.actor)} · {formatDateTime(event.created_at)}</p>
       </li>; })}</ol>

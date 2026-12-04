@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { EVENT_GROUPS, eventGroup, eventGroups, parseTimelineSearch, mentionAt, mentionSegments } from './timeline';
+import { EVENT_GROUPS, eventGroup, eventGroups, parseTimelineSearch, mentionAt, mentionSegments, eventTone } from './timeline';
 describe('timeline filters', () => {
   it('maps every known event once and future kinds to System', () => {
     for (const [kind, group] of Object.entries(EVENT_GROUPS)) expect(eventGroup(kind)).toBe(group);
@@ -36,5 +36,21 @@ describe('timeline filters', () => {
   });
   it('renders structured mentions as highlighted names, not IDs', () => {
     expect(mentionSegments('Ask @Sam Bosvy, please',['id'],[{user_id:'id',name:'Sam Bosvy',role:'agent'}])).toEqual([{text:'Ask ',highlighted:false},{text:'@Sam Bosvy',highlighted:true},{text:', please',highlighted:false}]);
+  });
+});
+describe('timeline markers', () => {
+  it('gives every known event kind a tone', () => {
+    for (const kind of Object.keys(EVENT_GROUPS)) expect(eventTone(kind)).toMatch(/^(primary|success|warning|danger|muted)$/);
+  });
+  it('shows closing status changes as success and other moves as primary', () => {
+    expect(eventTone('status', { before: 'pending_qa', after: 'closed' })).toBe('success');
+    expect(eventTone('status', { before: 'pending_qa', after: 'final_response_sent' })).toBe('success');
+    expect(eventTone('status', { before: 'received', after: 'acknowledged' })).toBe('primary');
+    expect(eventTone('status')).toBe('primary');
+  });
+  it('flags QA returns and ADR escalations and keeps unknown kinds neutral', () => {
+    expect(eventTone('qa_returned')).toBe('danger');
+    expect(eventTone('adr_escalated')).toBe('danger');
+    expect(eventTone('something_new')).toBe('muted');
   });
 });

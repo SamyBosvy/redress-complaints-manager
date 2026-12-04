@@ -27,4 +27,17 @@ export function mentionSegments(text: string, mentions: readonly string[], membe
 export function mentionAt(text: string, cursor: number) {
   const match = text.slice(0, cursor).match(/(?:^|\s)@([^@\n]*)$/);
   return match ? { start: cursor - (match[1]?.length ?? 0) - 1, query: match[1] ?? '' } : null;
+}export type TimelineTone = 'primary' | 'success' | 'warning' | 'danger' | 'muted';
+const EVENT_TONES: Record<string, TimelineTone> = {
+  created: 'primary', note: 'muted', letter_sent: 'primary', letter_drafted: 'muted', status: 'primary',
+  deadline: 'warning', deadline_recalculated: 'warning', reopened: 'warning', reopen_requested: 'warning',
+  reopen_request_approved: 'warning', reopen_request_rejected: 'muted', attachment: 'muted', attachment_removed: 'muted',
+  qa_returned: 'danger', adr_escalated: 'danger', adr_decision: 'primary', reassigned: 'muted', outcome: 'success',
+  priority: 'warning', details_edited: 'muted',
+};
+const DONE_STATUSES = new Set(['closed', 'final_response_sent']);
+/** Colour of a timeline marker: closing moves read as success; unknown kinds stay neutral. */
+export function eventTone(kind: string, detail: unknown = null): TimelineTone {
+  if (kind === 'status' && detail !== null && typeof detail === 'object' && 'after' in detail && DONE_STATUSES.has(String(detail.after))) return 'success';
+  return EVENT_TONES[kind] ?? 'muted';
 }

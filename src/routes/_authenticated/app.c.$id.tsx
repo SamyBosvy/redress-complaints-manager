@@ -28,6 +28,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DeadlineClock } from "@/components/deadline-clock";
+import { DeadlineStrip } from "@/components/deadline-strip";
 import { StatusPill } from "@/components/status-pill";
 import { CustomerHistory } from '@/components/customer-history';
 import { CaseLetters } from '@/components/case-letters';
@@ -148,6 +149,7 @@ function CaseView() {
         <div className="flex flex-wrap gap-2">{c.id && c.org_id && canEditDetails(m.role,m.user.id,c) && <EditComplaintDetails c={{...c,id:c.id,org_id:c.org_id}} countries={configuredCountries.map(x=>x.country_code)} onSaved={refresh}/>} {canEdit && <Button onClick={() => setLetterOpen(true)}>Generate letter</Button>}</div>
       </div>
 
+      <DeadlineStrip c={{ status, days_left: c.days_left, final_due: c.final_due, extended_due: c.extended_due, holding_sent_at: c.holding_sent_at, ack_due: c.ack_due, closed_at: c.closed_at, resolved_within_deadline: c.resolved_within_deadline }} receivedAt={c.received_at} />
       <CaseReopenRequests org={orgId} id={id} user={m.user.id} role={m.role} defaultMode={m.org?.reopen_deadline_mode??'restart'} onSaved={refresh}/>
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">

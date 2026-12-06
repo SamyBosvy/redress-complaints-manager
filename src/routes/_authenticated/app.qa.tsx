@@ -95,7 +95,7 @@ function QaContent({membership:m}:{membership:NonNullable<ReturnType<typeof useM
       <div className="my-4 flex flex-wrap gap-3">{([{key:'agent',label:'Agent',options:[['all','All agents'],...members.map(m=>[m.user_id,m.name]),['unassigned','Unassigned']]},{key:'reviewer',label:'Reviewer',options:[['all','All reviewers'],...members.map(m=>[m.user_id,m.name]),['unassigned','Unassigned']]},{key:'criterion',label:'Failed criterion',options:[['all','Any criterion'],...SCORECARD.map(([k,l])=>[k,l])]},{key:'result',label:'Result',options:[['all','Any result'],['pass','Pass'],['fail','Fail']]},{key:'kind',label:'Review kind',options:[['all','Any kind'],['approval','Letter approval'],['sample','Sampling']]}] as const).map(f=><div key={f.key} className="space-y-1"><Label htmlFor={`qa-filter-${f.key}`}>{f.label}</Label><Select value={search[f.key]??'all'} onValueChange={value=>update(parseQaSearch({...search,[f.key]:value==='all'?undefined:value,...(f.key==='criterion'?{criterion_result:'fail'}:{})}))}><SelectTrigger id={`qa-filter-${f.key}`} className="w-44"><SelectValue/></SelectTrigger><SelectContent>{f.options.map(([key,label])=><SelectItem key={key??'all'} value={key??'all'}>{label}</SelectItem>)}</SelectContent></Select></div>)}<Button variant="outline" onClick={()=>void navigate({search:{view:'list'}})}>Clear filters</Button></div>
 
       <h2 className="mt-6 text-sm font-medium uppercase tracking-wide text-muted-foreground">Awaiting review</h2>
-      <div className="mt-2 overflow-x-auto rounded-lg border bg-card">
+      <div className="table-scroll mt-2 overflow-x-auto rounded-lg border bg-card">
         <table className="w-full text-sm">
           <thead className="border-b bg-muted/50 text-left text-xs uppercase tracking-wide text-muted-foreground">
             <tr><th scope="col" className="px-4 py-2.5 font-medium">Reference</th><th scope="col" className="px-4 py-2.5 font-medium">Customer</th><th scope="col" className="px-4 py-2.5 font-medium">Type</th><th scope="col" className="px-4 py-2.5 font-medium">Since</th><th scope="col" className="px-4 py-2.5 font-medium"><span className="sr-only">Actions</span></th></tr>
@@ -127,7 +127,7 @@ function QaContent({membership:m}:{membership:NonNullable<ReturnType<typeof useM
       </div>
 
       <h2 className="mt-8 text-sm font-medium uppercase tracking-wide text-muted-foreground">Completed</h2>
-      <div className="mt-2 overflow-x-auto rounded-lg border bg-card">
+      <div className="table-scroll mt-2 overflow-x-auto rounded-lg border bg-card">
         <table className="w-full text-sm">
           <thead className="border-b bg-muted/50 text-left text-xs uppercase tracking-wide text-muted-foreground">
             <tr><th scope="col" className="px-4 py-2.5 font-medium">Reference</th><th scope="col" className="px-4 py-2.5 font-medium">Type</th><th scope="col" className="px-4 py-2.5 font-medium">Result</th><th scope="col" className="px-4 py-2.5 font-medium">Decided</th><th scope="col" className="hidden px-4 py-2.5 font-medium md:table-cell">Comments</th></tr>

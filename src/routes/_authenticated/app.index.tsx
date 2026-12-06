@@ -229,7 +229,7 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
 
       <QueueBulkActions key={scope} rows={selected} orgId={orgId} role={m.role} handlers={handlers} members={members} clear={clearSelection} onBusy={setBusy}/>
 
-      <div className="mt-4 max-w-full overflow-x-auto rounded-lg border bg-card">
+      <div className="table-scroll mt-4 max-w-full overflow-x-auto rounded-lg border bg-card">
         <table ref={tableRef} className="w-full text-sm">
           <thead className="border-b bg-muted/50 text-left text-xs uppercase tracking-wide text-muted-foreground">
             <tr>

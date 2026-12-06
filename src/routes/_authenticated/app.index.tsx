@@ -1,4 +1,5 @@
 import { DAY_LABELS } from '@/lib/my-day';
+import { UserAvatar } from "@/components/user-avatar";
 import { canDecideRequests, pendingRequestsCountQuery } from '@/lib/reopen-requests';
 import { ReopenRequestList } from '@/components/reopen-request-list';
 import { SetupProgress } from '@/components/setup-progress';
@@ -272,7 +273,7 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
                       {ack && <AckBadge state={ack} />}
                     </div>
                   </td>
-                  <td className="hidden px-4 py-3 lg:table-cell">{nameOf(r.assigned_to)}</td>
+                  <td className="hidden px-4 py-3 lg:table-cell"><span className="inline-flex items-center gap-2"><UserAvatar name={nameOf(r.assigned_to)} seed={r.assigned_to} /><span className={r.assigned_to ? undefined : "text-muted-foreground"}>{nameOf(r.assigned_to)}</span></span></td>
                   <td className="px-4 py-3"><DeadlineClock daysLeft={r.days_left} status={r.status as Status} due={r.current_due} receivedAt={r.received_at} /></td>
                 </tr>
               );

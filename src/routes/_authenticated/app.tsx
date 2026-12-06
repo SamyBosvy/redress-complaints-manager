@@ -1,4 +1,5 @@
 import { useShortcutLabel } from '@/lib/device';
+import { initialsOf } from '@/lib/avatar';
 import { IdleSession } from '@/components/idle-session';
 import { useQuery } from '@tanstack/react-query';
 import { unreadMentionsQuery } from '@/lib/mentions-query';
@@ -87,8 +88,7 @@ function AppLayout() {
   const fullName = m?.user.user_metadata?.['full_name'];
   const displayName = typeof fullName === 'string' && fullName.trim()
     ? fullName.trim() : m?.user.email ?? 'Account';
-  const initials = displayName.includes('@') ? displayName.slice(0, 2).toUpperCase()
-    : displayName.split(/\s+/).slice(0, 2).map((part: string) => part[0]).join('').toUpperCase();
+  const initials = initialsOf(displayName);
   const groupedNav = (
     <nav aria-label="Workspace navigation" className="space-y-4 px-3 py-3">
       {appNavigation(m?.role).map(group => (

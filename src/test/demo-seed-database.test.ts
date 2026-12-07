@@ -124,6 +124,13 @@ describe('demo seed (0047)',()=>{
     await db.exec(sql);await db.exec(sql);
     expect((await one<{n:number}>("SELECT count(*)::int n FROM public.rule_set_assignments WHERE org_id=$1 AND country_code='ES'",[org])).n).toBe(1);
   });
+  it('gives the demo firm a 3-day internal target and refuses silly values (0063)',async()=>{
+    expect((await one<{n:number}>('SELECT internal_target_days n FROM public.organisations WHERE id=$1',[org])).n).toBe(3);
+    await expect(db.query('UPDATE public.organisations SET internal_target_days=31 WHERE id=$1',[org])).rejects.toThrow(/internal_target_days_check/);
+    const sql=readFileSync(resolve(__dirname,'../../drizzle/migrations/0063_internal_target.sql'),'utf8');
+    await db.exec(sql);await db.exec(sql);
+    expect((await db.query<{n:number}>("SELECT count(*)::int n FROM regexp_matches(pg_get_functiondef('public.demo_seed()'::regprocedure),'internal_target_days','g')")).rows[0]!.n).toBe(1);
+  });
   it('keeps the case history in the past and in order',async()=>{
     expect((await one<{n:number}>('SELECT count(*)::int n FROM public.complaint_events WHERE org_id=$1 AND created_at>now()',[org])).n).toBe(0);
     expect((await one<{n:number}>('SELECT count(*)::int n FROM public.letters WHERE org_id=$1 AND sent_at>now()',[org])).n).toBe(0);

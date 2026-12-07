@@ -1372,6 +1372,7 @@ export type Database = {
           firm_address: string
           home_country: string | null
           id: string
+          internal_target_days: number
           idle_timeout_minutes: number
           legal_name: string
           licence_type: Database["public"]["Enums"]["licence_type"]
@@ -1402,6 +1403,7 @@ export type Database = {
           firm_address?: string
           home_country?: string | null
           id?: string
+          internal_target_days?: number
           idle_timeout_minutes?: number
           legal_name: string
           licence_type?: Database["public"]["Enums"]["licence_type"]
@@ -1431,6 +1433,7 @@ export type Database = {
           firm_address?: string
           home_country?: string | null
           id?: string
+          internal_target_days?: number
           idle_timeout_minutes?: number
           legal_name?: string
           licence_type?: Database["public"]["Enums"]["licence_type"]

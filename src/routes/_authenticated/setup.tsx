@@ -17,6 +17,8 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/compone
 import { WIZARD_STEPS, EU_COUNTRIES, EEA_COUNTRIES, searchCountries, searchText, defaultTimeZone, timeZones, ADR_MEMBERS_URL, copyAdr, validAdr, saveWizardDraft, readWizardDraft, clearWizardDraft, wizardProgress, type WizardDraft } from '@/lib/setup-wizard';
 import { Checkbox } from "@/components/ui/checkbox";
 import { PendingInvites } from "@/components/pending-invites";
+import { SPAIN_ADR } from "@/lib/deadline-rules";
+import { ensureSpainRule } from "@/lib/settings";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/_authenticated/setup")({
@@ -176,6 +178,8 @@ function Setup() {
         name: rules.name, ack_days: rules.ack, final_days: rules.final, extended_days: rules.extended,
       }).eq("org_id", orgId).eq("is_default", true);
       if (e4) throw e4;
+      // Spain counts the extended deadline as one calendar month (RDL 19/2018 art. 69), not business days.
+      if (countries.includes("ES")) await ensureSpainRule(orgId);
       const { error: e5 } = await supabase.from("organisations").update({ setup_complete: true }).eq("id", orgId);
       if (e5) throw e5;
       completed.current=true;
@@ -279,6 +283,7 @@ function Setup() {
             <div key={c} className="space-y-3 border-b pb-5 last:border-0 last:pb-0">
               <p className="font-medium">{COUNTRIES[c]}</p>
               <a className="inline-flex items-center gap-2 text-sm text-primary underline" href={ADR_MEMBERS_URL} target="_blank" rel="noopener noreferrer">Find the ADR body for this country<ExternalLink aria-hidden="true" className="h-3 w-3 shrink-0" /><span className="sr-only"> (opens in a new tab)</span></a>
+              {c==="ES"&&!validAdr(adr[c])&&<div><Button type="button" variant="outline" size="sm" onClick={()=>{setAdr({...adr,ES:{...SPAIN_ADR}});setAddLater(addLater.filter(x=>x!=="ES"));}}>Use Banco de España (Spain's complaints service)</Button></div>}
               <Field label={`Copy ADR details for ${COUNTRIES[c]} from another country`}>
                 <Select value="" onValueChange={from=>{setAdr(copyAdr(adr,from,c));setAddLater(addLater.filter(x=>x!==c));}}>
                   <SelectTrigger><SelectValue placeholder="Copy from another country" /></SelectTrigger>

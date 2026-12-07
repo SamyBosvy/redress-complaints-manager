@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { withDelayReason } from "./letters";
 import { hasAdrBlock, mergeTemplate, statusAfterLetter, caseMergeValues, unknownPlaceholders, insertAtCursor, MERGE_FIELDS, MERGE_GROUPS, SAMPLE_VALUES } from "./letters";
-import { adrScheme, adrReferralText, adrReferralLanguageIssue, FOS_REFERRAL, FSPO_REFERRAL } from "./letters";
+import { adrScheme, adrReferralText, adrReferralLanguageIssue, BDE_REFERRAL, FOS_REFERRAL, FSPO_REFERRAL } from "./letters";
 import { composerGroups, choiceValue, parseChoice, letterTypeLabel, needsAdrBlock, validateLetterTypeName } from "./letters";
 import { withLetterTypeNames } from "./privacy";
 
@@ -90,6 +90,10 @@ describe('custom letter types', () => {
   it('picks referral wording from the configured ADR body', () => {
     expect(adrScheme('Financial Ombudsman Service')).toBe('fos');
     expect(adrScheme('FOS')).toBe('fos');
+    expect(adrScheme('Banco de España – Departamento de Conducta de Entidades')).toBe('bde');
+    expect(adrScheme('Bank of Spain')).toBe('bde');
+    expect(adrReferralText('Banco de España')).toBe(BDE_REFERRAL);
+    expect(BDE_REFERRAL).toContain('C/ Alcalá 48, 28014 Madrid');
     expect(adrScheme('Financial Services and Pensions Ombudsman')).toBe('fspo');
     expect(adrScheme('FSPO (Ireland)')).toBe('fspo');
     expect(adrScheme('Médiateur de l\'AMF')).toBe('generic');

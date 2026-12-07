@@ -82,11 +82,12 @@ export function caseMergeValues(c: Partial<QueueRow>, context: { firm: string; a
 }
 
 /** Which referral wording applies, from the ADR body the firm configured for the customer's country. */
-export type AdrScheme = "fos" | "fspo" | "generic";
+export type AdrScheme = "fos" | "fspo" | "bde" | "generic";
 export function adrScheme(name?: string | null): AdrScheme {
   const n = (name ?? "").trim();
   if (/financial services (and|&) pensions ombudsman|\bfspo\b/i.test(n)) return "fspo";
   if (/financial ombudsman service|\bfos\b/i.test(n)) return "fos";
+  if (/banco de espa(ñ|n)a|bank of spain/i.test(n)) return "bde";
   return "generic";
 }
 /** Official contact details, checked against fspo.ie/contact and financial-ombudsman.org.uk/contact-us (Dec 2026). */
@@ -102,11 +103,17 @@ You can contact the Financial Ombudsman Service at ${FOS_CONTACT}.`;
 export const FSPO_REFERRAL = `If you are not satisfied with our response, you have the right to refer your complaint to the Financial Services and Pensions Ombudsman (FSPO), free of charge. The FSPO is an independent body that deals with complaints about financial service providers.
 
 You can contact the FSPO at ${FSPO_CONTACT}.`;
+/** Spain: Banco de España complaints service (Ley 10/2025 requires the route and how to use it). Checked against bde.es (Dec 2026). */
+export const BDE_CONTACT = "C/ Alcalá 48, 28014 Madrid, by phone on 900 54 54 54 or +34 91 338 88 30, or online through the Banco de España Sede Electrónica (sedeelectronica.bde.es)";
+export const BDE_REFERRAL = `If you are not satisfied with our response, you can refer your complaint, free of charge, to the complaints service of the Banco de España (Departamento de Conducta de Entidades).
+
+You can contact it at ${BDE_CONTACT}.`;
 /** English referral paragraph for {adr_referral}; empty when no ADR body is set, so the placeholder stays visible. */
 export function adrReferralText(name?: string | null, contact?: string | null) {
   const scheme = adrScheme(name);
   if (scheme === "fos") return FOS_REFERRAL;
   if (scheme === "fspo") return FSPO_REFERRAL;
+  if (scheme === "bde") return BDE_REFERRAL;
   const n = (name ?? "").trim();
   if (!n) return "";
   const c = (contact ?? "").trim();

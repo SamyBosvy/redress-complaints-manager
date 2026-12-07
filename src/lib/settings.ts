@@ -1,4 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
+import { SPAIN_RULE } from './deadline-rules';
 import { supabase } from '@/integrations/supabase/client';
 import type { AppRole } from './org';
 import type { Database } from '@/integrations/supabase/types';
@@ -15,4 +16,15 @@ export const settingsQuery = (org: string) => queryOptions({queryKey:['settings'
 export function saveRuleAssignment(org: string, rule: string, country: string | null, product: string | null) {
   const args = {_org: org, _rule: rule, _country: country, _product: product};
   return supabase.rpc('save_rule_assignment', args as Database['public']['Functions']['save_rule_assignment']['Args']);
+}
+
+/** Adds Spain's one-month rule set and assigns it to ES, unless Spain already has an assignment. */
+export async function ensureSpainRule(org: string) {
+  const { data: existing, error } = await supabase.from('rule_set_assignments').select('id').eq('org_id', org).eq('country_code', 'ES').limit(1);
+  if (error) throw error;
+  if (existing?.length) return;
+  const { data: rule, error: insertError } = await supabase.from('rule_sets').insert({ org_id: org, ...SPAIN_RULE, is_default: false }).select('id').single();
+  if (insertError) throw insertError;
+  const { error: assignError } = await saveRuleAssignment(org, rule.id, 'ES', null);
+  if (assignError) throw assignError;
 }

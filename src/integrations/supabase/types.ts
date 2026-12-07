@@ -1852,6 +1852,7 @@ export type Database = {
           ack_days: number
           created_at: string
           extended_days: number
+          extended_unit: string
           final_days: number
           id: string
           is_default: boolean
@@ -1863,6 +1864,7 @@ export type Database = {
           ack_days?: number
           created_at?: string
           extended_days?: number
+          extended_unit?: string
           final_days?: number
           id?: string
           is_default?: boolean
@@ -1873,6 +1875,7 @@ export type Database = {
           ack_days?: number
           created_at?: string
           extended_days?: number
+          extended_unit?: string
           final_days?: number
           id?: string
           is_default?: boolean
@@ -2332,6 +2335,10 @@ export type Database = {
       is_public_firm_logo: { Args: { _path: string }; Returns: boolean }
       mask_session_ip: { Args: { _ip: unknown }; Returns: string }
       my_organisations: { Args: Record<PropertyKey, never>; Returns: Json }
+      extended_due_date: {
+        Args: { _country: string; _n: number; _org: string; _start: string; _unit: string }
+        Returns: string
+      }
       my_pending_invites: {
         Args: Record<PropertyKey, never>
         Returns: {

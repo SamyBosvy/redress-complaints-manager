@@ -41,8 +41,8 @@ describe('demo seed (0047)',()=>{
   it('includes Ireland\'s 28 Dec 2026 substitute holiday (0056)',async()=>{
     expect((await one<{n:number}>("SELECT count(*)::int n FROM public.holidays WHERE org_id=$1 AND country_code='IE' AND holiday_date='2026-12-28'",[org])).n).toBe(1);
   });
-  it('has every IE, FR, PL and NL public holiday from 1 Dec 2026 to 31 Dec 2027, the same list the app loads (0057)',async()=>{
-    for(const cc of ['IE','FR','PL','NL']){
+  it('has every IE, FR, PL, NL and ES public holiday from 1 Dec 2026 to 31 Dec 2027, the same list the app loads (0057)',async()=>{
+    for(const cc of ['IE','FR','PL','NL','ES']){
       const want=[...(await publicHolidays(cc,2026)),...(await publicHolidays(cc,2027))].map(h=>h.date).filter(d=>d>='2026-12-01').sort();
       const got=(await db.query<{d:string}>("SELECT holiday_date::text d FROM public.holidays WHERE org_id=$1 AND country_code=$2 ORDER BY 1",[org,cc])).rows.map(r=>r.d);
       expect(got,cc).toEqual(want);
@@ -108,6 +108,21 @@ describe('demo seed (0047)',()=>{
     }finally{await db.exec('ROLLBACK');}
     const sql=readFileSync(resolve(__dirname,'../../drizzle/migrations/0061_compliance_notes.sql'),'utf8');
     await db.exec(sql);await db.exec(sql);
+  });
+  it('covers Spain: Banco de España, one-month extended deadline, Spanish letters (0062)',async()=>{
+    expect(await one("SELECT adr_name FROM public.org_countries WHERE org_id=$1 AND country_code='ES'",[org])).toEqual({adr_name:'Banco de España – Departamento de Conducta de Entidades'});
+    const es=(await db.query<{r:string;e:string;f:string}>("SELECT to_char(received_at AT TIME ZONE 'Europe/Dublin','YYYY-MM-DD') r, extended_due::text e, final_due::text f FROM public.complaints WHERE org_id=$1 AND country_code='ES' ORDER BY reference",[org])).rows;
+    expect(es).toHaveLength(3);
+    for(const c of es){const d=new Date(c.r+'T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+1);expect(c.e).toBe(d.toISOString().slice(0,10));expect(c.f<c.e).toBe(true);}
+    // Other countries keep 35 business days.
+    const ie=await one<{e:string;f:string}>("SELECT extended_due::text e, final_due::text f FROM public.complaints WHERE org_id=$1 AND country_code='IE' ORDER BY reference LIMIT 1",[org]);
+    expect((await one<{d:string}>("SELECT public.add_business_days($1,'IE',(SELECT firm_date($1,received_at) FROM public.complaints WHERE org_id=$1 AND country_code='IE' ORDER BY reference LIMIT 1),35)::text d",[org])).d).toBe(ie.e);
+    expect((await one<{n:number}>("SELECT count(*)::int n FROM public.templates WHERE org_id=$1 AND language='es'",[org])).n).toBe(7);
+    expect((await one<{b:string}>("SELECT body b FROM public.templates WHERE org_id=$1 AND language='es' AND kind='final_not_upheld'",[org])).b).toContain('ante {adr_body_name}');
+    await expect(db.query("UPDATE public.rule_sets SET extended_days=13 WHERE org_id=$1 AND extended_unit='calendar_months'",[org])).rejects.toThrow(/rule_sets_extended_unit_check/);
+    const sql=readFileSync(resolve(__dirname,'../../drizzle/migrations/0062_spain.sql'),'utf8');
+    await db.exec(sql);await db.exec(sql);
+    expect((await one<{n:number}>("SELECT count(*)::int n FROM public.rule_set_assignments WHERE org_id=$1 AND country_code='ES'",[org])).n).toBe(1);
   });
   it('keeps the case history in the past and in order',async()=>{
     expect((await one<{n:number}>('SELECT count(*)::int n FROM public.complaint_events WHERE org_id=$1 AND created_at>now()',[org])).n).toBe(0);

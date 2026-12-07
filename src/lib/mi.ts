@@ -2,7 +2,7 @@
 export type UpholdMonth = { month: string; decided: number; upheld: number; partially_upheld: number; not_upheld: number };
 export type DeadlineMonth = { month: string; falling_due: number; on_time: number; late: number; breached_open: number; not_yet_due: number };
 export type RootCauseMonth = { month: string; root_cause_id: string | null; root_cause: string; complaints: number; upheld_or_partly: number };
-export type MiMonthRow = { month: string; decided: number; upholdRatePct: number | null; fallingDue: number; breaches: number; breachRatePct: number | null };
+export type MiMonthRow = { month: string; decided: number; upholdRatePct: number | null; fallingDue: number; assessed: number; breaches: number; breachRatePct: number | null };
 
 const pct = (num: number, den: number) => (den ? Math.round((1000 * num) / den) / 10 : null);
 
@@ -31,7 +31,7 @@ export function miSummary(uphold: UpholdMonth[], deadline: DeadlineMonth[], caus
     const u = uphold.filter(r => r.month === month), d = deadline.filter(r => r.month === month);
     const dec = u.reduce((a, r) => a + r.decided, 0), up = u.reduce((a, r) => a + r.upheld + r.partially_upheld, 0);
     const br = d.reduce((a, r) => a + r.late + r.breached_open, 0), as = d.reduce((a, r) => a + r.on_time + r.late + r.breached_open, 0);
-    return { month, decided: dec, upholdRatePct: pct(up, dec), fallingDue: d.reduce((a, r) => a + r.falling_due, 0), breaches: br, breachRatePct: pct(br, as) };
+    return { month, decided: dec, upholdRatePct: pct(up, dec), fallingDue: d.reduce((a, r) => a + r.falling_due, 0), assessed: as, breaches: br, breachRatePct: pct(br, as) };
   });
   return { decided, upholdRatePct: pct(upheldOrPartly, decided), breaches, assessed, breachRatePct: pct(breaches, assessed), rootCauses, rows };
 }

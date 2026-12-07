@@ -30,8 +30,8 @@ describe('miSummary', () => {
   });
   it('builds one row per month and handles empty periods', () => {
     expect(miSummary(uphold, deadline, causes).rows).toEqual([
-      { month: '2026-10-01', decided: 4, upholdRatePct: 50, fallingDue: 5, breaches: 1, breachRatePct: 25 },
-      { month: '2026-11-01', decided: 1, upholdRatePct: 100, fallingDue: 3, breaches: 1, breachRatePct: 50 },
+      { month: '2026-10-01', decided: 4, upholdRatePct: 50, fallingDue: 5, assessed: 4, breaches: 1, breachRatePct: 25 },
+      { month: '2026-11-01', decided: 1, upholdRatePct: 100, fallingDue: 3, assessed: 2, breaches: 1, breachRatePct: 50 },
     ]);
     expect(miSummary([], [], [])).toMatchObject({ decided: 0, upholdRatePct: null, breachRatePct: null, rootCauses: [], rows: [] });
   });

@@ -181,7 +181,7 @@ html[data-density="compact"] table :is(th, td) :is(a, button, input, select) { f
 }
 [role^="menuitem"][data-highlighted], [role="option"][data-highlighted] { outline: 2px solid var(--ring); outline-offset: -2px; }
 .skip-link { position: fixed; left: 1rem; top: 1rem; z-index: 100; transform: translateY(-200%); padding: 0.75rem 1rem; background: var(--background); color: var(--foreground); border: 2px solid var(--ring); }
-.skip-link:focus { transform: translateY(0); }
+.skip-link:focus-visible { transform: translateY(0); }
 
 /* Prevent Safari focus zoom, including native controls and compact tables. */
 @media (width < 48rem) {

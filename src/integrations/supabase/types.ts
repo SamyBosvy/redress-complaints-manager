@@ -2332,6 +2332,14 @@ export type Database = {
       is_public_firm_logo: { Args: { _path: string }; Returns: boolean }
       mask_session_ip: { Args: { _ip: unknown }; Returns: string }
       my_organisations: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_pending_invites: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          expires_at: string
+          legal_name: string
+          role: Database["public"]["Enums"]["app_role"]
+        }[]
+      }
       my_session_limits: {
         Args: Record<PropertyKey, never>
         Returns: {

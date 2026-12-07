@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { WIZARD_STEPS, EU_COUNTRIES, EEA_COUNTRIES, searchCountries, searchText, defaultTimeZone, timeZones, ADR_MEMBERS_URL, copyAdr, validAdr, saveWizardDraft, readWizardDraft, clearWizardDraft, wizardProgress, type WizardDraft } from '@/lib/setup-wizard';
 import { Checkbox } from "@/components/ui/checkbox";
+import { PendingInvites } from "@/components/pending-invites";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/_authenticated/setup")({
@@ -211,6 +212,7 @@ function Setup() {
             </li>
           ))}
         </ol>
+        <PendingInvites />
         <h1 className="mt-6 text-2xl font-semibold">{STEPS[step]}</h1>
 
         <div className="mt-6 min-w-0 space-y-5 border-t pt-6">

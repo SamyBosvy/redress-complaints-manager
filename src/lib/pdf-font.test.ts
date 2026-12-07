@@ -62,3 +62,20 @@ describe('New-language letter glyphs', () => {
     expect(pdf).not.toMatch(/<015F>|<0163>/i);
   });
 });
+describe('Letter footer', () => {
+  it('prints the firm identity footer on every page and keeps the body clear of it', () => {
+    const footer = ['Northwind Payments EMI Ltd. Registered office: 2 Example Quay, Dublin 1. Company number: 123456.', 'Regulated by Central Bank of Ireland (reference C12345).'];
+    const doc = letterPdf({ firm: 'Firm', address: null, date: '07 Dec 2026', subject: 'Subject', body: Array.from({ length: 140 }, (_, i) => `Line ${i}`).join('\n'), footer }, font);
+    const pages = doc.getNumberOfPages();
+    expect(pages).toBeGreaterThan(2);
+    // Text positions in PDF points from the page bottom; the footer sits lowest on each page.
+    const ys = [...doc.output().matchAll(/([\d.]+) ([\d.]+) Td/g)].map(m => Number(m[2]));
+    const footerYs = [...new Set(ys)].sort((a, b) => a - b).slice(0, 2);
+    for (const y of footerYs) expect(ys.filter(v => v === y)).toHaveLength(pages);
+    const bodyLowest = Math.min(...ys.filter(v => !footerYs.includes(v)));
+    expect(bodyLowest - Math.max(...footerYs)).toBeGreaterThan(20);
+    // Without a footer nothing is drawn below the old body margin.
+    const plain = letterPdf({ firm: 'Firm', address: null, date: '07 Dec 2026', subject: 'S', body: 'B' }, font).output();
+    expect(Math.min(...[...plain.matchAll(/([\d.]+) ([\d.]+) Td/g)].map(m => Number(m[2])))).toBeGreaterThan(40);
+  });
+});

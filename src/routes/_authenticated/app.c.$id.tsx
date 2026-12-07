@@ -1,4 +1,5 @@
 import { formatDateTime } from '@/lib/dates';
+import { letterFooter, regulatoryStatement, withFooter } from "@/lib/firm-identity";
 import { CaseTimeline } from '@/components/case-timeline';
 import { NoteComposer } from '@/components/note-composer';
 import { parseTimelineSearch } from '@/lib/timeline';
@@ -196,7 +197,7 @@ function CaseView() {
           <SupportNeeds org={orgId} id={id} role={m.role} user={m.user.id} assigned={c.assigned_to} locked={Boolean(c.anonymised_at||c.privacy_processing||c.legal_hold||status==='closed')} zone={m.org?.time_zone??'Europe/Dublin'} onSaved={refresh}/>
           <OutcomeCard causes={causes} c={c} baseCurrency={m.org?.base_currency ?? 'EUR'} canEdit={canEdit} onSave={update} />
           <CaseAdr timeZone={m.org?.time_zone??'Europe/Dublin'} orgId={orgId} id={id} role={m.role} userId={m.user.id} c={c} body={configuredCountries.find(x=>x.country_code===c.country_code)?.adr_name ?? ''} currency={m.org?.base_currency ?? 'EUR'} onSaved={refresh}/>
-          <CaseLetters letters={letters} loading={lettersResult.isPending} error={lettersResult.isError} anonymised={Boolean(c.anonymised_at)} members={members} reference={c.reference ?? ''} firm={m.org?.legal_name ?? ''} address={m.org?.firm_address} expanded={expandedLetters} onToggle={toggleLetter} revealId={revealLetter} customTypes={letterTypes} onGenerate={canEdit ? () => setLetterOpen(true) : undefined} />
+          <CaseLetters letters={letters} loading={lettersResult.isPending} error={lettersResult.isError} anonymised={Boolean(c.anonymised_at)} members={members} reference={c.reference ?? ''} firm={m.org?.legal_name ?? ''} address={m.org?.firm_address} identity={m.org} expanded={expandedLetters} onToggle={toggleLetter} revealId={revealLetter} customTypes={letterTypes} onGenerate={canEdit ? () => setLetterOpen(true) : undefined} />
 
           <CaseAttachments org={orgId} id={id} user={m.user.id} role={m.role} assigned={c.assigned_to} anonymised={Boolean(c.anonymised_at)} processing={Boolean(c.privacy_processing)} legalHold={Boolean(c.legal_hold)} members={members} onSaved={refresh}/>
           <Card title="Internal notes">
@@ -334,7 +335,7 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
   const key = `${choice}:${lang}`;
   if (loadedKey !== key) {
     const t = templates.find((x) => sameType(x) && x.language === lang) ?? templates.find((x) => sameType(x) && x.language === "en");
-    const values = caseMergeValues(c, { firm: m.org?.legal_name ?? '', address: m.org?.firm_address, firmEmail:m.org?.complaints_email, agent: agent?.name, agentEmail:agent?.email, adrName: adr?.adr_name, adrContact: [adr?.adr_contact, adr?.adr_website].filter(Boolean).join(', '), language:lang, extended:kind==='holding', rootCause:causes.find(x=>x.id===c.root_cause_id)?.name??c.root_cause_category??'' });
+    const values = caseMergeValues(c, { firm: m.org?.legal_name ?? '', address: m.org?.firm_address, firmEmail:m.org?.complaints_email, regulatoryStatement: m.org ? regulatoryStatement(m.org, lang) : '', agent: agent?.name, agentEmail:agent?.email, adrName: adr?.adr_name, adrContact: [adr?.adr_contact, adr?.adr_website].filter(Boolean).join(', '), language:lang, extended:kind==='holding', rootCause:causes.find(x=>x.id===c.root_cause_id)?.name??c.root_cause_category??'' });
     setSubject(mergeTemplate(t?.subject ?? "", values));
     // Keep an already-typed delay reason when the letter type or language is switched.
     setBody(withDelayReason(mergeTemplate(t?.body ?? "", values), "", reason));
@@ -369,7 +370,7 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
       if (!m.org) return;
       const { letterPdf } = await import('@/lib/letter-pdf');
       const font = await loadPdfFont();
-      letterPdf({ firm: m.org.legal_name, address: m.org.firm_address, date: formatDate(new Date().toISOString()), subject, body }, font).save(`${c.reference}-${kind === 'custom' ? (customType?.name ?? 'custom').replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase() : kind}.pdf`);
+      letterPdf({ firm: m.org.legal_name, address: m.org.firm_address, date: formatDate(new Date().toISOString()), subject, body, footer: letterFooter(m.org, lang) }, font).save(`${c.reference}-${kind === 'custom' ? (customType?.name ?? 'custom').replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase() : kind}.pdf`);
     } catch (error) { toast.error(error instanceof Error ? error.message : 'Could not generate PDF.'); }
   }
 
@@ -398,6 +399,9 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
           {adrScheme(adr?.adr_name) === "fos" && isFinal(kind) && <p className="text-sm text-warning">Enclose the Financial Ombudsman Service consumer leaflet with this final response.</p>}
           <Input aria-label="Letter subject" value={subject} onChange={(e) => setSubject(e.target.value)} />
           <Textarea aria-label="Letter body" rows={14} value={body} onChange={(e) => setBody(e.target.value)} />
+          {m.org && (letterFooter(m.org, lang).length
+            ? <p className="whitespace-pre-wrap border-t pt-2 text-xs text-muted-foreground"><span className="font-medium">Footer on the PDF and copied text:</span>{"\n"}{letterFooter(m.org, lang).join("\n")}</p>
+            : <p className="text-sm text-warning">No firm identity footer: an Org Admin can add the registered office, company number, regulator and reference in Settings → Organisation.</p>)}
           {kind === "holding" && (
             <div className="space-y-1.5">
               <Label htmlFor="letter-delay-reason">Reason for the delay *</Label>
@@ -407,7 +411,7 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
           )}
         </div>
         <DialogFooter className="flex-wrap gap-2">
-          <Button disabled={!!draft} variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(`${subject}\n\n${body}`); toast.success("Copied."); } catch { toast.error("Copy unavailable. Select and copy the text."); } }}><Copy aria-hidden="true" className="h-4 w-4" /> Copy</Button>
+          <Button disabled={!!draft} variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(`${subject}\n\n${withFooter(body, m.org, lang)}`); toast.success("Copied."); } catch { toast.error("Copy unavailable. Select and copy the text."); } }}><Copy aria-hidden="true" className="h-4 w-4" /> Copy</Button>
           <Button disabled={!!draft} variant="outline" onClick={pdf}><FileDown aria-hidden="true" className="h-4 w-4" /> Download PDF</Button>
           <Button disabled={finalBlocked} onClick={markSent}>{draft ? "Submit for QA" : "Mark as sent"}</Button>
         </DialogFooter>

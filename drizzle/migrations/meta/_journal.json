@@ -407,6 +407,13 @@
       "when": 1796635164466,
       "tag": "0057_demo_seed_holidays_2027",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1796637264271,
+      "tag": "0058_firm_identity",
+      "breakpoints": true
     }
   ]
 }

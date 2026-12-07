@@ -55,6 +55,13 @@ describe('demo seed (0047)',()=>{
     expect((await one<{n:number}>("SELECT count(*)::int n FROM public.holidays WHERE org_id=$1 AND country_code='IE' AND holiday_date='2027-05-03'",[org])).n).toBe(1);
     expect((await one<{n:number}>("SELECT count(*)::int n FROM public.holidays WHERE org_id=$1 AND holiday_date>'2027-04-01'",[org])).n).toBe(32);
   });
+  it('gives the demo firm fictional identity details for the letter footer (0058)',async()=>{
+    expect(await one("SELECT registered_office,company_number,regulator,regulator_reference FROM public.organisations WHERE id=$1",[org])).toEqual({registered_office:'2 Example Quay, Dublin 1, Ireland',company_number:'DEMO-000000',regulator:'Central Bank of Ireland',regulator_reference:'DEMO-C00000'});
+    const sql=readFileSync(resolve(__dirname,'../../drizzle/migrations/0058_firm_identity.sql'),'utf8');
+    await db.exec(sql);await db.exec(sql);
+    await expect(db.query("UPDATE public.organisations SET company_number=repeat('9',51) WHERE id=$1",[org])).rejects.toThrow(/Invalid organisation settings/);
+    await expect(db.query("UPDATE public.organisations SET registered_office=repeat('x',501) WHERE id=$1",[org])).rejects.toThrow(/Invalid organisation settings/);
+  });
   it('keeps the case history in the past and in order',async()=>{
     expect((await one<{n:number}>('SELECT count(*)::int n FROM public.complaint_events WHERE org_id=$1 AND created_at>now()',[org])).n).toBe(0);
     expect((await one<{n:number}>('SELECT count(*)::int n FROM public.letters WHERE org_id=$1 AND sent_at>now()',[org])).n).toBe(0);

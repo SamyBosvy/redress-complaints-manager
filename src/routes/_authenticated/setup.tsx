@@ -46,6 +46,7 @@ function Setup() {
     licence: (m?.org?.licence_type ?? "payment_institution") as Licence,
     home: m?.org?.home_country ?? "",
     regulator: m?.org?.regulator ?? "",
+    regulatorReference: m?.org?.regulator_reference ?? "",
     timeZone: m?.org?.time_zone ?? defaultTimeZone(m?.org?.home_country ?? ''),
   });
   const [countries, setCountries] = useState<string[]>([]);
@@ -87,7 +88,7 @@ function Setup() {
   function resume() {
     if (!resumeDraft) return;
     const d=resumeDraft;
-    setStep(d.step);setEntity(d.entity);setCountries(d.countries);setAdr(d.adr);setAddLater(d.addLater);setHolidays(d.holidays);setRules(d.rules);
+    setStep(d.step);setEntity({...d.entity,regulatorReference:d.entity.regulatorReference??''});setCountries(d.countries);setAdr(d.adr);setAddLater(d.addLater);setHolidays(d.holidays);setRules(d.rules);
     loadedHolidayCountries.current=new Set(d.loadedHolidayCountries);
     setSavedValues(JSON.stringify({entity:d.entity,countries:d.countries,adr:d.adr,addLater:d.addLater,holidays:d.holidays,rules:d.rules}));
     setResumeDraft(null);
@@ -150,6 +151,7 @@ function Setup() {
         licence_type: entity.licence,
         home_country: entity.home,
         regulator: entity.regulator.trim() || null,
+        regulator_reference: entity.regulatorReference.trim() || null,
         time_zone: entity.timeZone,
       }).eq("id", orgId);
       if (e1) throw e1;
@@ -239,6 +241,9 @@ function Setup() {
               </Field>
               <Field label="Regulator">
                 <Input value={entity.regulator} maxLength={200} placeholder="e.g. Banque de France / ACPR" onChange={(e) => setEntity({ ...entity, regulator: e.target.value })} />
+              </Field>
+              <Field label="Regulator reference number">
+                <Input value={entity.regulatorReference} maxLength={50} placeholder="e.g. C12345" onChange={(e) => setEntity({ ...entity, regulatorReference: e.target.value })} />
               </Field>
             </>
           )}

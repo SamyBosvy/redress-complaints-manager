@@ -1364,6 +1364,7 @@ export type Database = {
           auto_assign_mode: Database["public"]["Enums"]["auto_assign_mode"]
           auto_assign_sources: string[]
           base_currency: string
+          company_number: string | null
           complaints_email: string | null
           copilot_enabled: boolean
           created_at: string
@@ -1378,6 +1379,8 @@ export type Database = {
           qa_required: boolean
           qa_sample_pct: number
           regulator: string | null
+          regulator_reference: string | null
+          registered_office: string
           reopen_deadline_mode: string
           require_2fa: boolean
           retention_years: number
@@ -1391,6 +1394,7 @@ export type Database = {
           auto_assign_mode?: Database["public"]["Enums"]["auto_assign_mode"]
           auto_assign_sources?: string[]
           base_currency?: string
+          company_number?: string | null
           complaints_email?: string | null
           copilot_enabled?: boolean
           created_at?: string
@@ -1405,6 +1409,8 @@ export type Database = {
           qa_required?: boolean
           qa_sample_pct?: number
           regulator?: string | null
+          regulator_reference?: string | null
+          registered_office?: string
           reopen_deadline_mode?: string
           require_2fa?: boolean
           retention_years?: number
@@ -1417,6 +1423,7 @@ export type Database = {
           auto_assign_mode?: Database["public"]["Enums"]["auto_assign_mode"]
           auto_assign_sources?: string[]
           base_currency?: string
+          company_number?: string | null
           complaints_email?: string | null
           copilot_enabled?: boolean
           created_at?: string
@@ -1431,6 +1438,8 @@ export type Database = {
           qa_required?: boolean
           qa_sample_pct?: number
           regulator?: string | null
+          regulator_reference?: string | null
+          registered_office?: string
           reopen_deadline_mode?: string
           require_2fa?: boolean
           retention_years?: number

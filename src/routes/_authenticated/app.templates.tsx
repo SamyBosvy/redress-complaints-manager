@@ -1,4 +1,5 @@
 import { formatDateTime } from '@/lib/dates';
+import { letterFooter, regulatoryStatement } from '@/lib/firm-identity';
 import { confirmAction } from "@/components/confirm-dialog";
 import { EmptyState } from '@/components/empty-state';
 import { FileText } from 'lucide-react';
@@ -111,10 +112,10 @@ function Templates() {
   }
   const adr=countries.find(x=>x.country_code===previewCase?.country_code);
   const agent=members.find(x=>x.user_id===(previewCase?.assigned_to??m?.user.id));
-  const orgValues={firm_name:m?.org?.legal_name||SAMPLE_VALUES.firm_name||'',firm_address:m?.org?.firm_address||SAMPLE_VALUES.firm_address||'',firm_complaints_email:m?.org?.complaints_email||SAMPLE_VALUES.firm_complaints_email||''};
-  const values=previewCase?caseMergeValues(previewCase,{firm:m?.org?.legal_name??'',address:m?.org?.firm_address,firmEmail:m?.org?.complaints_email,agent:agent?.name,agentEmail:agent?.email,adrName:adr?.adr_name,adrContact:[adr?.adr_contact,adr?.adr_website].filter(Boolean).join(', '),language:lang,extended:kind==='holding',rootCause:previewCase.root_cause_id||previewCase.root_cause_category?rootCauseLabel(previewCase.root_cause_id,previewCase.root_cause_category,causes,false):''}):{...SAMPLE_VALUES,...orgValues};
+  const orgValues={firm_name:m?.org?.legal_name||SAMPLE_VALUES.firm_name||'',firm_address:m?.org?.firm_address||SAMPLE_VALUES.firm_address||'',firm_complaints_email:m?.org?.complaints_email||SAMPLE_VALUES.firm_complaints_email||'',regulatory_statement:(m?.org?regulatoryStatement(m.org,lang):'')||SAMPLE_VALUES.regulatory_statement||''};
+  const values=previewCase?caseMergeValues(previewCase,{firm:m?.org?.legal_name??'',address:m?.org?.firm_address,firmEmail:m?.org?.complaints_email,regulatoryStatement:m?.org?regulatoryStatement(m.org,lang):'',agent:agent?.name,agentEmail:agent?.email,adrName:adr?.adr_name,adrContact:[adr?.adr_contact,adr?.adr_website].filter(Boolean).join(', '),language:lang,extended:kind==='holding',rootCause:previewCase.root_cause_id||previewCase.root_cause_category?rootCauseLabel(previewCase.root_cause_id,previewCase.root_cause_category,causes,false):''}):{...SAMPLE_VALUES,...orgValues};
   const renderedSubject=mergeTemplate(subject,values),renderedBody=mergeTemplate(body,values);
-  async function pdf() {try {const {letterPdf}=await import('@/lib/letter-pdf');letterPdf({firm:values.firm_name??'',address:values.firm_address??null,date:values.date_of_letter??'',subject:renderedSubject,body:renderedBody},await loadPdfFont()).save('template-preview.pdf');}catch{toast.error('Could not generate the preview PDF.');}}
+  async function pdf() {try {const {letterPdf}=await import('@/lib/letter-pdf');letterPdf({firm:values.firm_name??'',address:values.firm_address??null,date:values.date_of_letter??'',subject:renderedSubject,body:renderedBody,footer:m?.org?letterFooter(m.org,lang):[]},await loadPdfFont()).save('template-preview.pdf');}catch{toast.error('Could not generate the preview PDF.');}}
 
   return (
     <div className="mx-auto max-w-7xl" onKeyDown={e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();void save();}}}>
@@ -187,7 +188,7 @@ function Templates() {
           {matches.map(c=><Button variant="ghost" className="h-auto w-full justify-start whitespace-normal text-left" key={c.id} onClick={async()=>{const {data,error}=await supabase.from('complaints').select('root_cause_id').eq('org_id',orgId).eq('id',c.id??'').single();if(error){toast.error('Could not load this case.');return;}setPreviewCase({...c,...data});setCaseSearch('');}}>{c.reference} · {c.complainant_name}</Button>)}
           <div className="my-3 flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={()=>setPreviewCase(null)}>Sample values</Button><Button size="sm" variant="outline" onClick={pdf}>Preview PDF</Button></div>
           <p className="mb-2 text-xs text-muted-foreground">{previewCase?previewCase.reference:'Fictional sample'} · Preview only</p>
-          <article className="min-w-0 border bg-card p-5 text-sm"><div className="flex flex-wrap justify-between gap-2"><strong>{values.firm_name}</strong><span>{values.date_of_letter}</span></div><p className="mt-1 whitespace-pre-wrap break-words">{values.firm_address}</p><h3 className="my-6 whitespace-pre-wrap break-words font-semibold">{renderedSubject}</h3><p className="whitespace-pre-wrap break-words">{renderedBody}</p></article>
+          <article className="min-w-0 border bg-card p-5 text-sm"><div className="flex flex-wrap justify-between gap-2"><strong>{values.firm_name}</strong><span>{values.date_of_letter}</span></div><p className="mt-1 whitespace-pre-wrap break-words">{values.firm_address}</p><h3 className="my-6 whitespace-pre-wrap break-words font-semibold">{renderedSubject}</h3><p className="whitespace-pre-wrap break-words">{renderedBody}</p>{m?.org&&letterFooter(m.org,lang).length>0&&<p className="mt-6 whitespace-pre-wrap break-words border-t pt-2 text-xs text-muted-foreground">{letterFooter(m.org,lang).join('\n')}</p>}</article>
           </section></div>
         </div>
       </div>

@@ -8,10 +8,11 @@ import { formatDate, letterTypeLabel, type CustomLetterType } from '@/lib/letter
 import { LANGUAGES } from '@/lib/complaints';
 import { letterFilename, letterSender, type CaseLetter } from '@/lib/case-letters';
 import { loadPdfFont } from '@/lib/pdf-font';
+import { letterFooter, withFooter, type FirmIdentity } from '@/lib/firm-identity';
 
-export function CaseLetters({ letters, loading, error, anonymised, members, reference, firm, address, expanded, onToggle, revealId, onGenerate, customTypes = [] }: {
+export function CaseLetters({ letters, loading, error, anonymised, members, reference, firm, address, identity, expanded, onToggle, revealId, onGenerate, customTypes = [] }: {
   letters: CaseLetter[]; loading: boolean; error: boolean; anonymised: boolean;
-  members: { user_id: string; name: string }[]; reference: string; firm: string; address?: string | null | undefined;
+  members: { user_id: string; name: string }[]; reference: string; firm: string; address?: string | null | undefined; identity?: FirmIdentity | null | undefined;
   expanded: ReadonlySet<string>; onToggle: (id: string) => void; revealId: string | null; onGenerate?: (() => void) | undefined; customTypes?: readonly CustomLetterType[];
 }) {
   const [downloading, setDownloading] = useState<string | null>(null);
@@ -23,7 +24,7 @@ export function CaseLetters({ letters, loading, error, anonymised, members, refe
   }, [revealId]);
 
   async function copy(letter: CaseLetter) {
-    try { await navigator.clipboard.writeText(`${letter.subject}\n\n${letter.body}`); toast.success('Copied.'); }
+    try { await navigator.clipboard.writeText(`${letter.subject}\n\n${withFooter(letter.body, identity, letter.language)}`); toast.success('Copied.'); }
     catch { toast.error("Couldn't copy letter."); }
   }
   async function pdf(letter: CaseLetter) {
@@ -31,7 +32,7 @@ export function CaseLetters({ letters, loading, error, anonymised, members, refe
     try {
       const { letterPdf } = await import('@/lib/letter-pdf');
       const font = await loadPdfFont();
-      letterPdf({ firm, address: address ?? null, date: formatDate(letter.sent_at), subject: letter.subject, body: letter.body }, font)
+      letterPdf({ firm, address: address ?? null, date: formatDate(letter.sent_at), subject: letter.subject, body: letter.body, footer: identity ? letterFooter(identity, letter.language) : [] }, font)
         .save(letterFilename(reference, letter.kind === 'custom' ? 'custom' : letter.kind, letter.sent_at));
     } catch { toast.error("Couldn't download letter PDF."); }
     finally { setDownloading(null); }
@@ -52,7 +53,7 @@ export function CaseLetters({ letters, loading, error, anonymised, members, refe
           </span>
           <ChevronDown aria-hidden="true" className={`mt-1 h-4 w-4 shrink-0 ${expanded.has(letter.id) ? 'rotate-180' : ''}`} />
         </Button>
-        <div id={`letter-body-${letter.id}`} hidden={!expanded.has(letter.id)} className="mt-3 whitespace-pre-wrap break-words text-sm [overflow-wrap:anywhere]">{letter.body}</div>
+        <div id={`letter-body-${letter.id}`} hidden={!expanded.has(letter.id)} className="mt-3 whitespace-pre-wrap break-words text-sm [overflow-wrap:anywhere]">{letter.body}{identity && letterFooter(identity, letter.language).length > 0 && <span className="mt-3 block border-t pt-2 text-xs text-muted-foreground">{letterFooter(identity, letter.language).join('\n')}</span>}</div>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button size="sm" variant="outline" disabled={letter.status!=='sent'} aria-label={`Copy ${letter.subject || letterTypeLabel(letter.kind, letter.custom_type_id, customTypes)}`} onClick={() => void copy(letter)}><Copy aria-hidden="true" className="h-4 w-4" />Copy</Button>
           <Button size="sm" variant="outline" disabled={downloading !== null || letter.status!=='sent'} aria-label={`Download PDF: ${letter.subject || letterTypeLabel(letter.kind, letter.custom_type_id, customTypes)}`} onClick={() => void pdf(letter)}><FileDown aria-hidden="true" className="h-4 w-4" />Download PDF</Button>

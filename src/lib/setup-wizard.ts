@@ -23,7 +23,7 @@ export function copyAdr(values:Record<string,WizardAdr>,from:string,to:string) {
 export function validAdr(value:WizardAdr|undefined) { return Boolean(value?.name.trim()&&(value.contact.trim()||value.website.trim())); }
 const draftSchema=z.object({
  version:z.literal(1),step:z.number().int().min(0).max(4),
- entity:z.object({name:z.string().max(200),licence:z.enum(Object.keys(LICENCE_LABELS) as [keyof typeof LICENCE_LABELS,...(keyof typeof LICENCE_LABELS)[]]),home:z.union([country,z.literal('')]),regulator:z.string().max(200),timeZone:z.string().refine(v=>{try{new Intl.DateTimeFormat('en',{timeZone:v});return true;}catch{return false;}})}),
+ entity:z.object({name:z.string().max(200),licence:z.enum(Object.keys(LICENCE_LABELS) as [keyof typeof LICENCE_LABELS,...(keyof typeof LICENCE_LABELS)[]]),home:z.union([country,z.literal('')]),regulator:z.string().max(200),regulatorReference:z.string().max(50).optional(),timeZone:z.string().refine(v=>{try{new Intl.DateTimeFormat('en',{timeZone:v});return true;}catch{return false;}})}),
  countries:z.array(country).max(32),adr:z.record(z.string(),adrSchema),addLater:z.array(country),
  holidays:z.array(z.object({country:z.union([country,z.literal('')]),date:z.string(),name:z.string().max(100)})),
  loadedHolidayCountries:z.array(country),rules:z.object({name:z.string(),ack:z.number().min(0),final:z.number().min(0),extended:z.number().min(0)}),

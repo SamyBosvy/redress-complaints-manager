@@ -10,9 +10,12 @@ const importMembersQuery = (orgId: string) => queryOptions({
   queryKey: ['import-members', orgId],
   queryFn: async () => {
     try {
-      const { data, error } = await supabase.rpc('org_member_directory', { _org: orgId });
+      // Members list readable by every member (the directory RPC is Org Admin only, so Complaints Managers got nothing).
+      const { data: rows, error } = await supabase.from('org_members').select('user_id, role, active').eq('org_id', orgId);
       if (error) return null;
-      return data ?? [];
+      const { data: profiles, error: profileError } = rows.length ? await supabase.from('profiles').select('id, email').in('id', rows.map(r => r.user_id)) : { data: [], error: null };
+      if (profileError) return null;
+      return rows.map(r => ({ user_id: r.user_id, role: r.role, active: r.active, email: profiles?.find(p => p.id === r.user_id)?.email ?? null }));
     } catch { return null; }
   },
 });

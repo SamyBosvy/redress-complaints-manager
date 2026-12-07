@@ -8,10 +8,13 @@ import { useMembership, type Organisation } from '@/lib/org';
 import { detectSetup, setupProgress, setupRole, setupHidden, saveSetupHidden, setupCompletion } from '@/lib/onboarding';
 import { onboardingQuery } from '@/lib/onboarding-query';
 import { firmDate } from '@/lib/reopening';
+import { useIsConfirmedRealSession } from '@/lib/demo-session';
 
 export function SetupProgress({force=false}:{force?:boolean}){
  const m=useMembership();
- if(!m?.org||!setupRole(m.role))return null;
+ // Shared demo accounts are visitors, not a firm setting up: no checklist (and no flash while the check loads).
+ const real=useIsConfirmedRealSession(m?.user.id);
+ if(!m?.org||!setupRole(m.role)||(!force&&!real))return null;
  return <ProgressContent key={`${m.user.id}:${m.org.id}:${force}`} user={m.user.id} org={m.org} readOnly={setupRole(m.role)==='read'} force={force}/>;
 }
 function ProgressContent({user,org,readOnly,force}:{user:string;org:Organisation;readOnly:boolean;force:boolean}){

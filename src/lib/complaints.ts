@@ -45,7 +45,7 @@ export const membersQuery = (orgId: string) =>
   queryOptions({
     queryKey: ["members", orgId],
     queryFn: async () => {
-      const { data: m, error } = await supabase.from("org_members").select("user_id, role").eq("org_id", orgId);
+      const { data: m, error } = await supabase.from("org_members").select("user_id, role, active").eq("org_id", orgId);
       if (error) throw error;
       const ids = m.map((x) => x.user_id);
       const { data: p } = await supabase.from("profiles").select("id, full_name, email").in("id", ids);

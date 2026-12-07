@@ -4,7 +4,7 @@ import { canDecideRequests, pendingRequestsCountQuery } from '@/lib/reopen-reque
 import { ReopenRequestList } from '@/components/reopen-request-list';
 import { SetupProgress } from '@/components/setup-progress';
 import { EmptyState } from '@/components/empty-state';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { QueueBulkActions } from '@/components/queue-bulk-actions';
 import { TableSelectCell } from '@/components/table-select-cell';
@@ -79,7 +79,8 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
   const [selected, setSelected] = useState<QueueItem[]>([]);
   const [selecting, setSelecting] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [handlers, setHandlers] = useState<{user_id: string; name: string}[]>([]);
+  // Bulk-reassign targets come from the members list every member can read (the directory RPC is Org Admin only).
+  const handlers = useMemo(() => (m.role === 'org_admin' || m.role === 'complaints_manager') ? members.filter(eligibleHandler).map(h => ({user_id:h.user_id,name:h.name})) : [], [members, m.role]);
   const anchor = useRef(-1);
   const scope = JSON.stringify({orgId, userId: m.user.id, tab, q:search.q, status:search.status, category:search.category, product:search.product, country:search.country, agent:search.agent, vulnerable:search.vulnerable, drill: FILTER_KEYS.map(k=>search[k])});
   const scopeRef = useRef(scope);
@@ -87,16 +88,6 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
   const clearSelection = () => {setSelected([]); anchor.current = -1;};
   useEffect(() => {setSelected([]); anchor.current = -1;}, [scope]);
   useEffect(() => {anchor.current = -1;}, [search.page, search.sort, search.dir]);
-  useEffect(() => {
-    let cancelled = false;
-    setHandlers([]);
-    if (m.role === 'org_admin' || m.role === 'complaints_manager') {
-      void supabase.rpc('org_member_directory', {_org:orgId}).then(({data,error}) => {
-        if (!cancelled && !error) setHandlers((data ?? []).filter(eligibleHandler).map(h => ({user_id:h.user_id,name:h.full_name || h.email || 'Unknown'})));
-      });
-    }
-    return () => {cancelled = true;};
-  }, [orgId, m.role]);
   const pageIds = page.rows.flatMap(r => r.id ? [r.id] : []);
   const selectedIds = new Set(selected.map(r => r.id));
   const wholePage = pageIds.length > 0 && pageIds.every(id => selectedIds.has(id));

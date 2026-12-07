@@ -15,6 +15,11 @@ describe('queue clock', () => {
     expect(clockView(-3, 'under_investigation', { now }).label).toBe('3 days overdue');
     expect(clockView(4, 'closed', { now })).toMatchObject({ tone: 'stopped', label: '—' });
   });
+  it('drops a zero hour count', () => {
+    const late = at('2026-12-08T23:30:00Z');
+    expect(clockView(2, 'under_investigation', { now: late }).label).toBe('2d left');
+    expect(clockView(0, 'under_investigation', { now: late }).label).toBe('Due today · under 1h left');
+  });
   it('keeps the internal target separate from the regulatory deadline', () => {
     const now = at('2026-12-08T10:00:00Z');
     expect(clockView(9, 'under_investigation', { now, targetDays: 3 })).toMatchObject({ tone: 'ok', target: 'Target in 6d' });

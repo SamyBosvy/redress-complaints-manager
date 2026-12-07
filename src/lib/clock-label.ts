@@ -17,7 +17,8 @@ export function clockView(daysLeft: number | null, status: Status, opts: { now?:
   if (base === 'stopped' || daysLeft === null) return { tone: 'stopped', label: '—', target: null, targetMissed: false };
   if (daysLeft < 0) return { tone: 'overdue', label: `${Math.abs(daysLeft)} ${Math.abs(daysLeft) === 1 ? 'day' : 'days'} overdue`, target: null, targetMissed: true };
   const h = hoursLeftToday(opts.now ?? new Date(), opts.zone ?? 'Europe/Dublin');
-  const label = daysLeft === 0 ? `Due today · ${h}h left` : `${daysLeft}d ${h}h left`;
+  // Under an hour left today: say so for "due today", and drop the "0h" from longer countdowns.
+  const label = daysLeft === 0 ? `Due today · ${h ? `${h}h left` : 'under 1h left'}` : h ? `${daysLeft}d ${h}h left` : `${daysLeft}d left`;
   const buffer = opts.targetDays && opts.targetDays > 0 ? opts.targetDays : 0;
   if (!buffer) return { tone: base, label, target: null, targetMissed: false };
   const toTarget = daysLeft - buffer;

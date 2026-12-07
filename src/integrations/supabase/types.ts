@@ -2074,6 +2074,43 @@ export type Database = {
           },
         ]
       }
+      mi_deadline_monthly: {
+        Row: {
+          breach_rate_pct: number | null
+          breached_open: number | null
+          extended: number | null
+          falling_due: number | null
+          late: number | null
+          month: string | null
+          not_yet_due: number | null
+          on_time: number | null
+          org_id: string | null
+        }
+        Relationships: []
+      }
+      mi_root_causes_monthly: {
+        Row: {
+          complaints: number | null
+          month: string | null
+          org_id: string | null
+          root_cause: string | null
+          root_cause_id: string | null
+          upheld_or_partly: number | null
+        }
+        Relationships: []
+      }
+      mi_uphold_monthly: {
+        Row: {
+          decided: number | null
+          month: string | null
+          not_upheld: number | null
+          org_id: string | null
+          partially_upheld: number | null
+          upheld: number | null
+          uphold_rate_pct: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       accept_org_invite: { Args: { _hash: string }; Returns: string }

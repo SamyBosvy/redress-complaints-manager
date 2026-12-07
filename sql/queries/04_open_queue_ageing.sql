@@ -9,7 +9,7 @@ WITH params AS (
          c.priority,
          c.vulnerable,
          current_date - (c.received_at AT TIME ZONE o.time_zone)::date AS age_days,
-         coalesce(c.extended_due, c.final_due) - current_date           AS days_to_deadline
+         (CASE WHEN c.holding_sent_at IS NOT NULL THEN c.extended_due ELSE c.final_due END) - current_date AS days_to_deadline
   FROM complaints c
   JOIN organisations o ON o.id = c.org_id
   JOIN params p ON p.org_id = c.org_id

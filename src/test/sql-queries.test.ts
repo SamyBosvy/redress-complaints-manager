@@ -13,11 +13,13 @@ async function run(file:string):Promise<Row[]>{
   return (await db.query<Row>(sql)).rows.map(r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,v instanceof Date?v.toISOString().slice(0,10):typeof v==='string'&&/^-?\d+(\.\d+)?$/.test(v)?Number(v):v])));
 }
 let n=0;
+// Redress pre-computes extended_due for every complaint; only a holding response (holding_sent_at) puts it in force.
+const addDays=(d:string,k:number)=>new Date(Date.parse(`${d}T00:00:00Z`)+k*864e5).toISOString().slice(0,10);
 async function complaint(c:Partial<Record<string,unknown>>&{received:string}){
   n++;const id=`30000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
-  await db.query(`INSERT INTO complaints(id,org_id,reference,received_at,channel,product,category,status,outcome,vulnerable,priority,assigned_to,final_due,extended_due,closed_at,root_cause_id,redress_amount,redress_currency,goodwill_amount,goodwill_currency)
-    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)`,
-    [id,c['org']??org,`RDR-2026-${String(n).padStart(6,'0')}`,c.received,c['channel']??'email',c['product']??'card',c['category']??'other',c['status']??'closed',c['outcome']??null,c['vulnerable']??false,c['priority']??'standard',c['assigned']??null,c['final_due']??'2026-03-20',c['extended_due']??null,c['closed']??null,c['root']??null,c['redress']??null,c['redress_cur']??null,c['goodwill']??null,c['goodwill_cur']??null]);
+  await db.query(`INSERT INTO complaints(id,org_id,reference,received_at,channel,product,category,status,outcome,vulnerable,priority,assigned_to,final_due,extended_due,holding_sent_at,closed_at,root_cause_id,redress_amount,redress_currency,goodwill_amount,goodwill_currency)
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$21,$15,$16,$17,$18,$19,$20)`,
+    [id,c['org']??org,`RDR-2026-${String(n).padStart(6,'0')}`,c.received,c['channel']??'email',c['product']??'card',c['category']??'other',c['status']??'closed',c['outcome']??null,c['vulnerable']??false,c['priority']??'standard',c['assigned']??null,c['final_due']??'2026-03-20',c['extended_due']??addDays(String(c['final_due']??'2026-03-20'),30),c['closed']??null,c['root']??null,c['redress']??null,c['redress_cur']??null,c['goodwill']??null,c['goodwill_cur']??null,c['extended_due']?'2026-02-20T10:00Z':null]);
   if(c['final_sent'])await db.query("INSERT INTO letters(org_id,complaint_id,kind,status,sent_at) VALUES($1,$2,'final_upheld','sent',$3)",[org,id,c['final_sent']]);
   return id;
 }
@@ -32,7 +34,7 @@ CREATE TYPE template_kind AS ENUM('acknowledgement','holding','final_upheld','fi
 CREATE TABLE organisations(id uuid PRIMARY KEY,time_zone text NOT NULL);
 CREATE TABLE profiles(id uuid PRIMARY KEY,full_name text,email text);
 CREATE TABLE root_causes(id uuid PRIMARY KEY,org_id uuid,name text,active boolean DEFAULT true);
-CREATE TABLE complaints(id uuid PRIMARY KEY,org_id uuid,reference text,received_at timestamptz,channel complaint_channel,product complaint_product,category complaint_category,status complaint_status,outcome complaint_outcome,vulnerable boolean,priority complaint_priority,assigned_to uuid,final_due date,extended_due date,closed_at timestamptz,root_cause_id uuid,redress_amount numeric,redress_currency text,goodwill_amount numeric,goodwill_currency text);
+CREATE TABLE complaints(id uuid PRIMARY KEY,org_id uuid,reference text,received_at timestamptz,channel complaint_channel,product complaint_product,category complaint_category,status complaint_status,outcome complaint_outcome,vulnerable boolean,priority complaint_priority,assigned_to uuid,final_due date,extended_due date,holding_sent_at timestamptz,closed_at timestamptz,root_cause_id uuid,redress_amount numeric,redress_currency text,goodwill_amount numeric,goodwill_currency text);
 CREATE TABLE letters(id serial,org_id uuid,complaint_id uuid,kind template_kind,status text,sent_at timestamptz);
 CREATE TABLE adr_cases(id serial,org_id uuid,complaint_id uuid,adr_body_name text,escalated_on date,firm_response_due date,firm_response_sent_on date,decision text,decision_on date,award_amount numeric,award_currency text);`);
   await db.query("INSERT INTO organisations VALUES($1,'Europe/Paris'),($2,'Europe/Paris')",[org,other]);

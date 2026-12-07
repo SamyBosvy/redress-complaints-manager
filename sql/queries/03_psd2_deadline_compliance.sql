@@ -1,6 +1,7 @@
 -- 03 · PSD2 deadline compliance by month
 -- Question: did we send the final response within the regulatory deadline?
--- Deadline = extended_due (35 business days, after a holding response) if set, otherwise final_due (15 business days).
+-- Deadline = extended_due (35 business days) once a holding response was sent, otherwise final_due (15 business days).
+-- Redress pre-computes extended_due for every complaint, so holding_sent_at decides which date is in force.
 -- Business days are already applied by Redress per country calendar when the due dates are set.
 -- Response date = first final-response letter actually sent, in the firm's time zone.
 WITH params AS (
@@ -16,15 +17,15 @@ WITH params AS (
   GROUP BY l.complaint_id
 ), cases AS (
   SELECT c.id,
-         coalesce(c.extended_due, c.final_due)                AS due,
-         c.extended_due IS NOT NULL                           AS extended,
+         CASE WHEN c.holding_sent_at IS NOT NULL THEN c.extended_due ELSE c.final_due END AS due,
+         c.holding_sent_at IS NOT NULL                        AS extended,
          (f.sent_at AT TIME ZONE o.time_zone)::date           AS responded_on
   FROM complaints c
   JOIN organisations o ON o.id = c.org_id
   JOIN params p ON p.org_id = c.org_id
   LEFT JOIN final_letter f ON f.complaint_id = c.id
-  WHERE coalesce(c.extended_due, c.final_due) >= p.from_date
-    AND coalesce(c.extended_due, c.final_due) <  p.to_date
+  WHERE CASE WHEN c.holding_sent_at IS NOT NULL THEN c.extended_due ELSE c.final_due END >= p.from_date
+    AND CASE WHEN c.holding_sent_at IS NOT NULL THEN c.extended_due ELSE c.final_due END <  p.to_date
     AND c.outcome IS DISTINCT FROM 'withdrawn'
 )
 SELECT date_trunc('month', due)::date                                    AS deadline_month,

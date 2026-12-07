@@ -7,6 +7,7 @@ import { firmDate } from '@/lib/reopening';
 import { Chart, ReportCharts, reportLink, ViewComplaints } from '@/components/report-charts';
 import type { QueueSearch } from '@/lib/queue';
 import { EmptyState } from '@/components/empty-state';
+import { MiDashboard } from '@/components/mi-dashboard';
 import { TableSkeleton } from '@/components/table-skeleton';
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
@@ -132,6 +133,7 @@ function ReportsContent({ membership: m, search, navigate }: { membership: NonNu
           <div className="flex flex-wrap gap-4"><Button variant="link" asChild><Link to="/app" search={acknowledgementSearch('on_time',range,zone,today)}>Acknowledged on time</Link></Button><Button variant="link" asChild><Link to="/app" search={acknowledgementSearch('late',range,zone,today)}>Acknowledged late</Link></Button><Button variant="link" asChild><Link to="/app" search={acknowledgementSearch('overdue',range,zone,today)}>Acknowledgement overdue</Link></Button></div>
           {(report.responseTables??[]).map(t=><section key={t.title} className="space-y-3 border-t pt-5"><h2 className="font-semibold">{t.title}</h2><div className="max-w-full overflow-x-auto"><table className="w-full text-sm"><thead><tr>{t.headers.map(h=><th key={h} scope="col" className="px-2 text-left">{h}</th>)}{search.compare&&<th scope="col">Previous (same metrics)</th>}</tr></thead><tbody>{t.rows.map(r=><tr key={String(r[0])} className="border-t">{r.map((v,i)=><td key={i} className="px-2 py-3">{i===0?(t.title.endsWith('agent')?nameOf(v==='Unassigned'?null:String(v)):countryName(String(v))):v}</td>)}{search.compare&&<td>{previous.responseTables?.find(p=>p.title===t.title)?.rows.find(p=>p[0]===r[0])?.slice(1).join(' / ')??'n/a'}</td>}</tr>)}</tbody></table></div></section>)}
           <details><summary className="cursor-pointer font-semibold">Response methodology</summary>{report.methodology?.map(text=><p key={text} className="mt-3 text-sm text-muted-foreground">{text}</p>)}</details>
+          <MiDashboard orgId={orgId} from={from} to={to} />
           <ReportCharts rows={allRows} previousRows={priorQuery.data?.rows ?? []} range={range} previousRange={priorRange} compare={!!search.compare}/>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0">

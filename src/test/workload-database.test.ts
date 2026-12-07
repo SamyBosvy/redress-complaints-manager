@@ -11,7 +11,7 @@ beforeAll(async()=>{
  CREATE TABLE organisations(id uuid PRIMARY KEY,time_zone text DEFAULT 'Europe/Paris');
  CREATE TABLE org_members(org_id uuid,user_id uuid,role app_role,active boolean DEFAULT true);
  CREATE TABLE profiles(id uuid,full_name text,email text);
- CREATE TABLE complaints(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),org_id uuid,assigned_to uuid,status text DEFAULT 'received',language text DEFAULT 'en',country_code text DEFAULT 'FR',channel text DEFAULT 'email',created_by uuid,anonymised_at timestamptz,privacy_processing boolean DEFAULT false,rule_set_id uuid,final_due date,ack_due date,received_at timestamptz DEFAULT now(),vulnerable boolean DEFAULT false,priority text DEFAULT 'standard');
+ CREATE TABLE complaints(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),org_id uuid,assigned_to uuid,status text DEFAULT 'received',language text DEFAULT 'en',country_code text DEFAULT 'FR',channel text DEFAULT 'email',created_by uuid,anonymised_at timestamptz,privacy_processing boolean DEFAULT false,rule_set_id uuid,final_due date,extended_due date,holding_sent_at timestamptz,ack_due date,received_at timestamptz DEFAULT now(),vulnerable boolean DEFAULT false,priority text DEFAULT 'standard');
  CREATE TABLE rule_sets(id uuid,org_id uuid);
  CREATE TABLE complaint_events(id uuid DEFAULT gen_random_uuid(),org_id uuid,complaint_id uuid,actor uuid,kind text,detail jsonb,created_at timestamptz DEFAULT now());
  CREATE TABLE audit_log(org_id uuid,table_name text,action text);
@@ -29,6 +29,7 @@ beforeAll(async()=>{
  const guard=readFileSync('drizzle/migrations/0012_multi_user_settings.sql','utf8').split('\n').find(l=>l.startsWith('CREATE OR REPLACE FUNCTION public.assignment_guard()'));
  if(!guard)throw new Error('Missing assignment guard');await db.exec(guard);await db.exec('CREATE TRIGGER assignment_guard BEFORE INSERT OR UPDATE ON complaints FOR EACH ROW EXECUTE FUNCTION assignment_guard();');
  await db.exec(readFileSync('drizzle/migrations/0029_workload_auto_assignment.sql','utf8'));
+ await db.exec(readFileSync('drizzle/migrations/0054_workload_deadline_in_force.sql','utf8'));
 },30000);
 beforeEach(async()=>{
  await db.exec(`RESET ROLE;SELECT set_config('test.user','',false);DELETE FROM complaint_events;DELETE FROM complaints;DELETE FROM org_members;DELETE FROM profiles;DELETE FROM holidays;`);
@@ -62,3 +63,18 @@ it('agents only update own availability, never cap, languages, timestamps or oth
 it('active members read only their tenant; supervisors manage capacity and workload',async()=>{await login(admin);await db.query('UPDATE agent_capacity SET max_open_cases=10 WHERE user_id=$1',[a]);expect((await db.query('SELECT * FROM workload_summary($1)',[org])).rows).toHaveLength(3);await login(a);await expect(db.query('SELECT * FROM workload_summary($1)',[org])).rejects.toThrow('denied');expect((await db.query('SELECT * FROM agent_capacity WHERE org_id=$1',[other])).rows).toHaveLength(0);});
 it('workload includes unassigned, final deadline, holiday-aware soon, ack and recent counts',async()=>{await db.query('INSERT INTO holidays VALUES($1,\'FR\',firm_date($1,now())+1)',[org]);await insert({assigned_to:a,final_due:'2000-01-01',ack_due:'2000-01-01',vulnerable:true,priority:'high'});await insert();await login(admin);const rows=(await db.query<{user_id:string|null;open_cases:number;overdue:number;ack_overdue:number}>('SELECT * FROM workload_summary($1)',[org])).rows;expect(rows.find(r=>r.user_id===a)).toMatchObject({open_cases:1,overdue:1,ack_overdue:1});expect(rows.find(r=>r.user_id===null)?.open_cases).toBe(1);});
 it('rebalance remains permission checked and respects original assignment guard',async()=>{const c=await insert();await mode();await login(a);await expect(db.query('SELECT rebalance_complaint($1,$2)',[org,c?.id])).rejects.toThrow('managers');await login(admin);expect((await db.query<{u:string}>('SELECT rebalance_complaint($1,$2) u',[org,c?.id])).rows[0]?.u).toBe(a);await db.exec('RESET ROLE');await db.query("UPDATE org_members SET role='read_only' WHERE user_id=$1",[b]);await expect(db.query('UPDATE complaints SET assigned_to=$1 WHERE id=$2',[b,c?.id])).rejects.toThrow('active case handler');});
+it('overdue and due-soon use the deadline in force and running clocks only (0054)',async()=>{
+ // Holding response sent: 15-day date passed but the 35-day date is still ahead -> not overdue.
+ await insert({assigned_to:a,status:'holding_response_sent',final_due:'2000-01-01',extended_due:'2999-01-01',holding_sent_at:'2000-01-01T00:00:00Z'});
+ // Final response sent / ADR: clock stopped -> never overdue.
+ await insert({assigned_to:a,status:'final_response_sent',final_due:'2000-01-01'});
+ await insert({assigned_to:a,status:'escalated_to_adr',final_due:'2000-01-01'});
+ // Holding response sent and the 35-day date passed -> overdue.
+ await insert({assigned_to:a,status:'holding_response_sent',final_due:'1999-01-01',extended_due:'2000-01-01',holding_sent_at:'1999-01-01T00:00:00Z'});
+ // Pre-filled extended_due without a holding response must not rescue an overdue case.
+ await insert({assigned_to:a,status:'under_investigation',final_due:'2000-01-01',extended_due:'2999-01-01'});
+ await login(admin);
+ const row=(await db.query<{user_id:string|null;open_cases:number;overdue:number}>('SELECT * FROM workload_summary($1)',[org])).rows.find(r=>r.user_id===a);
+ expect(row).toMatchObject({open_cases:5,overdue:2});
+ await db.exec('RESET ROLE');await db.exec(readFileSync('drizzle/migrations/0054_workload_deadline_in_force.sql','utf8'));
+});

@@ -8,7 +8,9 @@ describe('workload links',()=>{
   });
   it('matches open, final-overdue, acknowledgement, vulnerability and high-priority rules',()=>{
     expect(workloadOps('open','2026-11-19')).toEqual([{column:'status',op:'neq',value:'closed'}]);
-    expect(workloadOps('overdue','2026-11-19')).toContainEqual({column:'final_due',op:'lt',value:'2026-11-19'});
+    expect(workloadOps('overdue','2026-11-19')).toContainEqual({column:'current_due',op:'lt',value:'2026-11-19'});
+    expect(workloadOps('overdue','2026-11-19')).toContainEqual({column:'status',op:'neq',value:'final_response_sent'});
+    expect(workloadOps('soon','2026-11-19')).toContainEqual({column:'status',op:'neq',value:'escalated_to_adr'});
     expect(workloadOps('ack','2026-11-19')).toContainEqual({column:'status',op:'eq',value:'received'});
     expect(workloadOps('vulnerable','2026-11-19')).toContainEqual({column:'vulnerable',op:'eq',value:true});
     expect(workloadOps('high','2026-11-19')).toContainEqual({column:'priority',op:'eq',value:'high'});

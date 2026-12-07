@@ -269,7 +269,7 @@ export async function fetchQueuePage(orgId: string, p: QueueParams): Promise<Que
     if(p.workload==='soon'){
       const data:{country_code:string;holiday_date:string}[]=[];
       for(let offset=0;;offset+=500){const result=await supabase.from('holidays').select('country_code,holiday_date').eq('org_id',orgId).gte('holiday_date',workloadDate).order('id').range(offset,offset+499);if(result.error)throw result.error;data.push(...result.data);if(result.data.length<500)break;}
-      p={...p,workload_or:Object.keys(COUNTRIES).map(country=>`and(country_code.eq.${country},final_due.gte.${p.workload_date},final_due.lte.${nextBusinessDate(p.workload_date??'',3,(data??[]).filter(h=>h.country_code===country).map(h=>h.holiday_date))})`).join(',')};
+      p={...p,workload_or:Object.keys(COUNTRIES).map(country=>`and(country_code.eq.${country},current_due.gte.${p.workload_date},current_due.lte.${nextBusinessDate(p.workload_date??'',3,(data??[]).filter(h=>h.country_code===country).map(h=>h.holiday_date))})`).join(',')};
     }
     if(p.workload==='recent'){
       const {data,error}=await supabase.from('organisations').select('time_zone').eq('id',orgId).single();if(error)throw error;

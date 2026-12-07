@@ -14,7 +14,9 @@ export function workloadLink(agent: string | null, metric: WorkloadMetric, today
 export type WorkloadOp = { column: string; op: 'neq' | 'eq' | 'lt' | 'gte' | 'lte'; value: string | boolean };
 export function workloadOps(metric: WorkloadMetric, today: string): WorkloadOp[] {
   const ops: WorkloadOp[] = metric === 'recent' ? [] : [{ column: 'status', op: 'neq', value: 'closed' }];
-  if (metric === 'overdue') ops.push({column:'final_due',op:'lt',value:today});
+  // Deadline in force (current_due) and running clocks only, matching workload_summary (0054) and the queue's Overdue tab.
+  if (metric === 'overdue' || metric === 'soon') ops.push({column:'status',op:'neq',value:'final_response_sent'},{column:'status',op:'neq',value:'escalated_to_adr'});
+  if (metric === 'overdue') ops.push({column:'current_due',op:'lt',value:today});
   // Soon/recent predicates need org holidays/time zone and are prepared by the queue reader.
   if (metric === 'ack') ops.push({column:'status',op:'eq',value:'received'},{column:'ack_due',op:'lt',value:today});
   if (metric === 'vulnerable') ops.push({column:'vulnerable',op:'eq',value:true});

@@ -5,7 +5,8 @@ import { ADJUSTMENTS } from '@/lib/vulnerability';
 import { useEffect, useRef, useState } from 'react';
 import { SetupProgress } from '@/components/setup-progress';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
+import { membersQuery } from '@/lib/complaints';
 import { membershipQuery, useMembership } from '@/lib/org';
 import { canUseMyDay, DAY_LABELS, DAY_SECTIONS, dayContext, dayLink } from '@/lib/my-day';
 import { myDayQuery } from '@/lib/my-day-query';
@@ -24,8 +25,13 @@ export const Route=createFileRoute('/_authenticated/app/my-day')({
  pendingComponent:()=> <TableSkeleton />,
  component:MyDay,
 });
-function MyDay(){const m=useMembership();if(!m?.org||!canUseMyDay(m.role))return m?.org ? <div className="mx-auto min-w-0 max-w-6xl"><h1 className="text-2xl font-semibold">My day</h1><MyMentions org={m.org.id} user={m.user.id}/></div> : null;return <DayContent org={m.org.id} user={m.user.id} zone={m.org.time_zone} admin={m.role==='org_admin'} agent={m.role==='agent'} name={String(m.user.user_metadata['full_name']??'').split(' ')[0]??''}/>;}
-function DayContent({org,user,zone,admin,agent,name}:{org:string;user:string;zone:string;admin:boolean;agent:boolean;name:string}){
+const firstName=(full:unknown)=>String(full??'').trim().split(/\s+/)[0]??'';
+function MyDay(){const m=useMembership();if(!m?.org||!canUseMyDay(m.role))return m?.org ? <div className="mx-auto min-w-0 max-w-6xl"><h1 className="text-2xl font-semibold">My day</h1><MyMentions org={m.org.id} user={m.user.id}/></div> : null;return <DayContent org={m.org.id} user={m.user.id} zone={m.org.time_zone} admin={m.role==='org_admin'} agent={m.role==='agent'} name={firstName(m.user.user_metadata['full_name'])}/>;}
+function DayContent({org,user,zone,admin,agent,name:metaName}:{org:string;user:string;zone:string;admin:boolean;agent:boolean;name:string}){
+  // Profile name is the source of truth (Account edits it; demo accounts only have it there); auth metadata is the fallback.
+  const members=useQuery(membersQuery(org)).data;
+  const own=members?.find(x=>x.user_id===user)?.name;
+  const name=(own&&own!=='Unknown'?firstName(own):'')||metaName;
  const [today,setToday]=useState(()=>dayContext(zone).today);
  const {data,isRefetchError}=useSuspenseQuery(myDayQuery(org,user,today,zone));
  const container=useRef<HTMLDivElement>(null);

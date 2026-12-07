@@ -14,8 +14,25 @@ type Row=Database['public']['Tables']['complaint_vulnerability']['Row'];
 export function SupportNeeds({org,id,role,user,assigned,locked,zone,onSaved}:{org:string;id:string;role:string|null;user:string;assigned:string|null|undefined;locked:boolean;zone:string;onSaved:()=>Promise<unknown>}){
  const access=supportAccess(role,user,assigned);
  const q=useQuery(queryOptions({queryKey:['support-needs',org,id],enabled:access.read,queryFn:async()=>{const {data,error}=await supabase.from('complaint_vulnerability').select('*').eq('org_id',org).eq('complaint_id',id).maybeSingle();if(error)throw error;return data;}}));
+ const [open,setOpen]=useState(false);
  if(!access.read)return null;
- return <section className="border-t pt-5"><h2 className="mb-3 font-semibold">Support needs</h2>{q.isPending?<TableSkeleton columns={2}/>:q.isError?<p role="alert" className="text-sm text-destructive">Support needs could not be loaded.</p>:<SupportEditor key={`${id}:${q.data?.assessed_at??'new'}`} row={q.data??null} org={org} id={id} writable={access.write&&!locked} zone={zone} onSaved={async()=>{await q.refetch();await onSaved();}}/>}</section>;
+ const row=q.data??null;
+ const drivers=(row?.drivers??[]).map(k=>DRIVERS[k as keyof typeof DRIVERS]??k);
+ const adjustments=(row?.adjustments??[]).map(k=>ADJUSTMENTS[k as keyof typeof ADJUSTMENTS]??k);
+ const recorded=drivers.length>0||adjustments.length>0||Boolean(row?.adjustments_note);
+ const writable=access.write&&!locked;
+ const toggleLabel=open?'Hide':writable?(recorded?'Edit':'Add support needs'):recorded?'Show details':null;
+ // Collapsed by default: one line saying what is recorded, so the case page isn't dominated by empty checkboxes.
+ return <section aria-labelledby={`support-${id}`} className="rounded-lg border bg-card p-5">
+  <div className="flex flex-wrap items-start justify-between gap-3">
+   <div className="min-w-0"><h2 id={`support-${id}`} className="text-sm font-semibold">Support needs</h2>
+    {q.isPending?null:q.isError?<p role="alert" className="mt-1 text-sm text-destructive">Support needs could not be loaded.</p>:<p className="mt-1 text-sm text-muted-foreground">{recorded?[drivers.length?`Drivers: ${drivers.join(', ')}`:null,adjustments.length?`Adjustments: ${adjustments.join(', ')}`:null].filter(Boolean).join(' · ')||'Support note recorded':'No support needs recorded.'}{row?.review_by&&reviewDue(row.review_by,zone)?<span className="ml-2 rounded bg-warning/15 px-2 py-0.5 text-xs text-warning">Review due</span>:null}</p>}
+   </div>
+   {!q.isPending&&!q.isError&&toggleLabel&&<Button type="button" variant="outline" size="sm" aria-expanded={open} aria-controls={`support-body-${id}`} onClick={()=>setOpen(o=>!o)}>{toggleLabel}</Button>}
+  </div>
+  {q.isPending?<div className="mt-3"><TableSkeleton columns={2}/></div>:null}
+  {open&&!q.isPending&&!q.isError&&<div id={`support-body-${id}`} className="mt-4 border-t pt-4"><SupportEditor key={`${id}:${row?.assessed_at??'new'}`} row={row} org={org} id={id} writable={writable} zone={zone} onSaved={async()=>{await q.refetch();await onSaved();setOpen(false);}}/></div>}
+ </section>;
 }
 function SupportEditor({row,org,id,writable,zone,onSaved}:{row:Row|null;org:string;id:string;writable:boolean;zone:string;onSaved:()=>Promise<unknown>}){
  const qc=useQueryClient();const [busy,setBusy]=useState(false);

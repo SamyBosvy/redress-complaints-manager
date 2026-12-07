@@ -1,4 +1,5 @@
 import { formatDateTime } from '@/lib/dates';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { letterFooter, regulatoryStatement, withFooter } from "@/lib/firm-identity";
 import { CaseTimeline } from '@/components/case-timeline';
 import { NoteComposer } from '@/components/note-composer';
@@ -107,6 +108,7 @@ function CaseView() {
   const [letterOpen, setLetterOpen] = useState(false);
   const [expandedLetters, setExpandedLetters] = useState<Set<string>>(new Set());
   const [revealLetter, setRevealLetter] = useState<string | null>(null);
+  const [tab, setTab] = useState<'overview'|'letters'|'attachments'|'notes'|'audit'>('overview');
   const lettersResult = useQuery(caseLettersQuery(orgId, id, Boolean(c.anonymised_at)));
   const { data: letterTypes = [] } = useQuery(customLetterTypesQuery(orgId));
   const letters = c.anonymised_at ? [] : lettersResult.data ?? [];
@@ -118,8 +120,11 @@ function CaseView() {
   const showLetter = (letterId: string) => {
     setExpandedLetters(current => new Set([...current, letterId]));
     setRevealLetter(letterId);
-    document.getElementById(`letter-${letterId}`)?.scrollIntoView({ block: 'center' });
-    document.getElementById(`letter-${letterId}`)?.focus({ preventScroll: true });
+    setTab('letters');
+    requestAnimationFrame(() => {
+      document.getElementById(`letter-${letterId}`)?.scrollIntoView({ block: 'center' });
+      document.getElementById(`letter-${letterId}`)?.focus({ preventScroll: true });
+    });
   };
 
   const refresh = () => Promise.all([qc.invalidateQueries({ queryKey: ["case", id] }), qc.invalidateQueries({ queryKey: ["queue"] }), qc.invalidateQueries({ queryKey: ['case-letters', orgId, id] }), qc.invalidateQueries({ queryKey: ['timeline', orgId, id] })]);
@@ -152,8 +157,17 @@ function CaseView() {
 
       <DeadlineStrip c={{ status, days_left: c.days_left, final_due: c.final_due, extended_due: c.extended_due, holding_sent_at: c.holding_sent_at, ack_due: c.ack_due, closed_at: c.closed_at, resolved_within_deadline: c.resolved_within_deadline }} receivedAt={c.received_at} />
       <CaseReopenRequests org={orgId} id={id} user={m.user.id} role={m.role} defaultMode={m.org?.reopen_deadline_mode??'restart'} onSaved={refresh}/>
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
-        <div className="space-y-6">
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <Tabs value={tab} onValueChange={v => setTab(v as typeof tab)} className="min-w-0">
+          <TabsList className="h-auto w-full flex-wrap justify-start gap-1 print:hidden" aria-label="Case sections">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="letters">Letters{letters.length ? <span className="ml-1.5 rounded-full bg-background px-1.5 text-xs tabular">{letters.length}</span> : null}</TabsTrigger>
+            <TabsTrigger value="attachments">Attachments</TabsTrigger>
+            <TabsTrigger value="notes">Notes</TabsTrigger>
+            {['org_admin', 'complaints_manager', 'read_only'].includes(m.role ?? '') && <TabsTrigger value="audit">Audit</TabsTrigger>}
+          </TabsList>
+          {/* forceMount keeps every section in the page, so printing the case still prints all of it. */}
+          <TabsContent forceMount value="overview" className="data-[state=inactive]:hidden print:data-[state=inactive]:block space-y-6 pt-4">
           <Card title="Handling">
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-2"><Button variant="outline" disabled={!canEdit || !nextStatuses(status,m.role,m.org?.qa_required ?? false,canEdit).length} onClick={()=>setNextOpen(true)}>Next step</Button></div>
@@ -197,16 +211,24 @@ function CaseView() {
           <SupportNeeds org={orgId} id={id} role={m.role} user={m.user.id} assigned={c.assigned_to} locked={Boolean(c.anonymised_at||c.privacy_processing||c.legal_hold||status==='closed')} zone={m.org?.time_zone??'Europe/Dublin'} onSaved={refresh}/>
           <OutcomeCard causes={causes} c={c} baseCurrency={m.org?.base_currency ?? 'EUR'} canEdit={canEdit} onSave={update} />
           <CaseAdr timeZone={m.org?.time_zone??'Europe/Dublin'} orgId={orgId} id={id} role={m.role} userId={m.user.id} c={c} body={configuredCountries.find(x=>x.country_code===c.country_code)?.adr_name ?? ''} currency={m.org?.base_currency ?? 'EUR'} onSaved={refresh}/>
+          </TabsContent>
+          <TabsContent forceMount value="letters" className="data-[state=inactive]:hidden print:data-[state=inactive]:block space-y-6 pt-4">
           <CaseLetters letters={letters} loading={lettersResult.isPending} error={lettersResult.isError} anonymised={Boolean(c.anonymised_at)} members={members} reference={c.reference ?? ''} firm={m.org?.legal_name ?? ''} address={m.org?.firm_address} identity={m.org} expanded={expandedLetters} onToggle={toggleLetter} revealId={revealLetter} customTypes={letterTypes} onGenerate={canEdit ? () => setLetterOpen(true) : undefined} />
 
+          </TabsContent>
+          <TabsContent forceMount value="attachments" className="data-[state=inactive]:hidden print:data-[state=inactive]:block space-y-6 pt-4">
           <CaseAttachments org={orgId} id={id} user={m.user.id} role={m.role} assigned={c.assigned_to} anonymised={Boolean(c.anonymised_at)} processing={Boolean(c.privacy_processing)} legalHold={Boolean(c.legal_hold)} members={members} onSaved={refresh}/>
+          </TabsContent>
+          <TabsContent forceMount value="notes" className="data-[state=inactive]:hidden print:data-[state=inactive]:block space-y-6 pt-4">
           <Card title="Internal notes">
-            <p className="mb-2 text-xs text-muted-foreground">Never shown to the customer.</p>
+            <p className="mb-2 text-xs text-muted-foreground">Never shown to the customer. Notes appear in the timeline; filter it with Notes.</p>
             {((canEdit && (m.role !== 'agent' || c.assigned_to === m.user.id)) || (m.role === 'read_only' && !c.anonymised_at && !c.privacy_processing)) && <NoteComposer org={orgId} id={id} onSaved={refresh}/>}
           </Card>
-        </div>
+          </TabsContent>
+          {['org_admin', 'complaints_manager', 'read_only'].includes(m.role ?? '') && <TabsContent forceMount value="audit" className="data-[state=inactive]:hidden print:data-[state=inactive]:block space-y-6 pt-4"><AuditHistory orgId={orgId} role={m.role} zone={m.org?.time_zone ?? 'Europe/Dublin'} filters={{}} caseId={id} /></TabsContent>}
+        </Tabs>
 
-        <div className="space-y-6">
+        <aside aria-label="Deadlines, customer history and timeline" className="space-y-6 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto lg:pr-1 print:static print:max-h-none print:overflow-visible">
           <Card title="Deadlines">
             <dl className="space-y-2 text-sm tabular">
               <Row k="Received" v={formatDate(c.received_at)} />
@@ -226,10 +248,9 @@ function CaseView() {
 
           <CaseTimeline org={orgId} id={id} user={m.user.id} search={Route.useSearch()} onSearch={search => { void navigate({ search, replace: true }); }} nameOf={nameOf} renderEvent={e => <EventLine e={e} types={letterTypes} nameOf={nameOf} letterId={matchLetterEvent(e, letters)} onLetter={showLetter}/>}/>
 
-        </div>
+        </aside>
       </div>
 
-      {['org_admin', 'complaints_manager', 'read_only'].includes(m.role ?? '') && <div className="mt-8"><AuditHistory orgId={orgId} role={m.role} zone={m.org?.time_zone ?? 'Europe/Dublin'} filters={{}} caseId={id} /></div>}
       {nextOpen && <Dialog open onOpenChange={setNextOpen}><DialogContent className="max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>Next step</DialogTitle></DialogHeader>{nextStatuses(status,m.role,m.org?.qa_required ?? false,canEdit).map(next=>{const requirement=transitionRequirement(next,status,letters,c.holding_reason);return <div key={next} className="space-y-1"><Button className="w-full whitespace-normal" variant="outline" disabled={transitionBusy || (next!=='closed' && (!!requirement || lettersResult.isPending || lettersResult.isError))} onClick={async()=>{if(next==='closed'){setNextOpen(false);setCloseOpen(true);return;}setTransitionBusy(true);try{if(await update({status:next}))setNextOpen(false);}finally{setTransitionBusy(false);}}}>{STATUSES[next]}</Button>{requirement && <p className="text-sm text-muted-foreground">{requirement}</p>}</div>;})}</DialogContent></Dialog>}
       {closeOpen && <CloseChecklistDialog causes={causes} c={c} finalSent={['final_response_sent','escalated_to_adr'].includes(status) && letters.some(l=>l.kind.startsWith('final_') && l.status==='sent')} baseCurrency={m.org?.base_currency ?? 'EUR'} onClose={()=>setCloseOpen(false)} onSave={update}/>}
       {letterOpen && <LetterDialog c={c} onClose={() => setLetterOpen(false)} onSent={refresh} />}

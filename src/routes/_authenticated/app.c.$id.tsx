@@ -1,4 +1,5 @@
 import { formatDateTime } from '@/lib/dates';
+import { DeadlineTrack } from '@/components/deadline-track';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { letterFooter, regulatoryStatement, withFooter } from "@/lib/firm-identity";
 import { CaseTimeline } from '@/components/case-timeline';
@@ -156,6 +157,7 @@ function CaseView() {
       </div>
 
       <DeadlineStrip c={{ status, days_left: c.days_left, final_due: c.final_due, extended_due: c.extended_due, holding_sent_at: c.holding_sent_at, ack_due: c.ack_due, closed_at: c.closed_at, resolved_within_deadline: c.resolved_within_deadline }} receivedAt={c.received_at} />
+      <DeadlineTrack c={{ received_at: c.received_at, acknowledged_at: c.acknowledged_at, ack_due: c.ack_due, holding_sent_at: c.holding_sent_at, final_due: c.final_due, extended_due: c.extended_due, final_sent_at: finalSentAt(letters), closed_at: c.closed_at, adr_escalated_on: c.adr_escalated_on, adr_decision_on: c.adr_decision_on, status }} />
       <CaseReopenRequests org={orgId} id={id} user={m.user.id} role={m.role} defaultMode={m.org?.reopen_deadline_mode??'restart'} onSaved={refresh}/>
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Tabs value={tab} onValueChange={v => setTab(v as typeof tab)} className="min-w-0">
@@ -452,4 +454,9 @@ function Item({ k, v }: { k: string; v: string | null | undefined }) {
 }
 function Row({ k, v, strike }: { k: string; v: string; strike?: boolean }) {
   return <div className="flex justify-between gap-4"><dt className="text-muted-foreground">{k}</dt><dd className={strike ? "line-through opacity-60" : "text-right"}>{v}</dd></div>;
+}
+
+/** First final response actually sent; drafts awaiting QA don't count. */
+function finalSentAt(letters: readonly { kind: string; status: string; sent_at: string }[]) {
+  return letters.filter(l => l.kind.startsWith('final_') && l.status === 'sent').map(l => l.sent_at).sort()[0] ?? null;
 }

@@ -400,6 +400,13 @@
       "when": 1796634469742,
       "tag": "0056_ie_substitute_holiday",
       "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1796635164466,
+      "tag": "0057_demo_seed_holidays_2027",
+      "breakpoints": true
     }
   ]
 }

@@ -2,8 +2,11 @@
 // demo firm through the app's real triggers. Never touches the hosted database.
 // @vitest-environment node
 import {afterAll,beforeAll,describe,expect,it} from 'vitest';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
 import type {PGlite} from '@electric-sql/pglite';
 import {fullSchema} from './full-schema';
+import {publicHolidays} from '@/lib/public-holidays';
 let db:PGlite;
 const accounts=[['manager@demo.test','complaints_manager'],['agent@demo.test','agent'],['qa@demo.test','qa_reviewer'],['readonly@demo.test','read_only']] as const;
 const one=async<T>(sql:string,p:unknown[]=[])=>(await db.query<T>(sql,p)).rows[0] as T;
@@ -37,6 +40,20 @@ describe('demo seed (0047)',()=>{
   });
   it('includes Ireland\'s 28 Dec 2026 substitute holiday (0056)',async()=>{
     expect((await one<{n:number}>("SELECT count(*)::int n FROM public.holidays WHERE org_id=$1 AND country_code='IE' AND holiday_date='2026-12-28'",[org])).n).toBe(1);
+  });
+  it('has every IE, FR, PL and NL public holiday from 1 Dec 2026 to 31 Dec 2027, the same list the app loads (0057)',async()=>{
+    for(const cc of ['IE','FR','PL','NL']){
+      const want=[...(await publicHolidays(cc,2026)),...(await publicHolidays(cc,2027))].map(h=>h.date).filter(d=>d>='2026-12-01').sort();
+      const got=(await db.query<{d:string}>("SELECT holiday_date::text d FROM public.holidays WHERE org_id=$1 AND country_code=$2 ORDER BY 1",[org,cc])).rows.map(r=>r.d);
+      expect(got,cc).toEqual(want);
+    }
+  });
+  it('adds the 2027 dates to the current demo firm and re-runs safely (0057)',async()=>{
+    await db.query("DELETE FROM public.holidays WHERE org_id=$1 AND holiday_date>'2027-04-01'",[org]);
+    const sql=readFileSync(resolve(__dirname,'../../drizzle/migrations/0057_demo_seed_holidays_2027.sql'),'utf8');
+    await db.exec(sql);await db.exec(sql);
+    expect((await one<{n:number}>("SELECT count(*)::int n FROM public.holidays WHERE org_id=$1 AND country_code='IE' AND holiday_date='2027-05-03'",[org])).n).toBe(1);
+    expect((await one<{n:number}>("SELECT count(*)::int n FROM public.holidays WHERE org_id=$1 AND holiday_date>'2027-04-01'",[org])).n).toBe(32);
   });
   it('keeps the case history in the past and in order',async()=>{
     expect((await one<{n:number}>('SELECT count(*)::int n FROM public.complaint_events WHERE org_id=$1 AND created_at>now()',[org])).n).toBe(0);

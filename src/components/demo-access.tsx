@@ -23,7 +23,8 @@ export function DemoAccess({ className }: { className?: string }) {
       await qc.cancelQueries();
       qc.clear();
       const m = await qc.ensureQueryData(membershipQuery);
-      await navigate({ to: defaultLanding(m?.role) });
+      // The demo story for the QA Reviewer is approving or returning final responses, so land on QA review.
+      await navigate({ to: m?.role === 'qa_reviewer' ? '/app/qa' : defaultLanding(m?.role) });
     } catch {
       toast.error(DEMO_UNAVAILABLE_MESSAGE);
     } finally {

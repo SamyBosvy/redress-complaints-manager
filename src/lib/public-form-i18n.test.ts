@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SUPPORT_KEYS, PUBLIC_FORM_I18N, PUBLIC_FORM_LANGUAGES, resolvePublicFormLanguage, publicFormIssueMessage, publicFormServerError } from './public-form-i18n';
+import { SUPPORT_KEYS, PUBLIC_FORM_I18N, PUBLIC_FORM_LANGUAGES, resolvePublicFormLanguage, displayNames, publicFormIssueMessage, publicFormServerError } from './public-form-i18n';
 import { PRODUCTS, CATEGORIES, LANGUAGES } from './complaints';
 import { COUNTRIES } from './countries';
 import { publicComplaintSchema } from './public-forms';
@@ -43,4 +43,10 @@ describe('Public form languages', () => {
   it('gives the URL precedence over the browser', () => expect(resolvePublicFormLanguage('es', ['fr-BE'])).toBe('es'));
   it('falls back to English for an invalid URL language', () => expect(resolvePublicFormLanguage('xx', ['fr-BE'])).toBe('en'));
   it('falls back to English without browser languages', () => expect(resolvePublicFormLanguage()).toBe('en'));
+});
+describe('displayNames capitalisation', () => {
+  it('starts every generated label with a capital letter', () => {
+    const fr = displayNames('fr', 'language', ['de', 'it'] as const, { de: 'German', it: 'Italian' });
+    for (const label of Object.values(fr)) expect(label.charAt(0)).toBe(label.charAt(0).toLocaleUpperCase('fr'));
+  });
 });

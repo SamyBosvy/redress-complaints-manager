@@ -25,10 +25,12 @@ const categoryKeys = ['unauthorised_transaction','fraud_or_scam','fees_and_charg
 const ENGLISH_LANGUAGE_NAMES: Record<PublicFormLanguage, string> = { en: 'English', fr: 'French', es: 'Spanish', pt: 'Portuguese', pl: 'Polish', nl: 'Dutch', de: 'German', it: 'Italian', lt: 'Lithuanian', sv: 'Swedish', da: 'Danish', cs: 'Czech', ro: 'Romanian', ga: 'Irish' };
 type DisplayNamesCtor = new (locales: string[], options: { type: 'region' | 'language' }) => { of(code: string): string | undefined };
 /** Localised names via Intl.DisplayNames; falls back to the supplied English names when unavailable. */
+/** Dropdown labels start with a capital in every locale (French and others write language names in lower case mid-sentence). */
+const capitalise = (label: string, locale: string) => label.charAt(0).toLocaleUpperCase(locale) + label.slice(1);
 export function displayNames<K extends string>(locale: string, type: 'region' | 'language', codes: readonly K[], english: Record<K, string>, ctor: DisplayNamesCtor | null | undefined = (globalThis.Intl as { DisplayNames?: DisplayNamesCtor } | undefined)?.DisplayNames): Record<K, string> {
   let names: InstanceType<DisplayNamesCtor> | null = null;
   try { names = ctor ? new ctor([locale], { type }) : null; } catch { names = null; }
-  return Object.fromEntries(codes.map(code => { let label: string | undefined; try { label = names?.of(code); } catch { label = undefined; } return [code, label && label !== code ? label : english[code]]; })) as Record<K, string>;
+  return Object.fromEntries(codes.map(code => { let label: string | undefined; try { label = names?.of(code); } catch { label = undefined; } return [code, label && label !== code ? capitalise(label, locale) : english[code]]; })) as Record<K, string>;
 }
 function baseLanguages(locale: string, labels: string): Record<PublicFormLanguage,string> { return { ...options(BASE_LANGUAGES, labels), ...STATIC_NAMES[locale as keyof typeof STATIC_NAMES].languages }; }
 // Translations need native-speaker review before launch; French still needs owner review; de/it/lt/sv/da/cs/ro/ga are DeepL + reviewer-edited, not native-reviewed.

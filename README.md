@@ -64,6 +64,7 @@ The demo had to be public without becoming a risk:
 
 **Reporting**
 - Dashboard covering uphold rate, root causes, deadline compliance, acknowledgement timeliness and redress per currency, with drill-down to the cases behind each figure
+- **MI from SQL views.** Uphold rate, breach rate and root causes by month are calculated in the database by three views (`mi_uphold_monthly`, `mi_deadline_monthly`, `mi_root_causes_monthly`). They run with the caller's permissions, so row-level security keeps each firm's figures separate.
 - Regulatory reporting pack and a quarterly board report with frozen issued snapshots, both in PDF and CSV
 - QA analytics
 
@@ -75,7 +76,7 @@ The demo had to be public without becoming a risk:
 
 ## SQL
 
-[`sql/queries/`](sql/queries/) holds eight read-only PostgreSQL queries for complaints MI: volumes, uphold rate, PSD2 deadline compliance, open-queue ageing, root-cause Pareto, redress per currency, vulnerable-customer outcomes and ombudsman overturn rate. Each one is checked against seeded data in `src/test/sql-queries.test.ts`.
+[`sql/queries/`](sql/queries/) holds eight read-only PostgreSQL queries for complaints MI: volumes, uphold rate, PSD2 deadline compliance, open-queue ageing, root-cause Pareto, redress per currency, vulnerable-customer outcomes and ombudsman overturn rate. Each one is checked against seeded data in `src/test/sql-queries.test.ts`. The MI views behind the Reports page live in migration `0050_mi_views.sql` and are tested against the full demo seed in `src/test/mi-views-database.test.ts`.
 
 ## Roles
 
@@ -85,12 +86,12 @@ Org Admin, Complaints Manager, Agent, QA Reviewer and Read-only (Compliance/Audi
 
 - TanStack Start, React 19, TypeScript, Tailwind CSS 4, shadcn/ui
 - Lovable Cloud (Supabase Postgres and auth). Workflow rules, deadlines, reference numbers and audit capture are enforced by database triggers and row-level security.
-- Lovable AI gateway for the triage copilot, off by default per firm
+- Lovable AI gateway for the triage copilot, off by default per firm. The model must answer in a strict JSON schema; the server validates every answer and falls back to keyword rules if it doesn't fit.
 - Drizzle migrations (`drizzle/migrations`)
 
 ## Testing
 
-- 1,132 tests with Vitest, run in both UTC and Australia/Sydney time so date handling can't hide a time-zone bug
+- 1,155 tests with Vitest, run in both UTC and Australia/Sydney time so date handling can't hide a time-zone bug
 - The security and workflow rules are tested against real PostgreSQL running in memory (PGlite). `src/test/full-schema.ts` loads every migration over stand-ins for Supabase's auth and storage, so features like the demo seed are tested end to end against the real triggers.
 
 ## Status

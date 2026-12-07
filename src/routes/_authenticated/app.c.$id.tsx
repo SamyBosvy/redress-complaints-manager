@@ -40,7 +40,7 @@ import { membershipQuery, useMembership } from "@/lib/org";
 import { COUNTRIES } from "@/lib/countries";
 import { letterTemplateFor } from "@/lib/template-language";
 import { CATEGORIES, CHANNELS, LANGUAGES, PRODUCTS, STATUSES, countriesQuery, membersQuery, type Status } from "@/lib/complaints";
-import { CUSTOM_LETTER_NOTE, adrScheme, caseMergeValues, composerGroups, formatDate, hasAdrBlock, isFinal, letterTypeLabel, mergeTemplate, needsAdrBlock, parseChoice, statusAfterLetter, type CustomLetterType } from "@/lib/letters";
+import { CUSTOM_LETTER_NOTE, DELAY_PLACEHOLDER, withDelayReason, adrScheme, caseMergeValues, composerGroups, formatDate, hasAdrBlock, isFinal, letterTypeLabel, mergeTemplate, needsAdrBlock, parseChoice, statusAfterLetter, type CustomLetterType } from "@/lib/letters";
 import { customLetterTypesQuery } from "@/lib/custom-letter-types";
 import { SelectGroup, SelectLabel } from "@/components/ui/select";
 import { templatesQuery } from "./app.templates";
@@ -336,7 +336,8 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
     const t = templates.find((x) => sameType(x) && x.language === lang) ?? templates.find((x) => sameType(x) && x.language === "en");
     const values = caseMergeValues(c, { firm: m.org?.legal_name ?? '', address: m.org?.firm_address, firmEmail:m.org?.complaints_email, agent: agent?.name, agentEmail:agent?.email, adrName: adr?.adr_name, adrContact: [adr?.adr_contact, adr?.adr_website].filter(Boolean).join(', '), language:lang, extended:kind==='holding', rootCause:causes.find(x=>x.id===c.root_cause_id)?.name??c.root_cause_category??'' });
     setSubject(mergeTemplate(t?.subject ?? "", values));
-    setBody(mergeTemplate(t?.body ?? "", values));
+    // Keep an already-typed delay reason when the letter type or language is switched.
+    setBody(withDelayReason(mergeTemplate(t?.body ?? "", values), "", reason));
     setLoadedKey(key);
   }
   const tpl = templates.find((x) => sameType(x) && x.language === lang);
@@ -347,6 +348,7 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
   async function markSent() {
     if(finalBlocked)return;
     if (kind === "holding" && !reason.trim()) { toast.error("Record the reason for the delay."); return; }
+    if (kind === "holding" && body.includes(DELAY_PLACEHOLDER)) { toast.error(`Replace ${DELAY_PLACEHOLDER} in the letter before sending.`); return; }
     const { error } = await supabase.from("letters").insert({ org_id: orgId, complaint_id: c.id, kind, custom_type_id: customTypeId, language: lang, subject, body, sent_by: m.user.id });
     if (error) { toast.error(workflowError(error.message)); return; }
     const next = statusAfterLetter(kind, c.status, m.org!.qa_required);
@@ -399,7 +401,7 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
           {kind === "holding" && (
             <div className="space-y-1.5">
               <Label htmlFor="letter-delay-reason">Reason for the delay *</Label>
-              <Input id="letter-delay-reason" value={reason} maxLength={1000} onChange={(e) => setReason(e.target.value)} />
+              <Input id="letter-delay-reason" value={reason} maxLength={1000} onChange={(e) => { const next = e.target.value; setBody((b) => withDelayReason(b, reason, next)); setReason(next); }} />
               <p className="text-xs text-muted-foreground">Sending a holding response moves the deadline to {formatDate(c.extended_due)}.</p>
             </div>
           )}

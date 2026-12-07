@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { withDelayReason } from "./letters";
 import { hasAdrBlock, mergeTemplate, statusAfterLetter, caseMergeValues, unknownPlaceholders, insertAtCursor, MERGE_FIELDS, MERGE_GROUPS, SAMPLE_VALUES } from "./letters";
 import { adrScheme, adrReferralText, adrReferralLanguageIssue, FOS_REFERRAL, FSPO_REFERRAL } from "./letters";
 import { composerGroups, choiceValue, parseChoice, letterTypeLabel, needsAdrBlock, validateLetterTypeName } from "./letters";
@@ -111,5 +112,19 @@ describe('custom letter types', () => {
     expect(adrReferralLanguageIssue('{adr_referral}', 'en')).toBeNull();
     expect(adrReferralLanguageIssue('{adr_referral}', 'fr')).toContain('English wording');
     expect(adrReferralLanguageIssue('{adr_body_name} {adr_body_contact}', 'fr')).toBeNull();
+  });
+});
+
+describe('withDelayReason', () => {
+  const body = 'We could not finish because [reason for the delay].\n\nYours sincerely';
+  it('fills the placeholder and follows later edits', () => {
+    const one = withDelayReason(body, '', 'we are waiting for bank records');
+    expect(one).toBe('We could not finish because we are waiting for bank records.\n\nYours sincerely');
+    const two = withDelayReason(one, 'we are waiting for bank records', 'the merchant has not replied');
+    expect(two).toContain('because the merchant has not replied.');
+    expect(withDelayReason(two, 'the merchant has not replied', '')).toBe(body);
+  });
+  it('leaves a letter alone when the agent already rewrote that sentence', () => {
+    expect(withDelayReason('Custom text.', '', 'anything')).toBe('Custom text.');
   });
 });

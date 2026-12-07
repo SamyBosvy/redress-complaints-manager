@@ -147,3 +147,13 @@ export function statusAfterLetter(kind: TemplateKind, current: string, qaRequire
 export function formatDate(d: string | null | undefined) {
   return formatDay(d);
 }
+
+/** Holding-letter placeholder the agent must replace with the reason for the delay. */
+export const DELAY_PLACEHOLDER = '[reason for the delay]';
+/** Puts the typed delay reason into the letter in place of the placeholder (or of the previously typed reason); clearing the reason restores the placeholder. */
+export function withDelayReason(body: string, previous: string, next: string): string {
+  const from = previous.trim() || DELAY_PLACEHOLDER;
+  const to = next.trim() || DELAY_PLACEHOLDER;
+  const at = body.indexOf(from);
+  return at === -1 ? body : body.slice(0, at) + to + body.slice(at + from.length);
+}

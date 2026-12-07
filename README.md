@@ -85,8 +85,8 @@ Org Admin, Team Lead, Complaints Manager, QA Reviewer and Read-only (Compliance/
 ## Stack
 
 - TanStack Start, React 19, TypeScript, Tailwind CSS 4, shadcn/ui
-- Lovable Cloud (Supabase Postgres and auth). Workflow rules, deadlines, reference numbers and audit capture are enforced by database triggers and row-level security.
-- Lovable AI gateway for the triage copilot, off by default per firm. The model must answer in a strict JSON schema; the server validates every answer and falls back to keyword rules if it doesn't fit.
+- Supabase (Postgres, auth and file storage). Workflow rules, deadlines, reference numbers and audit capture are enforced by database triggers and row-level security.
+- An AI gateway for the triage copilot, off by default per firm. The model must answer in a strict JSON schema; the server validates every answer and falls back to keyword rules if it doesn't fit.
 - Drizzle migrations (`drizzle/migrations`)
 
 ## Testing

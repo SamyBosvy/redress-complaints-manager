@@ -35,6 +35,9 @@ describe('demo seed (0047)',()=>{
   it('always has two overdue acknowledgements, whatever the weekday (0055)',async()=>{
     expect((await one<{n:number}>("SELECT count(*)::int n FROM public.complaints WHERE org_id=$1 AND status='received' AND ack_due<public.firm_date(org_id,now())",[org])).n).toBe(2);
   });
+  it('includes Ireland\'s 28 Dec 2026 substitute holiday (0056)',async()=>{
+    expect((await one<{n:number}>("SELECT count(*)::int n FROM public.holidays WHERE org_id=$1 AND country_code='IE' AND holiday_date='2026-12-28'",[org])).n).toBe(1);
+  });
   it('keeps the case history in the past and in order',async()=>{
     expect((await one<{n:number}>('SELECT count(*)::int n FROM public.complaint_events WHERE org_id=$1 AND created_at>now()',[org])).n).toBe(0);
     expect((await one<{n:number}>('SELECT count(*)::int n FROM public.letters WHERE org_id=$1 AND sent_at>now()',[org])).n).toBe(0);

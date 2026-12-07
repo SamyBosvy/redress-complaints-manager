@@ -35,3 +35,13 @@ describe('publicHolidays', () => {
     expect(missingHolidays([{ date: '2026-01-01', name: 'A' }, { date: '2026-01-06', name: 'B' }], ['2026-01-01'])).toEqual([{ date: '2026-01-06', name: 'B' }]);
   });
 });
+
+describe('substitute days', () => {
+  it('keeps Ireland\'s 28 Dec 2026 substitute for St Stephen\'s Day (Saturday)', async () => {
+    const days = await publicHolidays('IE', 2026);
+    expect(days.map(d => d.date)).toEqual(expect.arrayContaining(['2026-12-25', '2026-12-26', '2026-12-28']));
+  });
+  it('still leaves out bank-only days that are not substitutes (Good Friday in Ireland)', async () => {
+    expect((await publicHolidays('IE', 2026)).map(d => d.date)).not.toContain('2026-04-03');
+  });
+});

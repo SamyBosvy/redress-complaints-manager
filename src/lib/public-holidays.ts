@@ -1,7 +1,7 @@
 import { COUNTRIES } from '@/lib/countries';
 
 export type PublicHoliday = { date: string; name: string };
-type HolidayLike = { date: string; name: string; type: string };
+type HolidayLike = { date: string; name: string; type: string; substitute?: boolean };
 type HolidaysClass = new (country?: string, state?: string | Record<string, unknown>, opts?: Record<string, unknown>) => {
   getHolidays(year?: number, lang?: string): HolidayLike[];
   getStates(country: string, lang?: string): Record<string, string> | undefined;
@@ -17,7 +17,8 @@ export function holidayNote(countryCode: string): string | null {
 
 /** Keeps public holidays observed across the whole country (England & Wales for GB). */
 export function nationwidePublic(lists: HolidayLike[][]): PublicHoliday[] {
-  const [first = [], ...rest] = lists.map((list) => list.filter((h) => h.type === 'public'));
+  // Substitute days for a public holiday that falls on a weekend are days off too (e.g. Ireland 28 Dec 2026 for St Stephen's Day), even where the library tags them 'bank'.
+  const [first = [], ...rest] = lists.map((list) => list.filter((h) => h.type === 'public' || (h.substitute === true && h.type === 'bank')));
   const byDate = new Map<string, string>();
   for (const h of first) {
     const date = h.date.slice(0, 10);

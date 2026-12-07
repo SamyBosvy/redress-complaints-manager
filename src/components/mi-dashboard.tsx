@@ -25,7 +25,7 @@ export function MiDashboard({ orgId, from, to }: { orgId: string; from: string; 
   return <Card>
     <CardHeader className="space-y-1">
       <CardTitle className="text-base">Management information</CardTitle>
-      <p className="text-sm text-muted-foreground">Calculated in the database from SQL views, by calendar month. Breach = final response sent after the deadline, or no final response and the deadline has passed.</p>
+      <p className="text-sm text-muted-foreground">Calculated in the database from SQL views, by calendar month. Uphold rate counts complaints in the month their final response was sent and leaves out withdrawn complaints. Breach = final response sent after the deadline, or no final response and the deadline has passed.</p>
     </CardHeader>
     <CardContent className="space-y-5">
       {q.isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : q.isError ? <p role="alert" className="text-sm text-destructive">Could not load management information.</p> : q.data && <>

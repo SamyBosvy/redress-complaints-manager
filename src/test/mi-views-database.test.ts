@@ -23,12 +23,14 @@ afterAll(async()=>{await db.close();});
 
 describe('MI views (0050)',()=>{
   it('re-runs cleanly',async()=>{
-    const sql=readFileSync('drizzle/migrations/0050_mi_views.sql','utf8');
-    await db.exec(sql);await db.exec(sql);
+    for(const f of ['0050_mi_views.sql','0053_mi_uphold_by_final_response.sql']){const sql=readFileSync(`drizzle/migrations/${f}`,'utf8');await db.exec(sql);await db.exec(sql);}
   });
   it('uphold view matches the closed, decided complaints',async()=>{
     const v=await one<{d:number;u:number;p:number;nu:number}>('SELECT sum(decided)::int d,sum(upheld)::int u,sum(partially_upheld)::int p,sum(not_upheld)::int nu FROM public.mi_uphold_monthly WHERE org_id=$1',[org]);
-    const b=await one<{d:number;u:number;p:number;nu:number}>(`SELECT count(*)::int d,count(*) FILTER (WHERE outcome='upheld')::int u,count(*) FILTER (WHERE outcome='partially_upheld')::int p,count(*) FILTER (WHERE outcome='not_upheld')::int nu FROM public.complaints WHERE org_id=$1 AND closed_at IS NOT NULL AND outcome IS NOT NULL AND outcome<>'withdrawn'`,[org]);
+    // 0053: decided = outcome recorded and a final response sent (as Reports), withdrawn left out.
+    const b=await one<{d:number;u:number;p:number;nu:number}>(`SELECT count(*)::int d,count(*) FILTER (WHERE outcome='upheld')::int u,count(*) FILTER (WHERE outcome='partially_upheld')::int p,count(*) FILTER (WHERE outcome='not_upheld')::int nu FROM public.complaints c WHERE org_id=$1 AND outcome IS NOT NULL AND outcome<>'withdrawn' AND EXISTS(SELECT 1 FROM public.letters l WHERE l.complaint_id=c.id AND l.kind IN ('final_upheld','final_partially_upheld','final_not_upheld') AND l.status='sent' AND l.sent_at IS NOT NULL)`,[org]);
+    // Final responses sent but not yet closed must count.
+    expect((await one<{n:number}>(`SELECT count(*)::int n FROM public.complaints WHERE org_id=$1 AND status='final_response_sent'`,[org])).n).toBeGreaterThan(0);
     expect(v).toEqual(b);expect(b.d).toBeGreaterThan(0);
     const rates=(await db.query<{r:unknown;d:number;u:number;p:number}>('SELECT uphold_rate_pct r,decided d,upheld u,partially_upheld p FROM public.mi_uphold_monthly WHERE org_id=$1',[org])).rows;
     for(const r of rates)expect(n(r.r)).toBeCloseTo(Math.round(1000*(r.u+r.p)/r.d)/10,5);

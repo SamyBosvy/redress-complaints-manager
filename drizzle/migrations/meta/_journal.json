@@ -365,6 +365,13 @@
       "when": 1796620498551,
       "tag": "0051_bind_attachment_file_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1796620944269,
+      "tag": "0052_demo_guard_auth_metadata",
+      "breakpoints": true
     }
   ]
 }

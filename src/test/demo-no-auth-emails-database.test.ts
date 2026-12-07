@@ -24,6 +24,18 @@ describe('no auth emails for demo accounts (0048)',()=>{
     await asAuthApi('UPDATE auth.users SET confirmation_sent_at=now() WHERE id=$1',[fresh]);
     await asAuthApi('UPDATE auth.users SET email_confirmed_at=now() WHERE id=$1',[fresh]);
   });
+  it('lets the auth service add its own metadata at sign-up and confirmation (0052)',async()=>{
+    // GoTrue writes sub/email/email_verified/phone_verified into raw_user_meta_data after insert and on confirmation.
+    await asAuthApi(`UPDATE auth.users SET raw_user_meta_data=coalesce(raw_user_meta_data,'{}'::jsonb)||jsonb_build_object('sub',id::text,'email',email,'email_verified',false,'phone_verified',false) WHERE id=$1`,[fresh]);
+    await asAuthApi(`UPDATE auth.users SET raw_user_meta_data=raw_user_meta_data||'{"email_verified":true}'::jsonb, email_confirmed_at=now() WHERE id=$1`,[fresh]);
+    await asAuthApi(`UPDATE auth.users SET raw_user_meta_data=coalesce(raw_user_meta_data,'{}'::jsonb)||'{"email_verified":true}'::jsonb WHERE id=$1`,[demo]);
+    // Anything else in metadata stays locked for demo accounts.
+    await expect(asAuthApi(`UPDATE auth.users SET raw_user_meta_data=coalesce(raw_user_meta_data,'{}'::jsonb)||'{"full_name":"Hijacked"}'::jsonb WHERE id=$1`,[demo])).rejects.toThrow(/Demo accounts cannot be changed/);
+  });
+  it('re-runs cleanly',async()=>{
+    const sql=(await import('node:fs')).readFileSync('drizzle/migrations/0052_demo_guard_auth_metadata.sql','utf8');
+    await db.exec(sql);await db.exec(sql);
+  });
   it('keeps sign-in and real users working',async()=>{
     await asAuthApi('UPDATE auth.users SET last_sign_in_at=now() WHERE id=$1',[demo]);
     await asAuthApi('UPDATE auth.users SET recovery_sent_at=now() WHERE id=$1',[real]);

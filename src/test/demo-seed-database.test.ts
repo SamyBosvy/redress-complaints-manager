@@ -62,6 +62,33 @@ describe('demo seed (0047)',()=>{
     await expect(db.query("UPDATE public.organisations SET company_number=repeat('9',51) WHERE id=$1",[org])).rejects.toThrow(/Invalid organisation settings/);
     await expect(db.query("UPDATE public.organisations SET registered_office=repeat('x',501) WHERE id=$1",[org])).rejects.toThrow(/Invalid organisation settings/);
   });
+  it('erases a closed case whose final letter had a QA review, keeps the review, and skips legal holds (0060)',async()=>{
+    // Runs in a transaction that is rolled back, so later tests see the untouched seed.
+    await db.exec('BEGIN');
+    try{
+    const pick=await one<{c:string}>("SELECT q.complaint_id c FROM public.qa_reviews q WHERE q.org_id=$1 AND q.letter_id IS NOT NULL ORDER BY q.complaint_id LIMIT 1",[org]);
+    expect(pick?.c).toBeTruthy();
+    const held=await one<{c:string}>("SELECT id c FROM public.complaints WHERE org_id=$1 AND status='closed' AND id<>$2 ORDER BY reference LIMIT 1",[org,pick.c]);
+    // Not claimed for erasure: the review's letter link stays locked.
+    await db.exec('SAVEPOINT locked');
+    await expect(db.query("UPDATE public.qa_reviews SET letter_id=NULL WHERE complaint_id=$1",[pick.c])).rejects.toThrow(/Review identity cannot change/);
+    await db.exec('ROLLBACK TO SAVEPOINT locked');
+    await db.exec('ALTER TABLE public.complaints DISABLE TRIGGER USER');
+    await db.query("UPDATE public.complaints SET status='closed', closed_at=now()-interval '10 years' WHERE id=$1",[pick.c]);
+    await db.query("UPDATE public.complaints SET closed_at=now()-interval '10 years', legal_hold=true WHERE id=$1",[held.c]);
+    await db.exec('ALTER TABLE public.complaints ENABLE TRIGGER USER');
+    expect((await db.query('SELECT org_id FROM public.privacy_retention_candidates()')).rows).toEqual([{org_id:org}]);
+    await db.query('SELECT public.privacy_claim_case($1,$2,true)',[org,pick.c]);
+    await db.query("SELECT public.privacy_anonymise_case($1,$2,'Configured working-record retention period elapsed; historical audit retained.',$1,true)",[org,pick.c]);
+    expect(await one("SELECT complainant_name n,complainant_email e,anonymised_at IS NOT NULL a FROM public.complaints WHERE id=$1",[pick.c])).toEqual({n:'Anonymised complainant',e:null,a:true});
+    expect((await one<{n:number}>("SELECT count(*)::int n FROM public.letters WHERE complaint_id=$1",[pick.c])).n).toBe(0);
+    expect((await one<{n:number;l:number}>("SELECT count(*)::int n,count(letter_id)::int l FROM public.qa_reviews WHERE complaint_id=$1",[pick.c]))).toEqual({n:(await one<{n:number}>("SELECT count(*)::int n FROM public.qa_reviews WHERE complaint_id=$1",[pick.c])).n,l:0});
+    expect(await one("SELECT anonymised_at IS NULL kept FROM public.complaints WHERE id=$1",[held.c])).toEqual({kept:true});
+    expect((await db.query('SELECT org_id FROM public.privacy_retention_candidates()')).rows).toEqual([]);
+    const sql=readFileSync(resolve(__dirname,'../../drizzle/migrations/0060_erasure_detaches_qa_letter.sql'),'utf8');
+    await db.exec(sql);await db.exec(sql);
+    }finally{await db.exec('ROLLBACK');}
+  });
   it('keeps the case history in the past and in order',async()=>{
     expect((await one<{n:number}>('SELECT count(*)::int n FROM public.complaint_events WHERE org_id=$1 AND created_at>now()',[org])).n).toBe(0);
     expect((await one<{n:number}>('SELECT count(*)::int n FROM public.letters WHERE org_id=$1 AND sent_at>now()',[org])).n).toBe(0);

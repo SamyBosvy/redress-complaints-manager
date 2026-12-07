@@ -202,7 +202,7 @@ function CaseView() {
           <CaseAttachments org={orgId} id={id} user={m.user.id} role={m.role} assigned={c.assigned_to} anonymised={Boolean(c.anonymised_at)} processing={Boolean(c.privacy_processing)} legalHold={Boolean(c.legal_hold)} members={members} onSaved={refresh}/>
           <Card title="Internal notes">
             <p className="mb-2 text-xs text-muted-foreground">Never shown to the customer.</p>
-            {canEdit && (m.role !== 'agent' || c.assigned_to === m.user.id) && <NoteComposer org={orgId} id={id} onSaved={refresh}/>}
+            {((canEdit && (m.role !== 'agent' || c.assigned_to === m.user.id)) || (m.role === 'read_only' && !c.anonymised_at && !c.privacy_processing)) && <NoteComposer org={orgId} id={id} onSaved={refresh}/>}
           </Card>
         </div>
 

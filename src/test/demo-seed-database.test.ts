@@ -89,6 +89,26 @@ describe('demo seed (0047)',()=>{
     await db.exec(sql);await db.exec(sql);
     }finally{await db.exec('ROLLBACK');}
   });
+  it('lets Compliance (read-only) add a note and tag the team, but change nothing else (0061)',async()=>{
+    const uid=async(email:string)=>(await one<{id:string}>('SELECT id FROM auth.users WHERE email=$1',[email])).id;
+    const ro=await uid('readonly@demo.test'), lead=await uid('manager@demo.test'), qa=await uid('qa@demo.test');
+    const c=await one<{id:string;summary:string;status:string}>("SELECT id,summary,status::text FROM public.complaints WHERE org_id=$1 AND status='under_investigation' ORDER BY reference LIMIT 1",[org]);
+    // In a rolled-back transaction so the note and its notifications don't leak into later tests.
+    await db.exec('BEGIN');
+    try{
+      await db.exec('GRANT USAGE ON SCHEMA auth TO authenticated; GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA auth TO authenticated');
+      await db.query("SELECT set_config('request.jwt.claims',$1,true)",[JSON.stringify({sub:ro,role:'authenticated'})]);
+      await db.exec('SET LOCAL ROLE authenticated');
+      const e=await one<{id:string}>("SELECT public.add_note_with_mentions($1,'Please check the timeline before closing.',$2::uuid[]) id",[c.id,[lead,qa]]);
+      expect(e.id).toBeTruthy();
+      expect((await db.query("UPDATE public.complaints SET summary='changed', status='closed' WHERE id=$1",[c.id])).affectedRows??0).toBe(0);
+      await db.exec('RESET ROLE');
+      expect(await one("SELECT summary,status::text status FROM public.complaints WHERE id=$1",[c.id])).toEqual({summary:c.summary,status:c.status});
+      expect((await one<{n:number}>("SELECT count(*)::int n FROM public.note_mentions WHERE complaint_id=$1 AND mentioned_by=$2",[c.id,ro])).n).toBe(2);
+    }finally{await db.exec('ROLLBACK');}
+    const sql=readFileSync(resolve(__dirname,'../../drizzle/migrations/0061_compliance_notes.sql'),'utf8');
+    await db.exec(sql);await db.exec(sql);
+  });
   it('keeps the case history in the past and in order',async()=>{
     expect((await one<{n:number}>('SELECT count(*)::int n FROM public.complaint_events WHERE org_id=$1 AND created_at>now()',[org])).n).toBe(0);
     expect((await one<{n:number}>('SELECT count(*)::int n FROM public.letters WHERE org_id=$1 AND sent_at>now()',[org])).n).toBe(0);

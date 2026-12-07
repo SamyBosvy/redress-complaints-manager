@@ -10,7 +10,7 @@ const importMembersQuery = (orgId: string) => queryOptions({
   queryKey: ['import-members', orgId],
   queryFn: async () => {
     try {
-      // Members list readable by every member (the directory RPC is Org Admin only, so Complaints Managers got nothing).
+      // Members list readable by every member (the directory RPC is Org Admin only, so Team Leads got nothing).
       const { data: rows, error } = await supabase.from('org_members').select('user_id, role, active').eq('org_id', orgId);
       if (error) return null;
       const { data: profiles, error: profileError } = rows.length ? await supabase.from('profiles').select('id, email').in('id', rows.map(r => r.user_id)) : { data: [], error: null };
@@ -29,7 +29,7 @@ export const Route = createFileRoute('/_authenticated/app/settings/import')({
 });
 function ImportPage() {
   const membership = useMembership();
-  if (!membership?.org || !canImport(membership.role)) return <p>Only Org Admins and Complaints Managers can import complaints.</p>;
+  if (!membership?.org || !canImport(membership.role)) return <p>Only Org Admins and Team Leads can import complaints.</p>;
   return <ImportContent orgId={membership.org.id} userId={membership.user.id} />;
 }
 function ImportContent({ orgId, userId }: { orgId: string; userId: string }) {

@@ -145,7 +145,7 @@ function ReportsContent({ membership: m, search, navigate }: { membership: NonNu
                   <SelectItem value="category">By category</SelectItem>
                   <SelectItem value="country">By country</SelectItem>
                   <SelectItem value="channel">By channel</SelectItem>
-                  <SelectItem value="agent">By agent</SelectItem>
+                  <SelectItem value="agent">By handler</SelectItem>
                 </SelectContent>
               </Select>
             </CardHeader>

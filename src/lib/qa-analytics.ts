@@ -55,7 +55,7 @@ export function qaAnalytics(all:QaAnalyticsRow[],range:PeriodRange,zone:string,r
 export function qaAnalyticsTables(m:ReturnType<typeof qaAnalytics>,name:(id:string)=>string=(id)=>id) {
   return [{title:'QA summary',headers:['Metric','Value'],rows:[['Reviews decided',m.reviews],['Overall pass rate %',m.passRate??'n/a'],['Letter approval rate %',m.approval.passRate??'n/a'],['Sampling pass rate %',m.sample.passRate??'n/a'],['Median turnaround hours',m.median??'n/a']]},
     {title:'QA per criterion',headers:['Criterion','Reviewed','Failed','Pass rate %'],rows:m.criteria.map(c=>[c.label,c.reviewed,c.failed,c.passRate??'n/a'])},
-    {title:'QA by agent',headers:['Agent','Reviews','Pass rate %','Most-failed criterion'],rows:m.agents.map(g=>[name(g.id),g.reviews,g.passRate??'n/a',g.mostFailed?.label??'n/a'])},
+    {title:'QA by handler',headers:['Handler','Reviews','Pass rate %','Most-failed criterion'],rows:m.agents.map(g=>[name(g.id),g.reviews,g.passRate??'n/a',g.mostFailed?.label??'n/a'])},
     {title:'QA by reviewer',headers:['Reviewer','Reviews','Pass rate %','Median hours'],rows:m.reviewers.map(g=>[name(g.id),g.reviews,g.passRate??'n/a',g.median??'n/a'])},
     {title:'QA failure notes',headers:['Criterion','Failures','Recent examples'],rows:m.failures.map(c=>[c.label,c.failed,c.notes.join(' / ')])}] as {title:string;headers:string[];rows:(string|number)[][]}[];
 }

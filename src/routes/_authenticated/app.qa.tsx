@@ -66,7 +66,7 @@ function QaContent({membership:m}:{membership:NonNullable<ReturnType<typeof useM
   async function decide(r: ReviewRow, status: "approved" | "returned", note: string) {
     const { error } = await supabase.from("qa_reviews").update({ status, comments: note || null, reviewer: m.user.id, decided_at: new Date().toISOString() }).eq("id", r.id);
     if (error) { toast.error(workflowError(error.message)); return; }
-    toast.success(status === "approved" ? "Final response approved and marked sent." : "Returned to the agent.");
+    toast.success(status === "approved" ? "Final response approved and marked sent." : "Returned to the handler.");
     await refresh();
   }
 
@@ -92,7 +92,7 @@ function QaContent({membership:m}:{membership:NonNullable<ReturnType<typeof useM
       <Tabs value={search.view??'list'} onValueChange={value=>update({view:value==='analytics'?'analytics':'list'})} className="my-5"><TabsList aria-label="QA views"><TabsTrigger value="list">Reviews</TabsTrigger><TabsTrigger value="analytics">Analytics</TabsTrigger></TabsList></Tabs>
       <QaPeriodControls search={search} range={range} update={patch=>update({...patch,...(search.view==='analytics'?{}:{decided:true})})}/>
       {search.view==='analytics'?<div className="mt-6"><QaAnalytics rows={reviews} range={range} zone={zone} role={m.role} userId={m.user.id} compare={!!search.compare} name={name}/></div>:<>
-      <div className="my-4 flex flex-wrap gap-3">{([{key:'agent',label:'Agent',options:[['all','All agents'],...members.map(m=>[m.user_id,m.name]),['unassigned','Unassigned']]},{key:'reviewer',label:'Reviewer',options:[['all','All reviewers'],...members.map(m=>[m.user_id,m.name]),['unassigned','Unassigned']]},{key:'criterion',label:'Failed criterion',options:[['all','Any criterion'],...SCORECARD.map(([k,l])=>[k,l])]},{key:'result',label:'Result',options:[['all','Any result'],['pass','Pass'],['fail','Fail']]},{key:'kind',label:'Review kind',options:[['all','Any kind'],['approval','Letter approval'],['sample','Sampling']]}] as const).map(f=><div key={f.key} className="space-y-1"><Label htmlFor={`qa-filter-${f.key}`}>{f.label}</Label><Select value={search[f.key]??'all'} onValueChange={value=>update(parseQaSearch({...search,[f.key]:value==='all'?undefined:value,...(f.key==='criterion'?{criterion_result:'fail'}:{})}))}><SelectTrigger id={`qa-filter-${f.key}`} className="w-44"><SelectValue/></SelectTrigger><SelectContent>{f.options.map(([key,label])=><SelectItem key={key??'all'} value={key??'all'}>{label}</SelectItem>)}</SelectContent></Select></div>)}<Button variant="outline" onClick={()=>void navigate({search:{view:'list'}})}>Clear filters</Button></div>
+      <div className="my-4 flex flex-wrap gap-3">{([{key:'agent',label:'Handler',options:[['all','All handlers'],...members.map(m=>[m.user_id,m.name]),['unassigned','Unassigned']]},{key:'reviewer',label:'Reviewer',options:[['all','All reviewers'],...members.map(m=>[m.user_id,m.name]),['unassigned','Unassigned']]},{key:'criterion',label:'Failed criterion',options:[['all','Any criterion'],...SCORECARD.map(([k,l])=>[k,l])]},{key:'result',label:'Result',options:[['all','Any result'],['pass','Pass'],['fail','Fail']]},{key:'kind',label:'Review kind',options:[['all','Any kind'],['approval','Letter approval'],['sample','Sampling']]}] as const).map(f=><div key={f.key} className="space-y-1"><Label htmlFor={`qa-filter-${f.key}`}>{f.label}</Label><Select value={search[f.key]??'all'} onValueChange={value=>update(parseQaSearch({...search,[f.key]:value==='all'?undefined:value,...(f.key==='criterion'?{criterion_result:'fail'}:{})}))}><SelectTrigger id={`qa-filter-${f.key}`} className="w-44"><SelectValue/></SelectTrigger><SelectContent>{f.options.map(([key,label])=><SelectItem key={key??'all'} value={key??'all'}>{label}</SelectItem>)}</SelectContent></Select></div>)}<Button variant="outline" onClick={()=>void navigate({search:{view:'list'}})}>Clear filters</Button></div>
 
       <h2 className="mt-6 text-sm font-medium uppercase tracking-wide text-muted-foreground">Awaiting review</h2>
       <div className="table-scroll mt-2 overflow-x-auto rounded-lg border bg-card">
@@ -151,10 +151,10 @@ function QaContent({membership:m}:{membership:NonNullable<ReturnType<typeof useM
 
       <Dialog open={!!returnFor} onOpenChange={(o) => !o && setReturnFor(null)}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Return to agent</DialogTitle></DialogHeader>
-          <p className="text-sm text-muted-foreground">The complaint goes back to Under investigation and the agent is notified.</p>
+          <DialogHeader><DialogTitle>Return to handler</DialogTitle></DialogHeader>
+          <p className="text-sm text-muted-foreground">The complaint goes back to Under investigation and the handler is notified.</p>
           <div className="space-y-2">
-            <Label htmlFor="qa-comments">Feedback for the agent</Label>
+            <Label htmlFor="qa-comments">Feedback for the handler</Label>
             <Textarea id="qa-comments" rows={4} value={comments} onChange={(e) => setComments(e.target.value)} placeholder="What needs to change?" />
           </div>
           <DialogFooter>

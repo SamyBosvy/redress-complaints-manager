@@ -138,7 +138,7 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
   if (search.category) chips.push({ key: "category", label: `Category: ${CATEGORIES[search.category as keyof typeof CATEGORIES] ?? search.category}` });
   if (search.product) chips.push({ key: "product", label: `Product: ${PRODUCTS[search.product as keyof typeof PRODUCTS] ?? search.product}` });
   if (search.country) chips.push({ key: "country", label: `Country: ${COUNTRIES[search.country] ?? search.country}` });
-  if (search.agent) chips.push({ key: "agent", label: `Agent: ${search.agent === "none" ? "Unassigned" : nameOf(search.agent)}` });
+  if (search.agent) chips.push({ key: "agent", label: `Handler: ${search.agent === "none" ? "Unassigned" : nameOf(search.agent)}` });
   if (search.vulnerable) chips.push({ key: "vulnerable", label: search.vulnerable === "true" ? "Vulnerable" : "Not flagged" });
   for (const key of ['received_from','received_to','outcome','root_cause','resolved','within_deadline','channel','adr_from','adr_to','adr_metric','adr_decision','adr_currency'] as const) if(search[key]) chips.push({key,label:`${key.replaceAll('_',' ')}: ${search[key]}`});
   if(search.report_ids) chips.push({key:'report_ids',label:'Report snapshot'});
@@ -195,7 +195,7 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
         <Filter label="Category" value={search.category ?? ALL} onChange={(v) => update({ category: v === ALL ? undefined : v })} options={CATEGORIES} />
         <Filter label="Product" value={search.product ?? ALL} onChange={(v) => update({ product: v === ALL ? undefined : v })} options={PRODUCTS} />
         <Filter label="Country" value={search.country ?? ALL} onChange={(v) => update({ country: v === ALL ? undefined : v })} options={countryOpts} />
-        <Filter label="Agent" value={search.agent ?? ALL} onChange={(v) => update({ agent: v === ALL ? undefined : v })} options={{ none: "Unassigned", ...Object.fromEntries(members.map((x) => [x.user_id, x.name])) }} />
+        <Filter label="Handler" value={search.agent ?? ALL} onChange={(v) => update({ agent: v === ALL ? undefined : v })} options={{ none: "Unassigned", ...Object.fromEntries(members.map((x) => [x.user_id, x.name])) }} />
         <Filter label="Vulnerable" value={search.vulnerable ?? ALL} onChange={(v) => update({ vulnerable: v === ALL ? undefined : v })} options={{ true: "Vulnerable", false: "Not flagged" }} />
       </div>
 
@@ -232,7 +232,7 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
               <SortTh label="Customer" sortKey="customer" search={search} update={update} />
               <th scope="col" className="hidden px-4 py-2.5 font-medium md:table-cell">Category</th>
               <SortTh label="Status" sortKey="status" search={search} update={update} />
-              <SortTh label="Agent" sortKey="agent" search={search} update={update} className="hidden lg:table-cell" />
+              <SortTh label="Handler" sortKey="agent" search={search} update={update} className="hidden lg:table-cell" />
               <SortTh label="Time left" sortKey="time_left" search={search} update={update} />
             </tr>
           </thead>

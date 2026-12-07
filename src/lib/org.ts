@@ -7,8 +7,8 @@ export type Organisation = Database["public"]["Tables"]["organisations"]["Row"];
 
 export const ROLE_LABELS: Record<AppRole, string> = {
   org_admin: "Org Admin",
-  complaints_manager: "Complaints Manager",
-  agent: "Agent",
+  complaints_manager: "Team Lead",
+  agent: "Complaints Manager",
   qa_reviewer: "QA Reviewer",
   read_only: "Read-only",
 };

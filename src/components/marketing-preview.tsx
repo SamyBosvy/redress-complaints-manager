@@ -1,7 +1,7 @@
 // Real screenshots of the live demo firm (Northwind Payments EMI, fictional data), taken 7 Dec 2026.
 // Retake them if the queue, case page or MI dashboard changes visibly.
 const shots = {
-  queue: { src: '/screenshots/queue.webp', width: 1384, height: 918, alt: 'Complaint queue in the demo: eleven complaints with status, assigned agent and business days left, one overdue in red, high-priority and vulnerable customers flagged.' },
+  queue: { src: '/screenshots/queue.webp', width: 1384, height: 918, alt: 'Complaint queue in the demo: eleven complaints with status, assigned handler and business days left, one overdue in red, high-priority and vulnerable customers flagged.' },
   case: { src: '/screenshots/case.webp', width: 1380, height: 815, alt: 'A demo complaint one business day overdue: deadline strip, handling, complaint details, deadlines panel and case timeline.' },
   mi: { src: '/screenshots/mi.webp', width: 1379, height: 585, alt: 'Management information in the demo: uphold rate 57.1%, breach rate 6.3%, results by month and root causes of closed complaints.' },
 } as const;

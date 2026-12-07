@@ -147,7 +147,7 @@ function NewComplaint() {
       </Section>
 
       <Section title="Handling">
-        <F label="Assigned agent">
+        <F label="Assigned to">
           <Pick value={v.assigned_to} onChange={set("assigned_to")} options={{ none: "Unassigned", ...Object.fromEntries(members.map((x) => [x.user_id, x.name])) }} />
         </F>
         <F label="Priority"><Pick value={v.priority} onChange={set("priority")} options={{ standard: "Standard", high: "High" }} /></F>

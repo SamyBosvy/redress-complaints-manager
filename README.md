@@ -32,7 +32,7 @@ Most teams handle this with a CRM, spreadsheets and memory. Redress makes the ru
 The demo had to be public without becoming a risk:
 
 - **No sign-ups.** New accounts are refused in the database unless the email is on a short approved list.
-- **One-click roles.** Visitors pick Complaints Manager, Agent, QA Reviewer or Compliance. The browser only sends the role; credentials stay on the server.
+- **One-click roles.** Visitors pick Team Lead, Complaints Manager, QA Reviewer or Compliance. The browser only sends the role; credentials stay on the server.
 - **Locked shared accounts.** Demo accounts cannot change email, password or name, set up 2FA, sign other visitors out, or trigger any email.
 - **A daily fresh firm.** Once a day, the first visitor gets a brand-new "Northwind Payments EMI" with 40 complaints in every state. Nothing is deleted, so the audit and timeline protections never have to be switched off. The seed goes through the same database rules as a real user, acting as each demo user, so the demo data can never break them.
 - **Capped AI.** Demo visitors share a small daily AI allowance; past it, triage falls back to keyword rules.
@@ -80,7 +80,7 @@ The demo had to be public without becoming a risk:
 
 ## Roles
 
-Org Admin, Complaints Manager, Agent, QA Reviewer and Read-only (Compliance/Auditor). Permissions are enforced in the database, not only in the interface.
+Org Admin, Team Lead, Complaints Manager, QA Reviewer and Read-only (Compliance/Auditor). Internally the database roles stay `complaints_manager` (Team Lead) and `agent` (Complaints Manager). Permissions are enforced in the database, not only in the interface.
 
 ## Stack
 

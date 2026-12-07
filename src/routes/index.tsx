@@ -103,7 +103,7 @@ function Index() {
         <section id="demo" aria-labelledby="demo-heading" className="scroll-mt-6 border-y bg-accent px-4 py-14 sm:px-6">
           <div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-2">
             <div><p className="text-sm font-medium text-accent-foreground">Live demo</p><h2 id="demo-heading" className="mt-3 font-display text-3xl font-semibold tracking-normal">Pick a role and look around.</h2>
-              <p className="mt-4 leading-relaxed text-muted-foreground">You join Northwind Payments EMI, a fictional Irish e-money firm with 40 complaints in every state: new, at risk, overdue, waiting for QA, closed and escalated to the ombudsman. Try sending a holding response as the Agent, then approve the final response as the QA Reviewer.</p>
+              <p className="mt-4 leading-relaxed text-muted-foreground">You join Northwind Payments EMI, a fictional Irish e-money firm with 40 complaints in every state: new, at risk, overdue, waiting for QA, closed and escalated to the ombudsman. Try sending a holding response as the Complaints Manager, then approve the final response as the QA Reviewer.</p>
               <p className="mt-3 text-sm text-muted-foreground">No sign-up. Fictional customers only. The data resets every day.</p></div>
             <DemoAccess className="rounded-lg border bg-card p-5" />
           </div>

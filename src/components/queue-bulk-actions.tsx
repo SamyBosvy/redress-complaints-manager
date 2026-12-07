@@ -42,7 +42,7 @@ export function QueueBulkActions({ rows, orgId, role, handlers, members, clear, 
             if(action==='rebalance'){
               if(row.assigned_to!==null)throw new Error('Only unassigned cases can be rebalanced.');
               const {data,error}=await supabase.rpc('rebalance_complaint',{_org:orgId,_complaint:row.id});if(error)throw error;
-              if(!data)throw new Error('No eligible agent, assignment disabled, or case no longer unassigned.');outcome.updated++;return;
+              if(!data)throw new Error('No eligible handler, assignment disabled, or case no longer unassigned.');outcome.updated++;return;
             }
             // Same RLS update and trigger-written activity/audit path as a single case.
             const { data, error } = await supabase.from('complaints').update(patch)
@@ -79,7 +79,7 @@ export function QueueBulkActions({ rows, orgId, role, handlers, members, clear, 
   function exportSelected() {
     const nameOf = (id: string | null) => id ? members.find(m => m.user_id === id)?.name ?? 'Unknown user' : 'Unassigned';
     downloadFile(`complaints-selected-${new Date().toISOString().slice(0,10)}.csv`, toCsv([
-      ['Reference','Customer','Category','Status','Agent','Time left'],
+      ['Reference','Customer','Category','Status','Handler','Time left'],
       ...rows.map(r => [r.reference,r.complainant_name,r.category ? CATEGORIES[r.category] : '',r.status ? STATUSES[r.status as Status] : '',nameOf(r.assigned_to),r.days_left]),
     ]));
   }
@@ -106,7 +106,7 @@ export function QueueBulkActions({ rows, orgId, role, handlers, members, clear, 
           <SelectTrigger aria-label={action === 'reassign' ? 'Active handler' : 'Priority'}><SelectValue/></SelectTrigger>
           <SelectContent>{action === 'reassign' ? <><SelectItem value="none">Unassign</SelectItem>{handlers.map(h => <SelectItem key={h.user_id} value={h.user_id}>{h.name}</SelectItem>)}</> : <><SelectItem value="standard">Standard</SelectItem><SelectItem value="high">High</SelectItem></>}</SelectContent>
         </Select>}
-        <p className="break-words text-sm">{action==='rebalance'?'Assign using the configured auto-assignment mode and current agent availability.':`Confirm ${action === 'reassign' ? 'assignment' : 'priority'}: ${label} for ${rows.length} complaints.`}</p>
+        <p className="break-words text-sm">{action==='rebalance'?'Assign using the configured auto-assignment mode and current handler availability.':`Confirm ${action === 'reassign' ? 'assignment' : 'priority'}: ${label} for ${rows.length} complaints.`}</p>
         <DialogFooter className="gap-2"><Button variant="outline" disabled={mutation.isPending} onClick={() => setAction(null)}>Cancel</Button><Button className="min-h-12" disabled={mutation.isPending} onClick={() => mutation.mutate()}>Confirm change</Button></DialogFooter>
       </DialogContent>
     </Dialog>

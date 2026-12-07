@@ -10,7 +10,7 @@ export const MAX_IMPORT_BYTES = 10 * 1024 * 1024;
 export const MAX_IMPORT_ROWS = 5000;
 export const IMPORT_FIELDS = {
   received_at: 'Received date', complainant_name: 'Customer name', country_code: 'Country', product: 'Product', category: 'Category', summary: 'Summary',
-  channel: 'Channel', language: 'Language', complainant_email: 'Email', complainant_phone: 'Phone', customer_ref: 'Customer ID', desired_outcome: 'Desired outcome', vulnerable: 'Vulnerable', status: 'Status', agent_email: 'Assigned agent email', priority: 'Priority', external_reference: 'External reference',
+  channel: 'Channel', language: 'Language', complainant_email: 'Email', complainant_phone: 'Phone', customer_ref: 'Customer ID', desired_outcome: 'Desired outcome', vulnerable: 'Vulnerable', status: 'Status', agent_email: 'Assigned handler email', priority: 'Priority', external_reference: 'External reference',
 } as const;
 export type ImportField = keyof typeof IMPORT_FIELDS;
 export const REQUIRED_FIELDS: ImportField[] = ['received_at', 'complainant_name', 'country_code', 'product', 'category', 'summary'];
@@ -30,7 +30,7 @@ const headerAliases: Partial<Record<ImportField, string[]>> = {
   summary: ['Summary','Résumé','Resumen','Resumo','Opis','Samenvatting','Description','Description de la réclamation','Descripción','Descrição','Omschrijving','Beschrijving','Details','Complaint details','Complaint description'], channel: ['Channel','Canal','Kanał','Kanaal'], language: ['Language','Langue','Idioma','Język','Taal'],
   complainant_email: ['Email','E-mail','Correo electrónico'], complainant_phone: ['Phone','Téléphone','Teléfono','Telefone','Telefon','Telefoon'],
   customer_ref: ['Customer ID','Identifiant client','ID cliente','Identificador cliente','Identyfikator klienta','Klantnummer'], desired_outcome: ['Desired outcome','Résultat souhaité','Resultado deseado','Resultado pretendido','Oczekiwany wynik','Gewenste uitkomst'],
-  vulnerable: ['Vulnerable','Vulnérable','Vulnerável','Wrażliwy','Kwetsbaar'], status: ['Status','Statut','Estado'], agent_email: ['Assigned agent email','Email agent','Correo del agente','Email do agente','Email agenta','E-mail behandelaar'], priority: ['Priority','Priorité','Prioridad','Prioridade','Priorytet','Prioriteit'], external_reference: ['External reference','Référence externe','Referencia externa','Referência externa','Zewnętrzny numer referencyjny','Externe referentie'],
+  vulnerable: ['Vulnerable','Vulnérable','Vulnerável','Wrażliwy','Kwetsbaar'], status: ['Status','Statut','Estado'], agent_email: ['Assigned handler email','Handler email','Assigned agent email','Email agent','Correo del agente','Email do agente','Email agenta','E-mail behandelaar'], priority: ['Priority','Priorité','Prioridad','Prioridade','Priorytet','Prioriteit'], external_reference: ['External reference','Référence externe','Referencia externa','Referência externa','Zewnętrzny numer referencyjny','Externe referentie'],
 };
 export function suggestColumns(headers: string[]): ColumnMap {
   const result: ColumnMap = {};
@@ -113,7 +113,7 @@ export function validateImport(rows: Record<string, string>[], columns: ColumnMa
     if (summary.length > 10000 && get('summary').length <= 10000) errors.push('Summary including external reference exceeds 10000 characters.');
     const email = get('agent_email').toLowerCase();
     const agent = email ? members?.find(member => member.active && member.role !== 'read_only' && member.email?.trim().toLowerCase() === email) : undefined;
-    if (email && !agent) warnings.push(members === null ? 'Members unavailable; will be unassigned.' : 'Agent is not an active handler; will be unassigned.');
+    if (email && !agent) warnings.push(members === null ? 'Members unavailable; will be unassigned.' : 'Assigned person is not an active handler; will be unassigned.');
     const vulnerable = normaliseImport(get('vulnerable'));
     const truth = ['true','yes','1','oui','si','sim','tak','ja'], falsity = ['','false','no','0','non','nao','nie','nee'];
     if (!truth.includes(vulnerable) && !falsity.includes(vulnerable)) errors.push('Vulnerable must be yes/no or true/false.');

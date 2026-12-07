@@ -157,7 +157,7 @@ function CaseView() {
           <Card title="Handling">
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-2"><Button variant="outline" disabled={!canEdit || !nextStatuses(status,m.role,m.org?.qa_required ?? false,canEdit).length} onClick={()=>setNextOpen(true)}>Next step</Button></div>
-              <Field label="Assigned agent">
+              <Field label="Assigned to">
                 <Select value={c.assigned_to ?? "none"} disabled={!canEdit} onValueChange={(v) => update({ assigned_to: v === "none" ? null : v })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>

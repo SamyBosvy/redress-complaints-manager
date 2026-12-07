@@ -120,7 +120,7 @@ function Templates() {
   return (
     <div className="mx-auto max-w-7xl" onKeyDown={e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();void save();}}}>
       <h1 className="text-2xl font-semibold">Templates</h1>
-      <p className="mt-1 text-sm text-muted-foreground">{canEdit ? "Letter and email templates, one version per language." : "Read-only. Ask a Complaints Manager to change templates."}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{canEdit ? "Letter and email templates, one version per language." : "Read-only. Ask a Team Lead to change templates."}</p>
       <LetterTypes orgId={orgId} types={types} canEdit={canEdit} />
       <div className="mt-6 grid gap-6 lg:grid-cols-[210px_minmax(0,1fr)]">
         <div className="space-y-1">

@@ -2,6 +2,7 @@ import { useShortcutLabel } from '@/lib/device';
 import { initialsOf } from '@/lib/avatar';
 import { IdleSession } from '@/components/idle-session';
 import { useQuery } from '@tanstack/react-query';
+import { membersQuery } from '@/lib/complaints';
 import { unreadMentionsQuery } from '@/lib/mentions-query';
 import { Suspense } from 'react';
 import { SetupProgress } from '@/components/setup-progress';
@@ -85,9 +86,12 @@ function AppLayout() {
   }
 
   const icons = { day: CalendarDays, queue: Inbox, workload: BarChart3, triage: ScanText, new: FilePlus, qa: CheckCheck, reports: BarChart3, audit: History, templates: FileText, forms: Globe, privacy: ShieldCheck, settings: Settings };
+  // Profile name first (Account edits it; demo accounts only have it there), then sign-up metadata, then email.
+  const members = useQuery({ ...membersQuery(m?.org?.id ?? ''), enabled: !!m?.org?.id });
+  const profileName = members.data?.find(x => x.user_id === m?.user.id)?.name;
   const fullName = m?.user.user_metadata?.['full_name'];
-  const displayName = typeof fullName === 'string' && fullName.trim()
-    ? fullName.trim() : m?.user.email ?? 'Account';
+  const displayName = profileName && profileName !== 'Unknown' ? profileName
+    : typeof fullName === 'string' && fullName.trim() ? fullName.trim() : m?.user.email ?? 'Account';
   const initials = initialsOf(displayName);
   const groupedNav = (
     <nav aria-label="Workspace navigation" className="space-y-4 px-3 py-3">

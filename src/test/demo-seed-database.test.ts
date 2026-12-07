@@ -32,6 +32,9 @@ describe('demo seed (0047)',()=>{
     expect(Object.values(by).reduce((a,b)=>a+b,0)).toBe(40);
     for(const s of ['received','acknowledged','under_investigation','holding_response_sent','pending_qa','final_response_sent','closed','escalated_to_adr'])expect(by[s]??0).toBeGreaterThan(0);
   });
+  it('always has two overdue acknowledgements, whatever the weekday (0055)',async()=>{
+    expect((await one<{n:number}>("SELECT count(*)::int n FROM public.complaints WHERE org_id=$1 AND status='received' AND ack_due<public.firm_date(org_id,now())",[org])).n).toBe(2);
+  });
   it('keeps the case history in the past and in order',async()=>{
     expect((await one<{n:number}>('SELECT count(*)::int n FROM public.complaint_events WHERE org_id=$1 AND created_at>now()',[org])).n).toBe(0);
     expect((await one<{n:number}>('SELECT count(*)::int n FROM public.letters WHERE org_id=$1 AND sent_at>now()',[org])).n).toBe(0);

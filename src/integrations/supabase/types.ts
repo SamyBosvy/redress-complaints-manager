@@ -505,9 +505,9 @@ export type Database = {
           needs_person_reasons: string[]
           org_id: string
           reasons: NonNullable<Json>
+          redactions: NonNullable<Json>
           reply_draft: string | null
           reply_drafted_at: string | null
-          redactions: NonNullable<Json>
           rule_signals: NonNullable<Json>
           suggested_category:
             | Database["public"]["Enums"]["complaint_category"]
@@ -538,9 +538,9 @@ export type Database = {
           needs_person_reasons?: string[]
           org_id: string
           reasons?: NonNullable<Json>
+          redactions?: NonNullable<Json>
           reply_draft?: string | null
           reply_drafted_at?: string | null
-          redactions?: NonNullable<Json>
           rule_signals?: NonNullable<Json>
           suggested_category?:
             | Database["public"]["Enums"]["complaint_category"]
@@ -570,9 +570,9 @@ export type Database = {
           needs_person_reasons?: string[]
           org_id?: string
           reasons?: NonNullable<Json>
+          redactions?: NonNullable<Json>
           reply_draft?: string | null
           reply_drafted_at?: string | null
-          redactions?: NonNullable<Json>
           rule_signals?: NonNullable<Json>
           suggested_category?:
             | Database["public"]["Enums"]["complaint_category"]
@@ -897,6 +897,44 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      demo_accounts: {
+        Row: {
+          created_at: string
+          email: string
+          role: Database["public"]["Enums"]["app_role"] | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          role?: Database["public"]["Enums"]["app_role"] | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          role?: Database["public"]["Enums"]["app_role"] | null
+        }
+        Relationships: []
+      }
+      demo_state: {
+        Row: {
+          id: number
+          org_id: string | null
+          reset_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          org_id?: string | null
+          reset_at?: string | null
+        }
+        Update: {
+          id?: number
+          org_id?: string | null
+          reset_at?: string | null
+        }
+        Relationships: []
       }
       holidays: {
         Row: {
@@ -1881,6 +1919,25 @@ export type Database = {
           },
         ]
       }
+      signup_allowlist: {
+        Row: {
+          created_at: string
+          email: string
+          note: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          note?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          note?: string | null
+        }
+        Relationships: []
+      }
       template_versions: {
         Row: {
           body: string
@@ -2086,7 +2143,16 @@ export type Database = {
           on_time: number | null
           org_id: string | null
         }
-        Relationships: []
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "complaints_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       mi_root_causes_monthly: {
         Row: {
@@ -2097,7 +2163,23 @@ export type Database = {
           root_cause_id: string | null
           upheld_or_partly: number | null
         }
-        Relationships: []
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "complaint_root_cause_org_fk"
+            columns: ["org_id", "root_cause_id"]
+            isOneToOne: false
+            referencedRelation: "root_causes"
+            referencedColumns: ["org_id", "id"]
+          },
+          {
+            foreignKeyName: "complaints_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       mi_uphold_monthly: {
         Row: {
@@ -2109,7 +2191,16 @@ export type Database = {
           upheld: number | null
           uphold_rate_pct: number | null
         }
-        Relationships: []
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "complaints_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Functions: {
@@ -2193,7 +2284,6 @@ export type Database = {
         Returns: string
       }
       create_organisation: { Args: { _legal_name: string }; Returns: string }
-      demo_reset_if_stale: { Args: { _max_age?: unknown }; Returns: boolean }
       decide_reopen_request: {
         Args: {
           _decision: string
@@ -2201,6 +2291,13 @@ export type Database = {
           _note?: string
           _request: string
         }
+        Returns: undefined
+      }
+      demo_reset_if_stale: { Args: { _max_age?: string }; Returns: boolean }
+      demo_seed: { Args: Record<PropertyKey, never>; Returns: string }
+      demo_seed_act_as: { Args: { _user: string }; Returns: undefined }
+      demo_seed_stamp: {
+        Args: { _at: string; _complaint: string }
         Returns: undefined
       }
       edit_complaint_details: {
@@ -2215,12 +2312,13 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_demo_form: { Args: { _form: string }; Returns: boolean }
-      is_demo_session: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_business_day: {
         Args: { _country: string; _d: string; _org: string }
         Returns: boolean
       }
+      is_demo_form: { Args: { _form: string }; Returns: boolean }
+      is_demo_session: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_demo_user: { Args: { _user: string }; Returns: boolean }
       is_org_member: { Args: { _org: string }; Returns: boolean }
       is_public_firm_logo: { Args: { _path: string }; Returns: boolean }
       mask_session_ip: { Args: { _ip: unknown }; Returns: string }

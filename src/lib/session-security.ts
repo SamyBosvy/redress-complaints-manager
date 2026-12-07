@@ -6,6 +6,9 @@ export function deviceLabel(ua:string|null){
   const browser=/Edg\//i.test(ua)?'Edge':/Firefox|FxiOS/i.test(ua)?'Firefox':/Chrome|CriOS/i.test(ua)?'Chrome':/Safari/i.test(ua)?'Safari':'Browser';
   return `${browser} on ${device}`;
 }
+/** Where the idle clock starts. A stored activity time older than the timeout belongs to an earlier,
+ *  already-expired session (e.g. the shared demo account yesterday), so a fresh sign-in starts now. */
+export function initialActivity(stored:number,now:number,minutes:number){return stored>0&&stored<=now&&now-stored<minutes*60000?stored:now;}
 export function idleState(last:number,minutes:number,now:number){const expires=last+minutes*60000;return {warning:now>=expires,expired:now>=expires+60000,remaining:Math.max(0,Math.ceil((expires+60000-now)/1000))};}
 export function createIdleTimer(minutes:number,onChange:(state:ReturnType<typeof idleState>)=>void,onExpire:()=>void,initial=Date.now()){
   let last=initial,expired=false;

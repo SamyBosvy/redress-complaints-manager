@@ -13,3 +13,9 @@ it('initial activity survives reload and sleep is checked against actual wall cl
  expect(idleState(0,60,3600000)).toEqual({warning:true,expired:false,remaining:60});vi.useFakeTimers();vi.setSystemTime(960000);const expire=vi.fn(),timer=createIdleTimer(15,vi.fn(),expire,0);timer.check();expect(expire).toHaveBeenCalledTimes(1);timer.stop();
 });
 it.each([['Mozilla Windows Chrome/1 Safari/1','Chrome on Windows'],['Mozilla Windows Chrome/1 Edg/1','Edge on Windows'],['iPhone Version/1 Safari/1','Safari on iPhone'],['iPad FxiOS/1','Firefox on iPad'],['Android Chrome/1','Chrome on Android'],[null,'Unknown device']])('device labels %s', (ua,expected)=>expect(deviceLabel(ua)).toBe(expected));
+import {initialActivity as start} from './session-security';
+describe('idle clock start',()=>{
+  it('keeps a recent activity time from another tab',()=>{expect(start(1000,1000+5*60000,60)).toBe(1000);});
+  it('ignores activity older than the timeout, so a fresh sign-in is not signed straight out',()=>{const now=Date.UTC(2026,11,8);expect(start(now-25*3600000,now,60)).toBe(now);});
+  it('ignores missing or future values',()=>{expect(start(0,500,60)).toBe(500);expect(start(900,500,60)).toBe(500);});
+});

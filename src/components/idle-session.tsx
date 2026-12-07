@@ -3,7 +3,7 @@ import {useQuery,useQueryClient} from '@tanstack/react-query';
 import {useNavigate} from '@tanstack/react-router';
 import {supabase} from '@/integrations/supabase/client';
 import {clearAndSignOut} from '@/lib/sign-out';
-import {createIdleTimer,sessionLimitsQuery} from '@/lib/session-security';
+import {createIdleTimer,initialActivity,sessionLimitsQuery} from '@/lib/session-security';
 import {Dialog,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
 import {Button} from '@/components/ui/button';
 export function IdleSession({user}:{user:string}){
@@ -11,8 +11,8 @@ export function IdleSession({user}:{user:string}){
  const [state,setState]=useState({warning:false,expired:false,remaining:60});const stay=useRef<()=>void>(()=>{});
  useEffect(()=>{
   const key=`redress-activity:${user}`;let channel:BroadcastChannel|null=null;let sent=0;let warning=false;
-  let initial=Date.now();try{const n=Number(localStorage.getItem(key));if(n>0&&n<=initial)initial=n;}catch{}
-  const timer=createIdleTimer(limits.data?.idle_timeout_minutes??60,next=>{warning=next.warning;setState(next);},()=>{void (async()=>{try{await clearAndSignOut(qc,'local');}catch{await supabase.auth.signOut({scope:'local'});qc.clear();}finally{await navigate({to:'/auth',search:{reason:'idle'},replace:true,ignoreBlocker:true});}})();},initial);
+  const minutes=limits.data?.idle_timeout_minutes??60;let initial=Date.now();try{initial=initialActivity(Number(localStorage.getItem(key)),initial,minutes);localStorage.setItem(key,String(initial));}catch{}
+  const timer=createIdleTimer(minutes,next=>{warning=next.warning;setState(next);},()=>{void (async()=>{try{await clearAndSignOut(qc,'local');}catch{await supabase.auth.signOut({scope:'local'});qc.clear();}finally{await navigate({to:'/auth',search:{reason:'idle'},replace:true,ignoreBlocker:true});}})();},initial);
   const publish=(force=false)=>{const now=Date.now();timer.activity(now);if(!force&&now-sent<1000)return;sent=now;try{localStorage.setItem(key,String(now));}catch{}try{channel?.postMessage(now);}catch{}};
   try{channel=new BroadcastChannel(key);channel.onmessage=e=>{if(typeof e.data==='number')timer.activity(e.data);};}catch{}
   const activity=()=>{if(!warning)publish();};

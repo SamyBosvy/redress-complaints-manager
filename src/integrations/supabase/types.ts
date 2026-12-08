@@ -294,6 +294,57 @@ export type Database = {
           },
         ]
       }
+      ai_activity: {
+        Row: {
+          duration_ms: number | null
+          feature: string
+          id: string
+          input_chars: number | null
+          input_sha256: string | null
+          model: string | null
+          occurred_at: string
+          org_id: string
+          prompt_sha256: string | null
+          redactions: number | null
+          result: Json
+          status: string
+          triage_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          duration_ms?: number | null
+          feature: string
+          id?: string
+          input_chars?: number | null
+          input_sha256?: string | null
+          model?: string | null
+          occurred_at?: string
+          org_id: string
+          prompt_sha256?: string | null
+          redactions?: number | null
+          result?: Json
+          status: string
+          triage_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          duration_ms?: number | null
+          feature?: string
+          id?: string
+          input_chars?: number | null
+          input_sha256?: string | null
+          model?: string | null
+          occurred_at?: string
+          org_id?: string
+          prompt_sha256?: string | null
+          redactions?: number | null
+          result?: Json
+          status?: string
+          triage_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       case_access: {
         Row: {
           complaint_id: string

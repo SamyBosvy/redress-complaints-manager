@@ -24,6 +24,7 @@ import { Route as AuthenticatedSetupRouteImport } from './routes/_authenticated/
 import { Route as ComplainFormIdRouteImport } from './routes/complain.$formId'
 import { Route as StatusTokenRouteImport } from './routes/status.$token'
 import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app.index'
+import { Route as AuthenticatedAppAiRouteImport } from './routes/_authenticated/app.ai'
 import { Route as AuthenticatedAppAuditRouteImport } from './routes/_authenticated/app.audit'
 import { Route as AuthenticatedAppFormsRouteImport } from './routes/_authenticated/app.forms'
 import { Route as AuthenticatedAppMyDayRouteImport } from './routes/_authenticated/app.my-day'
@@ -122,6 +123,11 @@ const StatusTokenRoute = StatusTokenRouteImport.update({
 const AuthenticatedAppIndexRoute = AuthenticatedAppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const AuthenticatedAppAiRoute = AuthenticatedAppAiRouteImport.update({
+  id: '/ai',
+  path: '/ai',
   getParentRoute: () => AuthenticatedAppRoute,
 } as any)
 const AuthenticatedAppAuditRoute = AuthenticatedAppAuditRouteImport.update({
@@ -278,6 +284,7 @@ export interface FileRoutesByFullPath {
   '/setup': typeof AuthenticatedSetupRoute
   '/complain/$formId': typeof ComplainFormIdRoute
   '/status/$token': typeof StatusTokenRoute
+  '/app/ai': typeof AuthenticatedAppAiRoute
   '/app/audit': typeof AuthenticatedAppAuditRoute
   '/app/forms': typeof AuthenticatedAppFormsRoute
   '/app/my-day': typeof AuthenticatedAppMyDayRoute
@@ -318,6 +325,7 @@ export interface FileRoutesByTo {
   '/setup': typeof AuthenticatedSetupRoute
   '/complain/$formId': typeof ComplainFormIdRoute
   '/status/$token': typeof StatusTokenRoute
+  '/app/ai': typeof AuthenticatedAppAiRoute
   '/app/audit': typeof AuthenticatedAppAuditRoute
   '/app/forms': typeof AuthenticatedAppFormsRoute
   '/app/my-day': typeof AuthenticatedAppMyDayRoute
@@ -360,6 +368,7 @@ export interface FileRoutesById {
   '/_authenticated/setup': typeof AuthenticatedSetupRoute
   '/complain/$formId': typeof ComplainFormIdRoute
   '/status/$token': typeof StatusTokenRoute
+  '/_authenticated/app/ai': typeof AuthenticatedAppAiRoute
   '/_authenticated/app/audit': typeof AuthenticatedAppAuditRoute
   '/_authenticated/app/forms': typeof AuthenticatedAppFormsRoute
   '/_authenticated/app/my-day': typeof AuthenticatedAppMyDayRoute
@@ -403,6 +412,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/complain/$formId'
     | '/status/$token'
+    | '/app/ai'
     | '/app/audit'
     | '/app/forms'
     | '/app/my-day'
@@ -443,6 +453,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/complain/$formId'
     | '/status/$token'
+    | '/app/ai'
     | '/app/audit'
     | '/app/forms'
     | '/app/my-day'
@@ -484,6 +495,7 @@ export interface FileRouteTypes {
     | '/_authenticated/setup'
     | '/complain/$formId'
     | '/status/$token'
+    | '/_authenticated/app/ai'
     | '/_authenticated/app/audit'
     | '/_authenticated/app/forms'
     | '/_authenticated/app/my-day'
@@ -634,6 +646,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/app/'
       preLoaderRoute: typeof AuthenticatedAppIndexRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/ai': {
+      id: '/_authenticated/app/ai'
+      path: '/ai'
+      fullPath: '/app/ai'
+      preLoaderRoute: typeof AuthenticatedAppAiRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
     '/_authenticated/app/audit': {
@@ -844,6 +863,7 @@ const AuthenticatedAppSettingsRouteWithChildren =
   )
 
 interface AuthenticatedAppRouteChildren {
+  AuthenticatedAppAiRoute: typeof AuthenticatedAppAiRoute
   AuthenticatedAppAuditRoute: typeof AuthenticatedAppAuditRoute
   AuthenticatedAppFormsRoute: typeof AuthenticatedAppFormsRoute
   AuthenticatedAppMyDayRoute: typeof AuthenticatedAppMyDayRoute
@@ -863,6 +883,7 @@ interface AuthenticatedAppRouteChildren {
 }
 
 const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
+  AuthenticatedAppAiRoute: AuthenticatedAppAiRoute,
   AuthenticatedAppAuditRoute: AuthenticatedAppAuditRoute,
   AuthenticatedAppFormsRoute: AuthenticatedAppFormsRoute,
   AuthenticatedAppMyDayRoute: AuthenticatedAppMyDayRoute,

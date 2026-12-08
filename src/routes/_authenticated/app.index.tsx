@@ -239,11 +239,11 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
                 setSelected(current => checked === true ? selectAllMatching([...current,...page.rows]) : current.filter(r => !r.id || !pageIds.includes(r.id)));
                 anchor.current = -1;
               }}/></th>
-              <SortTh label="Reference" sortKey="reference" search={search} update={update} className="w-[9.5rem]" />
-              <SortTh label="Customer" sortKey="customer" search={search} update={update} className="w-[30%] md:w-auto" />
-              <th scope="col" className="hidden w-[16%] px-3 py-2 font-medium md:table-cell">Category</th>
+              <SortTh label="Reference" sortKey="reference" search={search} update={update} className="w-[10.5rem]" />
+              <SortTh label="Customer" sortKey="customer" search={search} update={update} className="w-auto" />
+              <th scope="col" className="hidden w-[12%] px-3 py-2 font-medium md:table-cell">Category</th>
               <SortTh label="Status" sortKey="status" search={search} update={update} className="w-[9.5rem]" />
-              <SortTh label="Handler" sortKey="agent" search={search} update={update} className="hidden w-[14%] lg:table-cell" />
+              <SortTh label="Handler" sortKey="agent" search={search} update={update} className="hidden w-[11%] lg:table-cell" />
               <SortTh label="Time left" sortKey="time_left" search={search} update={update} className="w-[12rem]" />
             </tr>
           </thead>
@@ -262,14 +262,14 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
                     <Link to="/app/c/$id" params={{ id }} onClick={(e) => e.stopPropagation()} className="text-primary hover:underline">
                       {r.reference}
                     </Link>
-                    {r.priority === "high" && <span className="ml-2 rounded bg-destructive/10 px-1.5 py-0.5 font-sans text-destructive">High</span>}
+                    {r.priority === "high" && <span className="ml-1.5 rounded bg-destructive/10 px-1 py-px font-sans text-[10px] font-medium text-destructive">High</span>}
                   </td>
                   <td className="overflow-hidden px-3 py-2">
                     <div className="flex min-w-0 items-center gap-2 whitespace-nowrap">
                       <span className="truncate" title={r.complainant_name ?? undefined}>{r.complainant_name}</span>
-                      <CountryBadge code={r.country_code} language={r.language} className="shrink-0" />
-                      {r.vulnerable && <span className="shrink-0 rounded bg-warning/15 px-1.5 py-0.5 text-xs text-warning" title="Vulnerable customer">Vulnerable</span>}
-                      {r.regulated === false && <span className="shrink-0 rounded border border-warning/60 px-1.5 py-0.5 text-xs text-warning" title="Unregulated: no ombudsman route">Unreg.</span>}
+                      <CountryBadge code={r.country_code} language={r.language} showLanguage={false} className="shrink-0" />
+                      {r.vulnerable && <span className="shrink-0 rounded bg-warning/15 px-1 py-px text-[10px] font-medium text-warning" title="Vulnerable customer">Vuln.</span>}
+                      {r.regulated === false && <span className="shrink-0 rounded border border-warning/60 px-1 py-px text-[10px] font-medium text-warning" title="Unregulated: no ombudsman route">Unreg.</span>}
                     </div>
                   </td>
                   <td className="hidden truncate whitespace-nowrap px-3 py-2 md:table-cell" title={r.category ? CATEGORIES[r.category] : undefined}>{r.category ? CATEGORIES[r.category] : '—'}</td>

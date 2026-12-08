@@ -16,7 +16,7 @@ import { createFileRoute, Link, Outlet, redirect, useNavigate, useRouter } from 
 import {useQueryClient} from '@tanstack/react-query';
 import {useEffect, useState} from 'react';
 import {toast} from 'sonner';
-import { CalendarDays, BarChart3, CheckCheck, FilePlus, FileText, History, Inbox, LogOut, Globe, ShieldCheck, Settings, UserRound, Menu, ChevronsUpDown, ScanText } from "lucide-react";
+import { CalendarDays, BarChart3, CheckCheck, FilePlus, FileText, History, Inbox, LogOut, Globe, ShieldCheck, Settings, UserRound, Menu, ChevronsUpDown, ScanText, Scale, Search as SearchIcon, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { membershipQuery, useMembership, ROLE_LABELS, selectOrganisation } from "@/lib/org";
 import {clearAndSignOut} from '@/lib/sign-out';
 import {securityDestination} from '@/lib/workspace-access';
@@ -54,6 +54,10 @@ function AppLayout() {
   const [setupOpen, setSetupOpen] = useState(false);
   const [theme, setTheme] = useState<ThemePreference>('system');
   const [density, setDensity] = useState<DensityPreference>('comfortable');
+  // Laptop screens: the sidebar can shrink to icons (remembered on this device).
+  const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => { try { setCollapsed(window.localStorage.getItem('redress-sidebar') === 'collapsed'); } catch { /* default open */ } }, []);
+  const toggleSidebar = () => setCollapsed(c => { try { window.localStorage.setItem('redress-sidebar', c ? 'open' : 'collapsed'); } catch { /* session only */ } return !c; });
   useEffect(() => {
     setDensity(getDensityPreference());
     setTheme(getThemePreference());
@@ -94,13 +98,13 @@ function AppLayout() {
     <nav aria-label="Workspace navigation" className="space-y-4 px-3 py-3">
       {appNavigation(m?.role).map(group => (
         <div key={group.label}>
-          <p className="px-3 pb-1 text-xs font-semibold text-sidebar-foreground">{group.label}</p>
+          <p className="px-3 pb-1 text-xs font-semibold text-sidebar-foreground group-data-[collapsed=true]/sidebar:sr-only">{group.label}</p>
           {group.links.map(link => {
             const Icon = icons[link.icon];
-            return <Link key={link.to} to={link.to} activeOptions={{ exact: link.to === '/app' }}
+            return <Link key={link.to} to={link.to} activeOptions={{ exact: link.to === '/app' }} title={collapsed ? link.label : undefined}
               onClick={() => setMenuOpen(false)}
-              className="flex min-h-11 items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-accent-foreground">
-              <Icon aria-hidden="true" className="h-4 w-4 shrink-0" />{link.label}{link.to === '/app/my-day' && Boolean(mentions.data) && <span aria-label={`${mentions.data} unread mentions`} className="ml-auto rounded bg-sidebar-accent px-1.5 text-xs tabular">{mentions.data}</span>}
+              className="flex min-h-10 items-center gap-2 rounded-md px-3 py-2 text-sm group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:px-0 hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-accent-foreground">
+              <Icon aria-hidden="true" className="h-4 w-4 shrink-0" /><span className="truncate group-data-[collapsed=true]/sidebar:sr-only">{link.label}</span>{link.to === '/app/my-day' && Boolean(mentions.data) && <span aria-label={`${mentions.data} unread mentions`} className="ml-auto rounded bg-sidebar-accent px-1.5 text-xs tabular group-data-[collapsed=true]/sidebar:hidden">{mentions.data}</span>}
             </Link>;
           })}
         </div>
@@ -108,13 +112,13 @@ function AppLayout() {
     </nav>
   );
   const userMenu = (
-    <div className="mt-auto border-t border-sidebar-border p-3">
+    <div className="mt-auto border-t border-sidebar-border p-3 group-data-[collapsed=true]/sidebar:px-2">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" aria-label="Open user menu" className="h-auto min-h-12 w-full justify-start px-2 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring">
+          <Button variant="ghost" aria-label="Open user menu" className="h-auto min-h-12 w-full justify-start px-2 group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:px-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring">
             <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-xs font-semibold text-sidebar-accent-foreground">{initials}</span>
-            <span className="min-w-0 flex-1 text-left"><span className="block truncate text-sm">{displayName}</span><span className="block truncate text-xs font-normal">{m?.role ? ROLE_LABELS[m.role] : ''}</span></span>
-            <ChevronsUpDown aria-hidden="true" className="h-4 w-4 shrink-0" />
+            <span className="min-w-0 flex-1 text-left group-data-[collapsed=true]/sidebar:sr-only"><span className="block truncate text-sm">{displayName}</span><span className="block truncate text-xs font-normal">{m?.role ? ROLE_LABELS[m.role] : ''}</span></span>
+            <ChevronsUpDown aria-hidden="true" className="h-4 w-4 shrink-0 group-data-[collapsed=true]/sidebar:hidden" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" side="top" className="w-64 max-w-[calc(100vw-2rem)]">
@@ -150,10 +154,17 @@ function AppLayout() {
 
   return (
     <div className="flex min-h-screen min-w-0 flex-col md:flex-row">
-      <aside className="hidden w-60 shrink-0 flex-col bg-sidebar text-sidebar-foreground md:flex print:hidden">
-        <div className="px-5 py-4"><Logo className="text-sidebar-accent-foreground" /><p className="mt-1 truncate text-xs">{m?.org?.legal_name}</p></div>
-        <Button variant="outline" className="mx-3 justify-between border-sidebar-border bg-sidebar text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" onClick={() => setCommandOpen(true)} aria-label="Search commands and complaints">Search… {shortcut && <kbd className="keyboard-hint text-xs">{shortcut}</kbd>}</Button>
+      <aside data-collapsed={collapsed} className="group/sidebar sticky top-0 hidden h-screen w-56 shrink-0 flex-col overflow-y-auto bg-sidebar text-sidebar-foreground data-[collapsed=true]:w-16 md:flex print:hidden">
+        <div className="flex items-start justify-between gap-1 px-4 pb-2 pt-3 group-data-[collapsed=true]/sidebar:flex-col group-data-[collapsed=true]/sidebar:items-center group-data-[collapsed=true]/sidebar:px-2">
+          <div className="min-w-0">{collapsed ? <Scale aria-label="Redress" className="h-5 w-5 text-primary" /> : <><Logo className="text-sidebar-accent-foreground" /><p className="mt-0.5 truncate text-xs">{m?.org?.legal_name}</p></>}</div>
+          <span className="text-sidebar-foreground [&_button]:hover:bg-sidebar-accent [&_button]:hover:text-sidebar-accent-foreground"><NotificationBell /></span>
+        </div>
+        <Button variant="outline" className="mx-3 justify-between border-sidebar-border bg-sidebar text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsed=true]/sidebar:mx-2 group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:px-0" onClick={() => setCommandOpen(true)} aria-label="Search commands and complaints" title={collapsed ? 'Search' : undefined}>{collapsed ? <SearchIcon aria-hidden="true" className="h-4 w-4" /> : <>Search… {shortcut && <kbd className="keyboard-hint text-xs">{shortcut}</kbd>}</>}</Button>
         {groupedNav}
+        <div className="mt-auto px-3 pb-1 group-data-[collapsed=true]/sidebar:px-2">
+          {!collapsed && <InstallAppButton variant="ghost" className="min-h-9 w-full justify-start text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" />}
+          <Button variant="ghost" className="min-h-9 w-full justify-start gap-2 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:px-0" onClick={toggleSidebar} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed} title={collapsed ? 'Expand sidebar' : undefined}>{collapsed ? <PanelLeftOpen aria-hidden="true" className="h-4 w-4" /> : <><PanelLeftClose aria-hidden="true" className="h-4 w-4" />Collapse</>}</Button>
+        </div>
         {userMenu}
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
@@ -175,8 +186,7 @@ function AppLayout() {
           </div>
         </header>
         <DemoBanner user={m?.user.id} />
-        <div className="hidden items-center justify-end gap-1 border-b px-4 py-2 md:flex print:hidden"><span className="hidden md:block"><NotificationBell /></span><InstallAppButton variant="ghost" /></div>
-        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 p-4 md:p-8 print:p-0"><Suspense fallback={<TableSkeleton />}><Outlet /></Suspense></main>
+        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 p-4 md:px-6 md:py-5 xl:px-8 xl:py-6 print:p-0"><Suspense fallback={<TableSkeleton />}><Outlet /></Suspense></main>
       </div>
       {m?.user&&<IdleSession user={m.user.id}/>}
       <WorkspaceCommand role={m?.role} orgId={m?.org?.id ?? ''} userId={m?.user.id ?? ''} theme={theme} changeTheme={changeTheme} density={density} changeDensity={changeDensity} open={commandOpen} setOpen={setCommandOpen} />

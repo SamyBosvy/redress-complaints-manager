@@ -43,18 +43,17 @@ export function DeadlineClock({
   const view = clockView(daysLeft, status, { ...(firmZone ? { zone: firmZone } : {}), targetDays: target });
   const { tone, label } = view;
   const progress = clockProgress(receivedAt ?? null, due ?? null, daysLeft, status);
+  // One line (laptop queues): clock + label, then the internal target; a thin progress bar sits along the bottom edge.
   const badge = (
     <span
       tabIndex={due ? 0 : undefined}
-      className={cn("inline-flex min-w-20 flex-col gap-1 rounded px-2 py-1 text-xs font-medium tabular", tones[tone])}
+      className={cn("relative inline-flex items-center gap-1 overflow-hidden whitespace-nowrap rounded px-2 pb-1.5 pt-1 text-xs font-medium tabular", tones[tone])}
     >
-      <span className="inline-flex items-center gap-1">
-        <Clock aria-hidden="true" className="h-3 w-3" /> {label}
-      </span>
-      {view.target && <span className={cn("text-[10px] font-normal", view.targetMissed ? "text-warning" : "opacity-80")}>{view.target}</span>}
+      <Clock aria-hidden="true" className="h-3 w-3 shrink-0" /> {label}
+      {view.target && <span className={cn("ml-1 text-[10px] font-normal", view.targetMissed ? "text-warning" : "opacity-80")}>· {view.target}</span>}
       {progress !== null && (
-        <span className="h-1 w-full overflow-hidden rounded-full bg-background/60" aria-hidden="true">
-          <span className={cn("block h-full rounded-full", bars[tone])} style={{ width: `${Math.round(progress * 100)}%` }} />
+        <span className="absolute inset-x-0 bottom-0 h-0.5 bg-background/60" aria-hidden="true">
+          <span className={cn("block h-full", bars[tone])} style={{ width: `${Math.round(progress * 100)}%` }} />
         </span>
       )}
     </span>

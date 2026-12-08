@@ -17,7 +17,8 @@ import { shortcutsBlocked } from '@/lib/shortcuts';
 import { TableSkeleton } from '@/components/table-skeleton';
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Plus, Search, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Plus, Search, SlidersHorizontal, X } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -144,6 +145,7 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
   if (search.vulnerable) chips.push({ key: "vulnerable", label: search.vulnerable === "true" ? "Vulnerable" : "Not flagged" });
   for (const key of ['received_from','received_to','outcome','root_cause','resolved','within_deadline','channel','adr_from','adr_to','adr_metric','adr_decision','adr_currency'] as const) if(search[key]) chips.push({key,label:`${key.replaceAll('_',' ')}: ${search[key]}`});
   if(search.report_ids) chips.push({key:'report_ids',label:'Report snapshot'});
+  const moreActive = [search.product, search.agent, search.vulnerable].filter(Boolean).length;
   const clearAll = () =>
     navigate({
       search: (prev) => ({ ...prev, workload:undefined,workload_date:undefined,day_section:undefined,day_date:undefined,day_zone:undefined,q: "", status: undefined, category: undefined, product: undefined, country: undefined, agent: undefined, vulnerable: undefined, received_from:undefined,received_to:undefined,outcome:undefined,root_cause:undefined,resolved:undefined,within_deadline:undefined,channel:undefined,report_ids:undefined,report_basis:undefined,adr_from:undefined,adr_to:undefined,adr_metric:undefined,adr_decision:undefined,adr_currency:undefined,reopened:undefined,reopen_from:undefined,reopen_to:undefined,reopen_reason:undefined,page: 1 }),
@@ -173,7 +175,7 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
         {canLog && <Button asChild><Link to="/app/new"><Plus aria-hidden="true" className="h-4 w-4" /> New complaint</Link></Button>}
       </div>
 
-      <Tabs value={tab} onValueChange={setTab} className="mt-6">
+      <Tabs value={tab} onValueChange={setTab} className="mt-4">
         <TabsList className="h-auto flex-wrap">
           <TabsTrigger value="mine">My complaints</TabsTrigger>
           <TabsTrigger value="team">Team queue</TabsTrigger>
@@ -189,17 +191,23 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
       {tab==='reopen_requests'?<ReopenRequestList org={orgId}/>:<>
       <div className="mt-4 flex flex-wrap gap-2">
         <QueueViews orgId={orgId} user={m.user.id} role={m.role} search={search} onOpen={(s) => navigate({ search: s })} />
-        <div className="relative w-full sm:w-64">
+        <div className="relative w-full sm:w-56">
           <Search aria-hidden="true" className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input className="pl-8" placeholder="Reference, name or customer ID" value={search.q ?? ""}
             onChange={(e) => update({ q: e.target.value })} />
         </div>
         <Filter label="Status" value={search.status ?? ALL} onChange={(v) => update({ status: v === ALL ? undefined : v })} options={STATUSES} />
         <Filter label="Category" value={search.category ?? ALL} onChange={(v) => update({ category: v === ALL ? undefined : v })} options={CATEGORIES} />
-        <Filter label="Product" value={search.product ?? ALL} onChange={(v) => update({ product: v === ALL ? undefined : v })} options={PRODUCTS} />
         <Filter label="Country" value={search.country ?? ALL} onChange={(v) => update({ country: v === ALL ? undefined : v })} options={countryOpts} />
-        <Filter label="Handler" value={search.agent ?? ALL} onChange={(v) => update({ agent: v === ALL ? undefined : v })} options={{ none: "Unassigned", ...Object.fromEntries(members.map((x) => [x.user_id, x.name])) }} />
-        <Filter label="Vulnerable" value={search.vulnerable ?? ALL} onChange={(v) => update({ vulnerable: v === ALL ? undefined : v })} options={{ true: "Vulnerable", false: "Not flagged" }} />
+        {/* Less-used filters sit behind one button so the filter row fits on one line on a laptop. */}
+        <Popover>
+          <PopoverTrigger asChild><Button variant="outline" className="gap-2"><SlidersHorizontal aria-hidden="true" className="h-4 w-4" />More filters{moreActive > 0 && <span className="rounded-full bg-primary px-1.5 text-xs tabular text-primary-foreground">{moreActive}</span>}</Button></PopoverTrigger>
+          <PopoverContent align="start" className="w-72 space-y-3">
+            <Filter label="Product" value={search.product ?? ALL} onChange={(v) => update({ product: v === ALL ? undefined : v })} options={PRODUCTS} />
+            <Filter label="Handler" value={search.agent ?? ALL} onChange={(v) => update({ agent: v === ALL ? undefined : v })} options={{ none: "Unassigned", ...Object.fromEntries(members.map((x) => [x.user_id, x.name])) }} />
+            <Filter label="Vulnerable" value={search.vulnerable ?? ALL} onChange={(v) => update({ vulnerable: v === ALL ? undefined : v })} options={{ true: "Vulnerable", false: "Not flagged" }} />
+          </PopoverContent>
+        </Popover>
       </div>
 
       {chips.length > 0 && (
@@ -233,7 +241,7 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
               }}/></th>
               <SortTh label="Reference" sortKey="reference" search={search} update={update} />
               <SortTh label="Customer" sortKey="customer" search={search} update={update} />
-              <th scope="col" className="hidden px-4 py-2.5 font-medium md:table-cell">Category</th>
+              <th scope="col" className="hidden px-3 py-2 font-medium md:table-cell">Category</th>
               <SortTh label="Status" sortKey="status" search={search} update={update} />
               <SortTh label="Handler" sortKey="agent" search={search} update={update} className="hidden lg:table-cell" />
               <SortTh label="Time left" sortKey="time_left" search={search} update={update} />
@@ -249,30 +257,30 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
                   onClick={() => openCase(id)}
                   onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) { e.preventDefault(); openCase(id); } }}
                   className="cursor-pointer border-b last:border-0 hover:bg-muted/40 focus:bg-accent focus:outline-none focus:ring-2 focus:ring-inset focus:ring-ring">
-                  <td className="px-3 py-3" onClick={e => e.stopPropagation()}><TableSelectCell aria-label={`Select complaint ${r.reference}`} checked={selectedIds.has(id)} disabled={busy || selecting} onClick={e => {e.stopPropagation(); toggleRow(index, !selectedIds.has(id), e.shiftKey);}} /></td>
-                  <td className="whitespace-nowrap px-4 py-3 font-mono text-xs">
+                  <td className="px-3 py-2" onClick={e => e.stopPropagation()}><TableSelectCell aria-label={`Select complaint ${r.reference}`} checked={selectedIds.has(id)} disabled={busy || selecting} onClick={e => {e.stopPropagation(); toggleRow(index, !selectedIds.has(id), e.shiftKey);}} /></td>
+                  <td className="whitespace-nowrap px-3 py-2 font-mono text-xs">
                     <Link to="/app/c/$id" params={{ id }} onClick={(e) => e.stopPropagation()} className="text-primary hover:underline">
                       {r.reference}
                     </Link>
                     {r.priority === "high" && <span className="ml-2 rounded bg-destructive/10 px-1.5 py-0.5 font-sans text-destructive">High</span>}
                   </td>
-                  <td className="px-4 py-3">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span>{r.complainant_name}</span>
-                      {r.vulnerable && <span className="rounded bg-warning/15 px-1.5 py-0.5 text-xs text-warning">Vulnerable</span>}
-                      {r.regulated === false && <span className="rounded border border-warning/60 px-1.5 py-0.5 text-xs text-warning" title="Unregulated: no ombudsman route">Unregulated</span>}
+                  <td className="max-w-[18rem] px-3 py-2">
+                    <div className="flex min-w-0 items-center gap-2 whitespace-nowrap">
+                      <span className="truncate" title={r.complainant_name ?? undefined}>{r.complainant_name}</span>
+                      <CountryBadge code={r.country_code} language={r.language} className="shrink-0" />
+                      {r.vulnerable && <span className="shrink-0 rounded bg-warning/15 px-1.5 py-0.5 text-xs text-warning" title="Vulnerable customer">Vulnerable</span>}
+                      {r.regulated === false && <span className="shrink-0 rounded border border-warning/60 px-1.5 py-0.5 text-xs text-warning" title="Unregulated: no ombudsman route">Unreg.</span>}
                     </div>
-                    <CountryBadge code={r.country_code} language={r.language} className="mt-1" />
                   </td>
-                  <td className="hidden px-4 py-3 md:table-cell">{r.category ? CATEGORIES[r.category] : '—'}</td>
-                  <td className="whitespace-nowrap px-4 py-3">
-                    <div className="flex flex-col items-start gap-1">
+                  <td className="hidden max-w-[13rem] truncate whitespace-nowrap px-3 py-2 md:table-cell" title={r.category ? CATEGORIES[r.category] : undefined}>{r.category ? CATEGORIES[r.category] : '—'}</td>
+                  <td className="whitespace-nowrap px-3 py-2">
+                    <div className="flex items-center gap-1.5">
                       <StatusPill status={r.status as Status} />
                       {ack && <AckBadge state={ack} />}
                     </div>
                   </td>
-                  <td className="hidden px-4 py-3 lg:table-cell"><span className="inline-flex items-center gap-2"><UserAvatar name={nameOf(r.assigned_to)} seed={r.assigned_to} /><span className={r.assigned_to ? undefined : "text-muted-foreground"}>{nameOf(r.assigned_to)}</span></span></td>
-                  <td className="px-4 py-3"><DeadlineClock daysLeft={r.days_left} status={r.status as Status} due={r.current_due} receivedAt={r.received_at} /></td>
+                  <td className="hidden max-w-[11rem] whitespace-nowrap px-3 py-2 lg:table-cell"><span className="inline-flex min-w-0 max-w-full items-center gap-2"><UserAvatar name={nameOf(r.assigned_to)} seed={r.assigned_to} /><span className={`truncate ${r.assigned_to ? '' : 'text-muted-foreground'}`} title={nameOf(r.assigned_to)}>{nameOf(r.assigned_to)}</span></span></td>
+                  <td className="whitespace-nowrap px-3 py-2"><DeadlineClock daysLeft={r.days_left} status={r.status as Status} due={r.current_due} receivedAt={r.received_at} /></td>
                 </tr>
               );
             })}
@@ -314,7 +322,7 @@ function SortTh({ label, sortKey, search, update, className }: {
   const active = search.sort === sortKey;
   const nextDir = active && search.dir === "asc" ? "desc" : "asc";
   return (
-    <th scope="col" aria-sort={active ? (search.dir === "asc" ? "ascending" : "descending") : undefined} className={`px-4 py-2.5 font-medium ${className ?? ""}`}>
+    <th scope="col" aria-sort={active ? (search.dir === "asc" ? "ascending" : "descending") : undefined} className={`whitespace-nowrap px-3 py-2 font-medium ${className ?? ""}`}>
       <button type="button" onClick={() => update({ sort: sortKey, dir: nextDir })}
         className="inline-flex items-center gap-1 uppercase tracking-wide hover:text-foreground">
         {label}

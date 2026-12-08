@@ -1724,6 +1724,39 @@ export type Database = {
           },
         ]
       }
+      queue_views: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          org_id: string
+          owner: string
+          search: Json
+          shared: boolean
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          org_id: string
+          owner?: string
+          search?: Json
+          shared?: boolean
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          org_id?: string
+          owner?: string
+          search?: Json
+          shared?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       reopen_requests: {
         Row: {
           category: string

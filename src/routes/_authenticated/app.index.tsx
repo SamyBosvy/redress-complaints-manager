@@ -1,5 +1,6 @@
 import { DAY_LABELS } from '@/lib/my-day';
 import { CountryBadge } from '@/components/country-flag';
+import { QueueViews } from '@/components/queue-views';
 import { UserAvatar } from "@/components/user-avatar";
 import { canDecideRequests, pendingRequestsCountQuery } from '@/lib/reopen-requests';
 import { ReopenRequestList } from '@/components/reopen-request-list';
@@ -187,6 +188,7 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
 
       {tab==='reopen_requests'?<ReopenRequestList org={orgId}/>:<>
       <div className="mt-4 flex flex-wrap gap-2">
+        <QueueViews orgId={orgId} user={m.user.id} role={m.role} search={search} onOpen={(s) => navigate({ search: s })} />
         <div className="relative w-full sm:w-64">
           <Search aria-hidden="true" className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input className="pl-8" placeholder="Reference, name or customer ID" value={search.q ?? ""}

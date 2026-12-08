@@ -63,7 +63,7 @@ const caseQuery = (id: string) =>
     queryFn: async () => {
       const c = await supabase.from("complaint_queue").select("*").eq("id", id).single();
       if (c.error) throw c.error;
-      const {data:privacy,error:privacyError}=await supabase.from('complaints').select('privacy_processing,withdrawal_reason,redress_none,goodwill_none,adr_rights_given,root_cause_id,regulated,complainant_type,unregulated_reason,unregulated_note,vulnerability_failure,quick_resolution,quick_accepted_at,quick_acceptance_note').eq('org_id',c.data.org_id ?? '').eq('id',id).single();
+      const {data:privacy,error:privacyError}=await supabase.from('complaints').select('privacy_processing,withdrawal_reason,redress_none,goodwill_none,adr_rights_given,root_cause_id,regulated,complainant_type,unregulated_reason,unregulated_note,vulnerability_failure,quick_resolution,quick_accepted_at,quick_acceptance_note,rule_set_id').eq('org_id',c.data.org_id ?? '').eq('id',id).single();
       if(privacyError)throw privacyError;
       let noticeReceipt: {privacy_notice_language: string | null} | null = null;
       if (c.data.channel === 'web_form' && c.data.org_id) {
@@ -107,6 +107,7 @@ function CaseView() {
   const { data: members } = useSuspenseQuery(membersQuery(orgId));
   const {data:causes=[]}=useQuery(rootCausesQuery(orgId));
   const {data:configuredCountries=[]}=useQuery(countriesQuery(orgId));
+  const {data:deadlineRule=null}=useQuery({queryKey:['rule-set',orgId,c.rule_set_id],enabled:!!c.rule_set_id,queryFn:async()=>{const {data,error}=await supabase.from('rule_sets').select('name,legal_basis').eq('org_id',orgId).eq('id',c.rule_set_id!).maybeSingle();if(error)throw error;return data;}});
   const nameOf = (u: string | null | undefined) => (u ? members.find((x) => x.user_id === u)?.name ?? "Unknown user" : "Unassigned");
   const canEdit = !c.anonymised_at && !c.privacy_processing && m.role !== "read_only" && (m.role !== "agent" || !c.assigned_to || c.assigned_to === m.user.id);
   const [closeOpen,setCloseOpen] = useState(false);
@@ -242,6 +243,7 @@ function CaseView() {
         <aside aria-label="Deadlines, customer history and timeline" className="space-y-6 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto lg:pr-1 print:static print:max-h-none print:overflow-visible">
           <Card title="Deadlines">
             <dl className="space-y-2 text-sm tabular">
+              {deadlineRule && <Row k="Deadline rule" v={deadlineRule.legal_basis ? `${deadlineRule.name} — ${deadlineRule.legal_basis}` : deadlineRule.name} />}
               <Row k="Received" v={formatDate(c.received_at)} />
               <Row k="Acknowledgement due" v={formatDate(c.ack_due)} />
               <Row k="Final response due" v={formatDate(c.final_due)} strike={!!c.holding_sent_at} />

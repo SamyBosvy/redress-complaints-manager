@@ -29,18 +29,18 @@ describe('demo seed (0047)',()=>{
     expect(m.sort()).toEqual(['agent','complaints_manager','qa_reviewer','read_only']);
     expect((await one<{q:number;c:boolean}>('SELECT qa_sample_pct q,copilot_enabled c FROM public.organisations WHERE id=$1',[org]))).toEqual({q:10,c:true});
   });
-  it('seeds 41 complaints across every state (40 + the fast-resolution example, 0070)',async()=>{
+  it('seeds 42 complaints across every state (40 + the fast-resolution example 0070 + the 8-week example 0072)',async()=>{
     const rows=(await db.query<{status:string;n:number}>('SELECT status::text,count(*)::int n FROM public.complaints WHERE org_id=$1 GROUP BY 1',[org])).rows;
     const by=Object.fromEntries(rows.map(r=>[r.status,r.n]));
-    expect(Object.values(by).reduce((a,b)=>a+b,0)).toBe(41);
+    expect(Object.values(by).reduce((a,b)=>a+b,0)).toBe(42);
     for(const s of ['received','acknowledged','under_investigation','holding_response_sent','pending_qa','final_response_sent','closed','escalated_to_adr'])expect(by[s]??0).toBeGreaterThan(0);
   });
   it('serves the UK too: FOS, England & Wales holidays, five UK customers (0067)',async()=>{
     expect(await one("SELECT adr_name FROM public.org_countries WHERE org_id=$1 AND country_code='GB'",[org])).toEqual({adr_name:'Financial Ombudsman Service'});
     const want=[...await publicHolidays('GB',2026),...await publicHolidays('GB',2027)].filter(h=>h.date>='2026-12-01'&&h.date<='2027-12-31').map(h=>h.date);
     expect((await db.query<{d:string}>("SELECT holiday_date::text d FROM public.holidays WHERE org_id=$1 AND country_code='GB' ORDER BY 1",[org])).rows.map(r=>r.d)).toEqual(want);
-    expect((await db.query<{n:string}>("SELECT complainant_name n FROM public.complaints WHERE org_id=$1 AND country_code='GB' ORDER BY 1",[org])).rows.map(r=>r.n)).toEqual(['Charlotte Evans','Emily Carter','Harry Collins','James Whitfield','Lucy Hammond','Oliver Bennett']);
-    expect((await one<{n:number}>("SELECT count(*)::int n FROM public.complaints WHERE org_id=$1",[org])).n).toBe(41);
+    expect((await db.query<{n:string}>("SELECT complainant_name n FROM public.complaints WHERE org_id=$1 AND country_code='GB' ORDER BY 1",[org])).rows.map(r=>r.n)).toEqual(['Charlotte Evans','Emily Carter','Harry Collins','James Whitfield','Lucy Hammond','Oliver Bennett','Ruth Ellison']);
+    expect((await one<{n:number}>("SELECT count(*)::int n FROM public.complaints WHERE org_id=$1",[org])).n).toBe(42);
     expect(await one("SELECT redress_currency c FROM public.complaints WHERE org_id=$1 AND complainant_name='Harry Collins'",[org])).toEqual({c:'GBP'});
     const sql=readFileSync(resolve(__dirname,'../../drizzle/migrations/0067_demo_uk.sql'),'utf8');
     await db.exec(sql);await db.exec(sql);
@@ -151,7 +151,7 @@ describe('demo seed (0047)',()=>{
     await expect(db.query("UPDATE public.rule_sets SET extended_days=13 WHERE org_id=$1 AND extended_unit='calendar_months'",[org])).rejects.toThrow(/rule_sets_extended_unit_check/);
     const sql=readFileSync(resolve(__dirname,'../../drizzle/migrations/0062_spain.sql'),'utf8');
     await db.exec(sql);await db.exec(sql);
-    expect((await one<{n:number}>("SELECT count(*)::int n FROM public.rule_set_assignments WHERE org_id=$1 AND country_code='ES'",[org])).n).toBe(1);
+    expect((await one<{n:number}>("SELECT count(*)::int n FROM public.rule_set_assignments WHERE org_id=$1 AND country_code='ES'",[org])).n).toBe(2); // all products + "other" (0072)
   });
   it('gives the demo firm a 3-day internal target and refuses silly values (0063)',async()=>{
     expect((await one<{n:number}>('SELECT internal_target_days n FROM public.organisations WHERE id=$1',[org])).n).toBe(3);
@@ -202,7 +202,7 @@ describe('demo seed (0047)',()=>{
     await db.query('SELECT public.demo_reset_if_stale()');
     const next=(await one<{org_id:string}>('SELECT org_id FROM public.demo_state')).org_id;
     expect(next).not.toBe(org);
-    expect((await one<{n:number}>('SELECT count(*)::int n FROM public.complaints WHERE org_id=$1',[next])).n).toBe(41);
+    expect((await one<{n:number}>('SELECT count(*)::int n FROM public.complaints WHERE org_id=$1',[next])).n).toBe(42);
     expect((await one<{n:number}>('SELECT count(*)::int n FROM public.org_members WHERE org_id=$1 AND active',[org])).n).toBe(0);
   });
 });

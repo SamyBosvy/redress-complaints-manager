@@ -1917,8 +1917,10 @@ export type Database = {
           extended_days: number
           extended_unit: string
           final_days: number
+          final_unit: string
           id: string
           is_default: boolean
+          legal_basis: string | null
           name: string
           org_id: string
         }
@@ -1929,8 +1931,10 @@ export type Database = {
           extended_days?: number
           extended_unit?: string
           final_days?: number
+          final_unit?: string
           id?: string
           is_default?: boolean
+          legal_basis?: string | null
           name: string
           org_id: string
         }
@@ -1940,8 +1944,10 @@ export type Database = {
           extended_days?: number
           extended_unit?: string
           final_days?: number
+          final_unit?: string
           id?: string
           is_default?: boolean
+          legal_basis?: string | null
           name?: string
           org_id?: string
         }

@@ -11,7 +11,7 @@ export const CHANNELS: Record<E["complaint_channel"], string> = {
 };
 export const PRODUCTS: Record<E["complaint_product"], string> = {
   payment_account: "Payment account", card: "Card", credit_transfer: "Credit transfer", direct_debit: "Direct debit",
-  e_money_wallet: "E-money wallet", merchant_acquiring: "Merchant acquiring", other: "Other",
+  e_money_wallet: "E-money wallet", merchant_acquiring: "Merchant acquiring", other: "Other service (not payments or e-money)",
 };
 export const CATEGORIES: Record<E["complaint_category"], string> = {
   unauthorised_transaction: "Unauthorised transaction", fraud_or_scam: "Fraud or scam", fees_and_charges: "Fees and charges",

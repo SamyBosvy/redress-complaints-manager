@@ -5,6 +5,7 @@ import { UserAvatar } from "@/components/user-avatar";
 import { canDecideRequests, pendingRequestsCountQuery } from '@/lib/reopen-requests';
 import { ReopenRequestList } from '@/components/reopen-request-list';
 import { SetupProgress } from '@/components/setup-progress';
+import { SystemicBanner } from '@/components/systemic-issues';
 import { EmptyState } from '@/components/empty-state';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -163,6 +164,7 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
   return (
     <div className="mx-auto max-w-7xl">
       <SetupProgress />
+      <SystemicBanner orgId={orgId} role={m.role} />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Queue</h1>

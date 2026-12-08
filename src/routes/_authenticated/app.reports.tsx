@@ -11,13 +11,15 @@ import { MiDashboard } from '@/components/mi-dashboard';
 import { TableSkeleton } from '@/components/table-skeleton';
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDownRight, ArrowUpRight, ChevronDown, Download, FileText, Minus } from "lucide-react";
 
 import { membershipQuery, useMembership } from "@/lib/org";
 import { membersQuery, countriesQuery, CATEGORIES, PRODUCTS, CHANNELS } from "@/lib/complaints";
 import { FcaReturn } from "@/components/fca-return";
 import { ConsumerDuty } from "@/components/consumer-duty";
+import { SystemicIssues } from "@/components/systemic-issues";
+import { canSeeSystemic } from "@/lib/systemic";
 import { COUNTRIES } from "@/lib/countries";
 import { inScope, REPORT_SCOPES, type ReportScope, regulatoryQuery, regulatoryReport, regulatoryCsvRows, summaryComparison, reportBuckets, PERIOD_PRESETS, parseReportSearch, selectedPeriod, previousPeriod, breakdown, formatCurrencyTotals, type ReportRow } from "@/lib/reports";
 import { loadPdfFont } from '@/lib/pdf-font';
@@ -134,6 +136,9 @@ function ReportsContent({ membership: m, search, navigate }: { membership: NonNu
             {HEADLINE.map(label=>{const h=headline.find(x=>x.label===label);return <Headline key={label} label={label} value={h?.value??null} unit={h?.unit} delta={h?.absolute??null} good={HEADLINE_GOOD[label]} previous={priorQuery.data?h?.previous??null:undefined} search={label==='Acknowledged on time'?acknowledgementSearch('on_time',range,zone,today):reportLink(allRows,label,undefined,range)}/>;})}
           </div>
           {!rows.length && <EmptyState icon={FileText} title="No complaints in this period" description="No complaints were received between the selected dates." />}
+          {canSeeSystemic(m.role) && <Group id="systemic" title="Possible systemic issues" description="Clusters of complaints with the same cause, and what the team decided (DISP 1.3.3R).">
+            <SystemicIssues orgId={orgId} role={m.role} />
+          </Group>}
           <Group title="All metrics" description="Every figure in the reporting pack for this period." >
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {summary.filter(s=>!HEADLINE.includes(s.label)).map(s => <Stat search={s.label==='Acknowledged on time'?acknowledgementSearch('on_time',range,zone,today):s.label==='Acknowledgement overdue now'?acknowledgementSearch('overdue',range,zone,today):s.label==='% of cases needing a holding response'?{tab:'all',holding:'yes',holding_by:auditDateBoundary(to,zone,true),receipt_start:auditDateBoundary(from,zone),receipt_end:auditDateBoundary(to,zone,true)}:isResponse(s.label)?undefined:reportLink(allRows,s.label,undefined,range)} key={s.label} label={s.label} value={s.value === null ? 'n/a' : `${s.value}${s.unit === '%' ? '%' : s.unit ? ` ${s.unit}` : ''}`} comparisonText={search.compare ? `Previous: ${s.previous ?? 'n/a'} · Change: ${s.absolute ?? 'n/a'} (${s.percent === null ? 'n/a' : s.percent.toFixed(1) + '%'})` : undefined} />)}
@@ -241,9 +246,12 @@ function Headline({ label, value, unit, delta, good, previous, search }: { label
     </Card>
   );
 }
-function Group({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
+function Group({ title, description, children, id }: { title: string; description: string; children: React.ReactNode; id?: string }) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  // A link to /app/reports#<id> (queue banner) opens and shows the section.
+  useEffect(() => { if (id && ref.current && window.location.hash === `#${id}`) { ref.current.open = true; ref.current.scrollIntoView({ block: "start" }); } }, [id]);
   return (
-    <details className="group rounded-lg border bg-card">
+    <details ref={ref} id={id} className="group scroll-mt-4 rounded-lg border bg-card">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 [&::-webkit-details-marker]:hidden">
         <span><span className="block font-semibold">{title}</span><span className="block text-sm text-muted-foreground">{description}</span></span>
         <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />

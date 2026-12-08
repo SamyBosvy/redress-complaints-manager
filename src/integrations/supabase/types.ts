@@ -1454,6 +1454,8 @@ export type Database = {
           registered_office: string
           reopen_deadline_mode: string
           require_2fa: boolean
+          systemic_min_count: number
+          systemic_window_days: number
           retention_years: number
           setup_complete: boolean
           time_zone: string
@@ -1486,6 +1488,8 @@ export type Database = {
           registered_office?: string
           reopen_deadline_mode?: string
           require_2fa?: boolean
+          systemic_min_count?: number
+          systemic_window_days?: number
           retention_years?: number
           setup_complete?: boolean
           time_zone?: string
@@ -1517,6 +1521,8 @@ export type Database = {
           registered_office?: string
           reopen_deadline_mode?: string
           require_2fa?: boolean
+          systemic_min_count?: number
+          systemic_window_days?: number
           retention_years?: number
           setup_complete?: boolean
           time_zone?: string
@@ -2067,6 +2073,67 @@ export type Database = {
         }
         Relationships: []
       }
+      systemic_alerts: {
+        Row: {
+          baseline: number
+          category: string | null
+          complaints: number
+          decision: string | null
+          first_detected: string
+          id: string
+          last_detected: string
+          org_id: string
+          product: string | null
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          root_cause: string | null
+          signal: string
+          window_days: number
+          window_from: string
+          window_to: string
+        }
+        ComputedFields: never
+        Insert: {
+          baseline: number
+          category?: string | null
+          complaints: number
+          decision?: string | null
+          first_detected?: string
+          id?: string
+          last_detected?: string
+          org_id: string
+          product?: string | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          root_cause?: string | null
+          signal: string
+          window_days: number
+          window_from: string
+          window_to: string
+        }
+        Update: {
+          baseline?: number
+          category?: string | null
+          complaints?: number
+          decision?: string | null
+          first_detected?: string
+          id?: string
+          last_detected?: string
+          org_id?: string
+          product?: string | null
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          root_cause?: string | null
+          signal?: string
+          window_days?: number
+          window_from?: string
+          window_to?: string
+        }
+        Relationships: []
+      }
       template_versions: {
         Row: {
           body: string
@@ -2335,6 +2402,14 @@ export type Database = {
       }
     }
     Functions: {
+      refresh_systemic_alerts: {
+        Args: { _org: string }
+        Returns: number
+      }
+      review_systemic_alert: {
+        Args: { _decision: string; _id: string; _note: string; _org: string }
+        Returns: undefined
+      }
       accept_org_invite: { Args: { _hash: string }; Returns: string }
       acknowledgement_on_time: {
         Args: { "": Database["public"]["Views"]["complaint_queue"]["Row"] }

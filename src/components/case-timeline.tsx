@@ -16,7 +16,7 @@ const EVENT_ICONS: Record<string, LucideIcon> = {
   qa_returned: ShieldAlert, adr_escalated: Scale, adr_decision: Gavel, reassigned: UserRound, outcome: CircleCheck,
   priority: Flag, details_edited: Pencil, classification_changed: Scale, quick_resolution_recorded: Zap, quick_resolution_cleared: Zap, clock_paused: PauseCircle, clock_resumed: PlayCircle,
   customer_message: MessageSquare, portal_link_created: Link2, portal_links_revoked: Link2,
-  restriction: Lock, case_access: Lock, ai_letter_check: Sparkles,
+  restriction: Lock, case_access: Lock, ai_letter_check: Sparkles, ai_case_summary: Sparkles,
 };
 const TONE_CLASSES: Record<TimelineTone, string> = {
   primary: 'bg-primary/10 text-primary ring-primary/25', success: 'bg-success/10 text-success ring-success/25',

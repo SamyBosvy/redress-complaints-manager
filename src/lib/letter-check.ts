@@ -37,15 +37,20 @@ export type LetterCheck = z.infer<typeof aiLetterCheckSchema>;
 
 type Case = { received_at?: string | null; final_due?: string | null; extended_due?: string | null; holding_sent_at?: string | null; complainant_name: string | null; summary: string | null; desired_outcome: string | null; outcome: string | null; redress_amount: number | null; redress_currency: string | null; goodwill_amount: number | null; goodwill_currency: string | null; country_code: string | null };
 
-/** Replace the customer's name everywhere, then the usual identifiers. Returns what is sent to the AI. */
-export function prepareLetterCheck(c: Case, input: { kind: string; language: string; subject: string; body: string }) {
-  const name = (c.complainant_name ?? '').trim();
-  const parts = name ? [name, ...name.split(/\s+/).filter(p => p.length >= 3)] : [];
-  const hide = (text: string) => {
+/** Replaces the customer's full name and each part of it (3+ letters) with [CUSTOMER], then redacts identifiers. */
+export function customerHider(complainantName: string | null | undefined) {
+  const name = (complainantName ?? '').trim();
+  const parts = name ? [name, ...name.split(/\s+/).filter(p => p.length >= 3)].sort((a, b) => b.length - a.length) : [];
+  return (text: string) => {
     let out = text;
-    for (const p of parts.sort((a, b) => b.length - a.length)) out = out.replace(new RegExp(p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'giu'), '[CUSTOMER]');
+    for (const p of parts) out = out.replace(new RegExp(p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'giu'), '[CUSTOMER]');
     return redactMessage(out);
   };
+}
+
+/** Replace the customer's name everywhere, then the usual identifiers. Returns what is sent to the AI. */
+export function prepareLetterCheck(c: Case, input: { kind: string; language: string; subject: string; body: string }) {
+  const hide = customerHider(c.complainant_name);
   const letter = hide(`${input.subject}\n\n${input.body}`);
   const summary = hide(c.summary ?? '');
   const wanted = hide(c.desired_outcome ?? '');

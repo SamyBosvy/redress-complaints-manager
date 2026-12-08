@@ -1,4 +1,5 @@
 import { acknowledgementSearch, responseMetrics } from '@/lib/response-metrics';
+import { ComplaintThemes } from '@/components/ai-insights';
 import { BoardReport } from '@/components/board-report';
 import { boardReader } from '@/lib/board-report';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -139,6 +140,9 @@ function ReportsContent({ membership: m, search, navigate }: { membership: NonNu
           {!rows.length && <EmptyState icon={FileText} title="No complaints in this period" description="No complaints were received between the selected dates." />}
           {canSeeSystemic(m.role) && <Group id="systemic" title="Possible systemic issues" description="Clusters of complaints with the same cause, and what the team decided (DISP 1.3.3R).">
             <SystemicIssues orgId={orgId} role={m.role} currency={m.org.base_currency} />
+          </Group>}
+          {m.org.copilot_enabled && rows.length >= 3 && <Group title="Complaint themes (AI)" description="Recurring problems across this period's complaints, found by AI and linked to the complaints behind each one.">
+            <ComplaintThemes orgId={orgId} from={from} to={to} />
           </Group>}
           <Group title="Unauthorised payments and chargebacks" description="Refunds against the end-of-next-business-day rule, and card-scheme dispute outcomes.">
             <DisputesReport orgId={orgId} zone={zone} />

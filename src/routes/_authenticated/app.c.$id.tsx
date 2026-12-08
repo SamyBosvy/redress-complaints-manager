@@ -30,6 +30,7 @@ import { CustomerPortal, createPortalLink } from '@/components/customer-portal';
 import { PaymentDisputes } from '@/components/payment-disputes';
 import { CaseRestriction, RestrictedBadge } from '@/components/case-restriction';
 import { LetterCheck } from '@/components/letter-check';
+import { CaseSummary } from '@/components/ai-insights';
 import { canCheckLetter } from '@/lib/letter-check';
 import { firmDate } from '@/lib/reopening';
 import { CaseClockPause } from '@/components/case-clock-pause';
@@ -110,7 +111,7 @@ export const Route = createFileRoute("/_authenticated/app/c/$id")({
 });
 
 type Patch = Database["public"]["Tables"]["complaints"]["Update"];
-type Detail = { letter?: string; fix?: number; consider?: number; restricted?: boolean; user?: string; dispute?: string; change?: string; state?: string; refund_due?: string; refunded_on?: string; paused_days?: number; final?: string; accepted_at?: string; note?: string; window_ends?: string; changes?: Record<string,{old:unknown;new:unknown}>; channel?: string; before?: any; after?: any; reason?: string; template?: string; custom_type_id?: string; custom_type_name?: string; text?: string; comment?: string; path?: string; name?: string };
+type Detail = { outstanding?: number; letter?: string; fix?: number; consider?: number; restricted?: boolean; user?: string; dispute?: string; change?: string; state?: string; refund_due?: string; refunded_on?: string; paused_days?: number; final?: string; accepted_at?: string; note?: string; window_ends?: string; changes?: Record<string,{old:unknown;new:unknown}>; channel?: string; before?: any; after?: any; reason?: string; template?: string; custom_type_id?: string; custom_type_name?: string; text?: string; comment?: string; path?: string; name?: string };
 
 const OUTCOMES = { upheld: "Upheld", partially_upheld: "Partially upheld", not_upheld: "Not upheld", withdrawn: "Withdrawn" } as const;
 
@@ -263,6 +264,7 @@ function CaseView() {
         </Tabs>
 
         <aside aria-label="Deadlines, customer history and timeline" className="space-y-6 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto lg:pr-1 print:static print:max-h-none print:overflow-visible">
+          {c.id && c.org_id && m.org?.copilot_enabled && !c.anonymised_at && !c.privacy_processing && <Card title="AI summary"><CaseSummary orgId={c.org_id} caseId={c.id} /></Card>}
           {c.id && c.org_id && <CaseRestrictionCard c={{...c,id:c.id,org_id:c.org_id}} role={m.role} members={members} onSaved={refresh} />}
           {c.id && c.org_id && <Card title="Customer link and messages"><CustomerPortal orgId={c.org_id} caseId={c.id} canManage={!c.anonymised_at && !c.privacy_processing && (m.role === "org_admin" || m.role === "complaints_manager" || (m.role === "agent" && c.assigned_to === m.user.id))} /></Card>}
           <Card title="Deadlines">
@@ -311,6 +313,7 @@ function EventLine({ e, types, nameOf, letterId, onLetter }: { e: Ev; types: Cus
     case "portal_link_created": return <p>Customer link created.</p>;
     case "payment_dispute": return <p>{d.dispute === "chargeback" ? `Chargeback ${d.change === "insert" ? "recorded" : "updated"}: ${String(d.state ?? "")}` : `Unauthorised payment ${d.change === "insert" ? "recorded" : "updated"}: ${d.state === "refunded" ? `refunded ${d.refunded_on ? formatDate(d.refunded_on) : ""}` : d.state === "withheld" ? "refund withheld, suspected fraud reported" : `refund due by ${d.refund_due ? formatDate(d.refund_due) : ""}`}`}</p>;
     case "portal_links_revoked": return <p>Customer links turned off.</p>;
+    case "ai_case_summary": return <p>AI summary of the case made{Number(d.outstanding ?? 0) ? ` (${d.outstanding} outstanding item${Number(d.outstanding) === 1 ? "" : "s"})` : ""}.</p>;
     case "ai_letter_check": return <p>AI letter check{d.letter ? ` (${String(d.letter).replaceAll("_", " ")})` : ""}: {Number(d.fix ?? 0) + Number(d.consider ?? 0) === 0 ? "no findings" : `${d.fix ?? 0} to fix, ${d.consider ?? 0} to consider`}.</p>;
     case "restriction": return <p className="whitespace-pre-wrap break-words">{d.restricted ? "Access restricted to named people" : "Restriction removed"}{d.reason ? `: ${d.reason}` : ""}</p>;
     case "case_access": return <p className="whitespace-pre-wrap break-words">{d.change === "granted" ? `Access given to ${nameOf(d.user ?? null)}${d.reason ? `: ${d.reason}` : ""}` : `Access removed for ${nameOf(d.user ?? null)}`}</p>;

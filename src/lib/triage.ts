@@ -30,7 +30,7 @@ export function redactMessage(input:string) {
   const protectedValues:string[]=[];
   text=text.replace(/\b[A-Z]{2,12}-\d{2,4}-[A-Z0-9-]+\b|\b\d{4}[-/]\d{1,2}[-/]\d{1,2}\b|\b\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b|(?:[€£$]\s*\d[\d,. ]*\d|[€£$]\s*\d)|\b\d[\d,. ]*\s*(?:EUR|GBP|USD|PLN|CZK|HUF|RON|SEK|DKK|NOK|CHF|BGN|ISK)\b/giu,match=>{protectedValues.push(match);return String.fromCodePoint(0xf0000+protectedValues.length-1);});
   replace(/(?<![\p{L}\p{N}])\d(?:[ -]?\d){12,18}(?![\p{L}\p{N}])/gu,'CARD',luhnValid);
-  replace(/(?<![\p{L}\p{N}])(?:\+\d{1,3}[ .()-]*|\(\d{2,4}\)[ .-]*|\d{2,4}[ .-]+|0(?=\d{9,14}\b))\d(?:[ .()-]*\d){5,13}(?![\p{L}\p{N}])/gu,'PHONE',s=>{const n=s.replace(/\D/g,'').length;return n>=7&&n<=15;});
+  replace(/(?<![\p{L}\p{N}])(?:\+\d{1,3}[ .()-]*|\(\d{2,4}\)[ .-]*|\d{2,5}[ .-]+|0(?=\d{9,14}\b))\d(?:[ .()-]*\d){5,13}(?![\p{L}\p{N}])/gu,'PHONE',s=>{const n=s.replace(/\D/g,'').length;return n>=7&&n<=15;});
   replace(/(?<![\p{L}\p{N}])\d{8,}(?![\p{L}\p{N}])/gu,'NUMBER');
   text=text.replace(/[\u{f0000}-\u{ffffd}]/gu,s=>protectedValues[(s.codePointAt(0)??0)-0xf0000]??s);
   return {text,redactions};

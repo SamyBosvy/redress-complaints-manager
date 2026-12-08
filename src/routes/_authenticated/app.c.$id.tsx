@@ -452,16 +452,10 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
     if (ackProblems.length) { toast.error(`This acknowledgement is missing: ${ackProblems.map(p => p.label.toLowerCase()).join('; ')}.`); return; }
     if ((stripReferral || stripAckReferral) && offersReferral(body, adr?.adr_name)) { toast.error(`This complaint has no ombudsman route: remove the referral to ${adr?.adr_name} before sending.`); return; }
     if (kind === "holding" && body.includes(DELAY_PLACEHOLDER)) { toast.error(`Replace ${DELAY_PLACEHOLDER} in the letter before sending.`); return; }
-    const { error } = await supabase.from("letters").insert({ org_id: orgId, complaint_id: c.id, kind, custom_type_id: customTypeId, language: lang, subject, body, sent_by: m.user.id });
+    // One database step (0088 send_letter): the letter and the case's status / holding date are saved together or not at all.
+    const { error } = await supabase.rpc("send_letter", { _org: orgId, _case: c.id, _kind: kind, _custom_type_id: customTypeId ?? null, _language: lang, _subject: subject, _body: body, _holding_reason: kind === "holding" ? reason.trim().slice(0, 1000) : null });
     if (error) { toast.error(workflowError(error.message)); return; }
     const next = statusAfterLetter(kind, c.status, m.org!.qa_required);
-    const patch: Patch = {};
-    if (next) patch.status = next as Status;
-    if (kind === "holding" && !c.holding_sent_at) { patch.holding_sent_at = new Date().toISOString(); patch.holding_reason = reason.trim().slice(0, 1000); }
-    if (Object.keys(patch).length) {
-      const { error: e2 } = await supabase.from("complaints").update(patch).eq("id", c.id);
-      if (e2) { toast.error(workflowError(e2.message)); await onSent(); onClose(); return; }
-    }
     await onSent();
     toast.success(next === "pending_qa" ? "Final response sent to QA for approval." : "Letter recorded as sent.");
     onClose();

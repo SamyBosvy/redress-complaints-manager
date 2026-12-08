@@ -617,6 +617,13 @@
       "when": 1796697364889,
       "tag": "0087_scan_fixes",
       "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1796697424889,
+      "tag": "0088_send_letter_atomic",
+      "breakpoints": true
     }
   ]
 }

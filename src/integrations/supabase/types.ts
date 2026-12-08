@@ -2841,6 +2841,19 @@ export type Database = {
         Args: { _case: string; _org: string }
         Returns: string
       }
+      send_letter: {
+        Args: {
+          _body: string
+          _case: string
+          _custom_type_id: string | null
+          _holding_reason?: string | null
+          _kind: string
+          _language: string
+          _org: string
+          _subject: string
+        }
+        Returns: string
+      }
       revoke_portal_links: {
         Args: { _case: string; _org: string }
         Returns: number

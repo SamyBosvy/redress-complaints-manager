@@ -1530,6 +1530,71 @@ export type Database = {
         }
         Relationships: []
       }
+      portal_links: {
+        Row: {
+          complaint_id: string
+          created_at: string
+          created_by: string | null
+          expires_at: string
+          id: string
+          last_used_at: string | null
+          org_id: string
+          revoked_at: string | null
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          complaint_id: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          id?: string
+          last_used_at?: string | null
+          org_id: string
+          revoked_at?: string | null
+          token_hash: string
+        }
+        Update: {
+          complaint_id?: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          id?: string
+          last_used_at?: string | null
+          org_id?: string
+          revoked_at?: string | null
+          token_hash?: string
+        }
+        Relationships: []
+      }
+      portal_messages: {
+        Row: {
+          body: string
+          complaint_id: string
+          created_at: string
+          id: string
+          link_id: string
+          org_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          complaint_id: string
+          created_at?: string
+          id?: string
+          link_id: string
+          org_id: string
+        }
+        Update: {
+          body?: string
+          complaint_id?: string
+          created_at?: string
+          id?: string
+          link_id?: string
+          org_id?: string
+        }
+        Relationships: []
+      }
       privacy_operations: {
         Row: {
           actor: string | null
@@ -2402,6 +2467,22 @@ export type Database = {
       }
     }
     Functions: {
+      create_portal_link: {
+        Args: { _case: string; _org: string }
+        Returns: string
+      }
+      revoke_portal_links: {
+        Args: { _case: string; _org: string }
+        Returns: number
+      }
+      portal_view: {
+        Args: { _token: string }
+        Returns: Json
+      }
+      portal_send_message: {
+        Args: { _body: string; _token: string }
+        Returns: undefined
+      }
       refresh_systemic_alerts: {
         Args: { _org: string }
         Returns: number

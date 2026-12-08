@@ -34,6 +34,7 @@ const EVENT_TONES: Record<string, TimelineTone> = {
   reopen_request_approved: 'warning', reopen_request_rejected: 'muted', attachment: 'muted', attachment_removed: 'muted',
   qa_returned: 'danger', adr_escalated: 'danger', adr_decision: 'primary', reassigned: 'muted', outcome: 'success',
   priority: 'warning', details_edited: 'muted', classification_changed: 'warning', quick_resolution_recorded: 'success', quick_resolution_cleared: 'muted', clock_paused: 'warning', clock_resumed: 'muted',
+  customer_message: 'primary', portal_link_created: 'muted', portal_links_revoked: 'muted',
 };
 const DONE_STATUSES = new Set(['closed', 'final_response_sent']);
 /** Colour of a timeline marker: closing moves read as success; unknown kinds stay neutral. */

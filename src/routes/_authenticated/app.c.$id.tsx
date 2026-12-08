@@ -26,6 +26,7 @@ import { fortyDayIssues, updateState } from '@/lib/ireland';
 import { languageIssue } from '@/lib/spain';
 import { mediatorIssues, sentDateCounts } from '@/lib/france';
 import { DUTY_OUTCOMES, isDutyOutcome } from '@/lib/consumer-duty';
+import { CustomerPortal, createPortalLink } from '@/components/customer-portal';
 import { CaseClockPause } from '@/components/case-clock-pause';
 import { nextStatuses, transitionRequirement, workflowError } from '@/lib/workflow';
 import { AccessibleField } from '@/components/accessible-field';
@@ -255,6 +256,7 @@ function CaseView() {
         </Tabs>
 
         <aside aria-label="Deadlines, customer history and timeline" className="space-y-6 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto lg:pr-1 print:static print:max-h-none print:overflow-visible">
+          {c.id && c.org_id && <Card title="Customer link and messages"><CustomerPortal orgId={c.org_id} caseId={c.id} canManage={!c.anonymised_at && !c.privacy_processing && (m.role === "org_admin" || m.role === "complaints_manager" || (m.role === "agent" && c.assigned_to === m.user.id))} /></Card>}
           <Card title="Deadlines">
             <dl className="space-y-2 text-sm tabular">
               {deadlineRule && <Row k="Deadline rule" v={deadlineRule.legal_basis ? `${deadlineRule.name} — ${deadlineRule.legal_basis}` : deadlineRule.name} />}
@@ -297,6 +299,9 @@ function EventLine({ e, types, nameOf, letterId, onLetter }: { e: Ev; types: Cus
     case "quick_resolution_recorded": return <p>Resolved quickly: customer accepted on {formatDateTime(d.accepted_at)}{d.note ? ` — ${d.note}` : ''}{d.window_ends ? ` (window ended ${formatDay(d.window_ends)})` : ''}</p>;
     case "quick_resolution_cleared": return <p>Fast resolution removed: back to the full process</p>;
     case "clock_paused": return <p>Clock paused: {d.reason}</p>;
+    case "customer_message": return <p>The customer sent a message through their link (see Customer link and messages).</p>;
+    case "portal_link_created": return <p>Customer link created.</p>;
+    case "portal_links_revoked": return <p>Customer links turned off.</p>;
     case "clock_resumed": return <p>Clock resumed after {d.paused_days} {d.paused_days === 1 ? 'day' : 'days'}: final response now due {formatDay(d.final)}</p>;
     case "classification_changed": return <div><p>Classification changed: {d.reason}</p><ul className="mt-1 space-y-1">{Object.entries(d.changes??{}).map(([key,value])=><li key={key} className="break-words">{{regulated:"Regulation",complainant_type:"Complainant type",unregulated_reason:"Why unregulated",unregulated_note:"Explanation"}[key]??key}: {classificationValue(key,value.old)} → {classificationValue(key,value.new)}</li>)}</ul></div>;
     case "created": return <p>Complaint logged via {CHANNELS[d.channel as keyof typeof CHANNELS] ?? d.channel}</p>;
@@ -383,6 +388,7 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [reason, setReason] = useState("");
+  const [linkBusy, setLinkBusy] = useState(false);
   const [loadedKey, setLoadedKey] = useState("");
   const adr = countries.find((x) => x.country_code === c.country_code);
   const agent = members.find((x) => x.user_id === (c.assigned_to ?? m.user.id));
@@ -413,6 +419,7 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
     if(finalBlocked)return;
     if (kind === "holding" && !reason.trim()) { toast.error("Record the reason for the delay."); return; }
     if (langProblem) { toast.error(langProblem); return; }
+    if (body.includes("{portal_link}")) { toast.error("Create the customer link first (button under the letter), or remove {portal_link}."); return; }
     if (fortyDay.length) { toast.error(`This letter is missing: ${fortyDay.map(p => p.label.toLowerCase()).join('; ')} (CPC 2025 Reg 105(4)(f)).`); return; }
     if (mediator.length) { toast.error(`This final response is missing: ${mediator.map(p => p.label.toLowerCase()).join('; ')} (ACPR 2022-R-01).`); return; }
     if (ackProblems.length) { toast.error(`This acknowledgement is missing: ${ackProblems.map(p => p.label.toLowerCase()).join('; ')}.`); return; }
@@ -462,6 +469,7 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
           {kind === "custom" && !tpl && !templates.some(x => sameType(x)) && <p className="text-sm text-warning">No template saved for this letter type yet.</p>}
           {draft && <p className="text-sm text-warning">Draft — pending QA</p>}
           {langProblem && <p role="note" className="border-l-4 border-warning bg-muted p-3 text-sm">{langProblem}</p>}
+          {body.includes("{portal_link}") && <div role="note" className="flex flex-wrap items-center gap-3 border-l-4 border-primary bg-muted p-3 text-sm"><span>This letter has a {"{portal_link}"} placeholder for the customer's private link.</span><Button type="button" size="sm" variant="outline" disabled={linkBusy} onClick={async () => { setLinkBusy(true); try { const url = await createPortalLink(orgId, c.id!); setBody(b => b.replaceAll("{portal_link}", url)); } catch (e) { toast.error(e instanceof Error ? e.message : typeof e === "object" && e && "message" in e ? String(e.message) : "Could not create the link."); } finally { setLinkBusy(false); } }}>Create customer link</Button></div>}
           {kind === "holding" && !!letterRule?.update_days && <div role="note" className={`border-l-4 p-3 text-sm ${fortyDay.length ? 'border-warning bg-muted' : 'border-success bg-success/10'}`}>
             <p className="font-medium">{fortyDay.length ? 'Missing for CPC 2025 Reg 105(4)(f) (not resolved in 40 working days):' : 'Meets CPC 2025 Reg 105(4)(f).'}</p>
             {fortyDay.length > 0 && <ul className="mt-1 list-disc space-y-0.5 pl-5">{fortyDay.map(p => <li key={p.label}>{p.label} — {p.fix}</li>)}</ul>}

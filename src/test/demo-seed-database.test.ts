@@ -181,7 +181,7 @@ describe('demo seed (0047)',()=>{
     expect((await one<{n:number}>("SELECT count(*)::int n FROM public.complaints WHERE org_id=$1 AND status='closed' AND root_cause_id IS NULL",[org])).n).toBe(0);
   });
   it('leaves only actionable notifications unread',async()=>{
-    expect((await one<{n:number}>("SELECT count(*)::int n FROM public.notifications n JOIN public.complaints c ON c.id=n.complaint_id WHERE n.org_id=$1 AND n.read_at IS NULL AND c.status<>'pending_qa'",[org])).n).toBe(0);
+    expect((await one<{n:number}>("SELECT count(*)::int n FROM public.notifications n JOIN public.complaints c ON c.id=n.complaint_id WHERE n.org_id=$1 AND n.read_at IS NULL AND c.status<>'pending_qa' AND n.kind<>'customer_message'",[org])).n).toBe(0); // the portal message (0079) is actionable
     expect((await one<{n:number}>("SELECT count(*)::int n FROM public.notifications WHERE org_id=$1 AND read_at IS NULL",[org])).n).toBeGreaterThan(0);
   });
   it('flags the demo firm public form only (0049)',async()=>{

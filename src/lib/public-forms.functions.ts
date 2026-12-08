@@ -5,7 +5,7 @@ import type { Database } from '@/integrations/supabase/types';
 import { publicComplaintSchema, type PublicFormDetails } from './public-forms';
 import { PUBLIC_FORM_LANGUAGES } from './public-form-i18n';
 
-function publicClient(url: string, key: string) {
+export function publicClient(url: string, key: string) {
   return createClient<Database>(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
     global: { fetch: (input, init) => {

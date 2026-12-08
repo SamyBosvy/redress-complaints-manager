@@ -22,6 +22,7 @@ import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
 import { Route as AuthenticatedSetupRouteImport } from './routes/_authenticated/setup'
 import { Route as ComplainFormIdRouteImport } from './routes/complain.$formId'
+import { Route as StatusTokenRouteImport } from './routes/status.$token'
 import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app.index'
 import { Route as AuthenticatedAppAuditRouteImport } from './routes/_authenticated/app.audit'
 import { Route as AuthenticatedAppFormsRouteImport } from './routes/_authenticated/app.forms'
@@ -109,6 +110,11 @@ const AuthenticatedSetupRoute = AuthenticatedSetupRouteImport.update({
 const ComplainFormIdRoute = ComplainFormIdRouteImport.update({
   id: '/complain/$formId',
   path: '/complain/$formId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StatusTokenRoute = StatusTokenRouteImport.update({
+  id: '/status/$token',
+  path: '/status/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAppIndexRoute = AuthenticatedAppIndexRouteImport.update({
@@ -257,6 +263,7 @@ export interface FileRoutesByFullPath {
   '/app': typeof AuthenticatedAppRouteWithChildren
   '/setup': typeof AuthenticatedSetupRoute
   '/complain/$formId': typeof ComplainFormIdRoute
+  '/status/$token': typeof StatusTokenRoute
   '/app/audit': typeof AuthenticatedAppAuditRoute
   '/app/forms': typeof AuthenticatedAppFormsRoute
   '/app/my-day': typeof AuthenticatedAppMyDayRoute
@@ -294,6 +301,7 @@ export interface FileRoutesByTo {
   '/account': typeof AuthenticatedAccountRoute
   '/setup': typeof AuthenticatedSetupRoute
   '/complain/$formId': typeof ComplainFormIdRoute
+  '/status/$token': typeof StatusTokenRoute
   '/app/audit': typeof AuthenticatedAppAuditRoute
   '/app/forms': typeof AuthenticatedAppFormsRoute
   '/app/my-day': typeof AuthenticatedAppMyDayRoute
@@ -333,6 +341,7 @@ export interface FileRoutesById {
   '/_authenticated/app': typeof AuthenticatedAppRouteWithChildren
   '/_authenticated/setup': typeof AuthenticatedSetupRoute
   '/complain/$formId': typeof ComplainFormIdRoute
+  '/status/$token': typeof StatusTokenRoute
   '/_authenticated/app/audit': typeof AuthenticatedAppAuditRoute
   '/_authenticated/app/forms': typeof AuthenticatedAppFormsRoute
   '/_authenticated/app/my-day': typeof AuthenticatedAppMyDayRoute
@@ -373,6 +382,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/setup'
     | '/complain/$formId'
+    | '/status/$token'
     | '/app/audit'
     | '/app/forms'
     | '/app/my-day'
@@ -410,6 +420,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/setup'
     | '/complain/$formId'
+    | '/status/$token'
     | '/app/audit'
     | '/app/forms'
     | '/app/my-day'
@@ -448,6 +459,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app'
     | '/_authenticated/setup'
     | '/complain/$formId'
+    | '/status/$token'
     | '/_authenticated/app/audit'
     | '/_authenticated/app/forms'
     | '/_authenticated/app/my-day'
@@ -485,6 +497,7 @@ export interface RootRouteChildren {
   TwoFactorRoute: typeof TwoFactorRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   ComplainFormIdRoute: typeof ComplainFormIdRoute
+  StatusTokenRoute: typeof StatusTokenRoute
   ApiPublicJobsNotificationsRoute: typeof ApiPublicJobsNotificationsRoute
   ApiPublicJobsPrivacyRoute: typeof ApiPublicJobsPrivacyRoute
   ApiPublicJobsSessionsRoute: typeof ApiPublicJobsSessionsRoute
@@ -581,6 +594,13 @@ declare module '@tanstack/react-router' {
       path: '/complain/$formId'
       fullPath: '/complain/$formId'
       preLoaderRoute: typeof ComplainFormIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/status/$token': {
+      id: '/status/$token'
+      path: '/status/$token'
+      fullPath: '/status/$token'
+      preLoaderRoute: typeof StatusTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/app/': {
@@ -846,6 +866,7 @@ const rootRouteChildren: RootRouteChildren = {
   TwoFactorRoute: TwoFactorRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   ComplainFormIdRoute: ComplainFormIdRoute,
+  StatusTokenRoute: StatusTokenRoute,
   ApiPublicJobsNotificationsRoute: ApiPublicJobsNotificationsRoute,
   ApiPublicJobsPrivacyRoute: ApiPublicJobsPrivacyRoute,
   ApiPublicJobsSessionsRoute: ApiPublicJobsSessionsRoute,

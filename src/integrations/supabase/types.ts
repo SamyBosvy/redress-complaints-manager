@@ -1530,6 +1530,94 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_disputes: {
+        Row: {
+          amount: number | null
+          complaint_id: string
+          created_at: string
+          created_by: string | null
+          currency: string | null
+          dispute_ref: string | null
+          id: string
+          kind: string
+          note: string | null
+          notified_on: string | null
+          org_id: string
+          outcome_on: string | null
+          raised_on: string | null
+          reason_code: string | null
+          refund_amount: number | null
+          refund_due: string | null
+          refunded_on: string | null
+          reported_on: string | null
+          reported_to: string | null
+          scheme: string | null
+          scheme_deadline: string | null
+          status: string | null
+          transaction_date: string | null
+          updated_at: string
+          withheld: boolean
+          withheld_grounds: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number | null
+          complaint_id: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          dispute_ref?: string | null
+          id?: string
+          kind: string
+          note?: string | null
+          notified_on?: string | null
+          org_id: string
+          outcome_on?: string | null
+          raised_on?: string | null
+          reason_code?: string | null
+          refund_amount?: number | null
+          refund_due?: string | null
+          refunded_on?: string | null
+          reported_on?: string | null
+          reported_to?: string | null
+          scheme?: string | null
+          scheme_deadline?: string | null
+          status?: string | null
+          transaction_date?: string | null
+          updated_at?: string
+          withheld?: boolean
+          withheld_grounds?: string | null
+        }
+        Update: {
+          amount?: number | null
+          complaint_id?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          dispute_ref?: string | null
+          id?: string
+          kind?: string
+          note?: string | null
+          notified_on?: string | null
+          org_id?: string
+          outcome_on?: string | null
+          raised_on?: string | null
+          reason_code?: string | null
+          refund_amount?: number | null
+          refund_due?: string | null
+          refunded_on?: string | null
+          reported_on?: string | null
+          reported_to?: string | null
+          scheme?: string | null
+          scheme_deadline?: string | null
+          status?: string | null
+          transaction_date?: string | null
+          updated_at?: string
+          withheld?: boolean
+          withheld_grounds?: string | null
+        }
+        Relationships: []
+      }
       portal_links: {
         Row: {
           complaint_id: string

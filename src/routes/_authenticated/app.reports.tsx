@@ -19,6 +19,7 @@ import { membersQuery, countriesQuery, CATEGORIES, PRODUCTS, CHANNELS } from "@/
 import { FcaReturn } from "@/components/fca-return";
 import { ConsumerDuty } from "@/components/consumer-duty";
 import { SystemicIssues } from "@/components/systemic-issues";
+import { DisputesReport } from "@/components/disputes-report";
 import { canSeeSystemic } from "@/lib/systemic";
 import { COUNTRIES } from "@/lib/countries";
 import { inScope, REPORT_SCOPES, type ReportScope, regulatoryQuery, regulatoryReport, regulatoryCsvRows, summaryComparison, reportBuckets, PERIOD_PRESETS, parseReportSearch, selectedPeriod, previousPeriod, breakdown, formatCurrencyTotals, type ReportRow } from "@/lib/reports";
@@ -139,6 +140,9 @@ function ReportsContent({ membership: m, search, navigate }: { membership: NonNu
           {canSeeSystemic(m.role) && <Group id="systemic" title="Possible systemic issues" description="Clusters of complaints with the same cause, and what the team decided (DISP 1.3.3R).">
             <SystemicIssues orgId={orgId} role={m.role} currency={m.org.base_currency} />
           </Group>}
+          <Group title="Unauthorised payments and chargebacks" description="Refunds against the end-of-next-business-day rule, and card-scheme dispute outcomes.">
+            <DisputesReport orgId={orgId} zone={zone} />
+          </Group>
           <Group title="All metrics" description="Every figure in the reporting pack for this period." >
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {summary.filter(s=>!HEADLINE.includes(s.label)).map(s => <Stat search={s.label==='Acknowledged on time'?acknowledgementSearch('on_time',range,zone,today):s.label==='Acknowledgement overdue now'?acknowledgementSearch('overdue',range,zone,today):s.label==='% of cases needing a holding response'?{tab:'all',holding:'yes',holding_by:auditDateBoundary(to,zone,true),receipt_start:auditDateBoundary(from,zone),receipt_end:auditDateBoundary(to,zone,true)}:isResponse(s.label)?undefined:reportLink(allRows,s.label,undefined,range)} key={s.label} label={s.label} value={s.value === null ? 'n/a' : `${s.value}${s.unit === '%' ? '%' : s.unit ? ` ${s.unit}` : ''}`} comparisonText={search.compare ? `Previous: ${s.previous ?? 'n/a'} · Change: ${s.absolute ?? 'n/a'} (${s.percent === null ? 'n/a' : s.percent.toFixed(1) + '%'})` : undefined} />)}

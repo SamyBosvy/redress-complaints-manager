@@ -27,6 +27,8 @@ import { languageIssue } from '@/lib/spain';
 import { mediatorIssues, sentDateCounts } from '@/lib/france';
 import { DUTY_OUTCOMES, isDutyOutcome } from '@/lib/consumer-duty';
 import { CustomerPortal, createPortalLink } from '@/components/customer-portal';
+import { PaymentDisputes } from '@/components/payment-disputes';
+import { firmDate } from '@/lib/reopening';
 import { CaseClockPause } from '@/components/case-clock-pause';
 import { nextStatuses, transitionRequirement, workflowError } from '@/lib/workflow';
 import { AccessibleField } from '@/components/accessible-field';
@@ -104,7 +106,7 @@ export const Route = createFileRoute("/_authenticated/app/c/$id")({
 });
 
 type Patch = Database["public"]["Tables"]["complaints"]["Update"];
-type Detail = { paused_days?: number; final?: string; accepted_at?: string; note?: string; window_ends?: string; changes?: Record<string,{old:unknown;new:unknown}>; channel?: string; before?: any; after?: any; reason?: string; template?: string; custom_type_id?: string; custom_type_name?: string; text?: string; comment?: string; path?: string; name?: string };
+type Detail = { dispute?: string; change?: string; state?: string; refund_due?: string; refunded_on?: string; paused_days?: number; final?: string; accepted_at?: string; note?: string; window_ends?: string; changes?: Record<string,{old:unknown;new:unknown}>; channel?: string; before?: any; after?: any; reason?: string; template?: string; custom_type_id?: string; custom_type_name?: string; text?: string; comment?: string; path?: string; name?: string };
 
 const OUTCOMES = { upheld: "Upheld", partially_upheld: "Partially upheld", not_upheld: "Not upheld", withdrawn: "Withdrawn" } as const;
 
@@ -236,6 +238,7 @@ function CaseView() {
           {c.id&&c.org_id&&<CaseClockPause c={{...c,id:c.id,org_id:c.org_id}} canChange={!c.anonymised_at&&!c.legal_hold&&!c.privacy_processing&&(m.role==='org_admin'||m.role==='complaints_manager'||(m.role==='agent'&&c.assigned_to===m.user.id))} onSaved={refresh}/>}
           {c.id&&c.org_id&&<CaseQuickResolution c={{...c,id:c.id,org_id:c.org_id}} letters={letters} canChange={!c.anonymised_at&&!c.legal_hold&&!c.privacy_processing&&(m.role==='org_admin'||m.role==='complaints_manager'||(m.role==='agent'&&c.assigned_to===m.user.id))} onSaved={refresh}/>}
           <SupportNeeds org={orgId} id={id} role={m.role} user={m.user.id} assigned={c.assigned_to} locked={Boolean(c.anonymised_at||c.privacy_processing||c.legal_hold||status==='closed')} zone={m.org?.time_zone??'Europe/Dublin'} onSaved={refresh}/>
+          {c.id && c.org_id && c.product !== 'other' && <Card title="Payment disputes"><PaymentDisputes orgId={c.org_id} caseId={c.id} today={firmDate(new Date().toISOString(), m.org?.time_zone ?? 'Europe/Dublin')} currency={m.org?.base_currency ?? 'EUR'} suggestUnauthorised={c.category === 'unauthorised_transaction'} canEdit={!c.anonymised_at && !c.privacy_processing && status !== 'closed' && (m.role === 'org_admin' || m.role === 'complaints_manager' || (m.role === 'agent' && c.assigned_to === m.user.id))} /></Card>}
           <OutcomeCard causes={causes} c={c} baseCurrency={m.org?.base_currency ?? 'EUR'} canEdit={canEdit} onSave={update} />
           <CaseAdr timeZone={m.org?.time_zone??'Europe/Dublin'} orgId={orgId} id={id} role={m.role} userId={m.user.id} c={c} body={configuredCountries.find(x=>x.country_code===c.country_code)?.adr_name ?? ''} currency={m.org?.base_currency ?? 'EUR'} noRoute={adrRoute(c,configuredCountries.find(x=>x.country_code===c.country_code)?.adr_name).open?undefined:'No ombudsman route for this complaint, so no escalation can be recorded. If the ombudsman has accepted it anyway, change the classification first.'} onSaved={refresh}/>
           </TabsContent>
@@ -301,6 +304,7 @@ function EventLine({ e, types, nameOf, letterId, onLetter }: { e: Ev; types: Cus
     case "clock_paused": return <p>Clock paused: {d.reason}</p>;
     case "customer_message": return <p>The customer sent a message through their link (see Customer link and messages).</p>;
     case "portal_link_created": return <p>Customer link created.</p>;
+    case "payment_dispute": return <p>{d.dispute === "chargeback" ? `Chargeback ${d.change === "insert" ? "recorded" : "updated"}: ${String(d.state ?? "")}` : `Unauthorised payment ${d.change === "insert" ? "recorded" : "updated"}: ${d.state === "refunded" ? `refunded ${String(d.refunded_on ?? "")}` : d.state === "withheld" ? "refund withheld, suspected fraud reported" : `refund due by ${String(d.refund_due ?? "")}`}`}</p>;
     case "portal_links_revoked": return <p>Customer links turned off.</p>;
     case "clock_resumed": return <p>Clock resumed after {d.paused_days} {d.paused_days === 1 ? 'day' : 'days'}: final response now due {formatDay(d.final)}</p>;
     case "classification_changed": return <div><p>Classification changed: {d.reason}</p><ul className="mt-1 space-y-1">{Object.entries(d.changes??{}).map(([key,value])=><li key={key} className="break-words">{{regulated:"Regulation",complainant_type:"Complainant type",unregulated_reason:"Why unregulated",unregulated_note:"Explanation"}[key]??key}: {classificationValue(key,value.old)} → {classificationValue(key,value.new)}</li>)}</ul></div>;

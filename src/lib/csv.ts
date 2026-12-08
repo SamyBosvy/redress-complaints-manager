@@ -1,11 +1,12 @@
-/** RFC 4180 CSV. Prefixes cells starting with = + - @ to prevent spreadsheet formula injection. */
+/** RFC 4180 CSV. Prefixes text cells starting with = + - @ tab or CR to prevent spreadsheet formula injection. */
 export function toCsv(rows: (string | number | null | undefined)[][]) {
   return rows
     .map((r) =>
       r
         .map((v) => {
           let s = v === null || v === undefined ? "" : String(v);
-          if (/^[=+\-@]/.test(s)) s = "'" + s;
+          // Real numbers (including negatives such as a change of -3) stay numbers; only text is neutralised.
+          if (typeof v !== "number" && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
           return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
         })
         .join(","),

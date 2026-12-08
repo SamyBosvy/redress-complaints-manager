@@ -73,10 +73,10 @@ export function buildKur(year: number, complaints: readonly KurComplaint[], adr:
 export function kurProblems(r: KurReport, input: KurInput): string[] {
   const p: string[] = [];
   if (!/^\d{8}$/.test(input.licence.trim())) p.push('Enter the 8-digit licence number from the AFM information request.');
-  for (const g of CUSTOMER_GROUPS) {
-    if (!Number.isInteger(input.customers[g]) || (input.customers[g] ?? -1) < 0) p.push(`Enter the number of customers for ${g.replaceAll('_', ' ')} (0 if none).`);
-    if (!Number.isInteger(input.newCustomers[g]) || (input.newCustomers[g] ?? -1) < 0) p.push(`Enter the number of new customers for ${g.replaceAll('_', ' ')} (0 if none).`);
-  }
+  const missing = (v: KurInput['customers']) => CUSTOMER_GROUPS.filter(g => !Number.isInteger(v[g]) || (v[g] ?? -1) < 0).map(g => g.replaceAll('_', ' '));
+  const m1 = missing(input.customers), m2 = missing(input.newCustomers);
+  if (m1.length) p.push(`Enter the number of customers (0 if none) for: ${m1.join(', ')}.`);
+  if (m2.length) p.push(`Enter the number of new customers (0 if none) for: ${m2.join(', ')}.`);
   if (r.rows.length === 0 && !input.explanation.trim()) p.push('No complaints to report: explain why in Toelichting (required by the AFM).');
   if (r.needsOtherExplanation && !input.otherExplanation.trim()) p.push('Some complaints use "Onbekend" product or "Overig" cause: explain them in ToelichtingOverig.');
   if (input.explanation.length > 500 || input.otherExplanation.length > 500) p.push('Each explanation can be at most 500 characters.');

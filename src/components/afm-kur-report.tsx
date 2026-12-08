@@ -10,7 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { AccessibleField } from './accessible-field';
 
 const LABELS: Record<CustomerGroup, string> = { Betalen: 'Payments (Betalen)', Sparen: 'Savings (Sparen)', Lenen: 'Lending (Lenen)', Hypothecair_krediet: 'Mortgages', Beleggingsproducten: 'Investments', Verzekeringen: 'Insurance', Pensioenen: 'Pensions' };
-const zeroes = () => Object.fromEntries(CUSTOMER_GROUPS.map(g => [g, null])) as Record<CustomerGroup, number | null>;
+// A payment or e-money firm usually has customers only in Betalen: that one is left blank to fill in, the rest start at 0.
+const zeroes = () => Object.fromEntries(CUSTOMER_GROUPS.map(g => [g, g === 'Betalen' ? null : 0])) as Record<CustomerGroup, number | null>;
 
 /** Reports: the AFM "Klachtenuitvraag Retail" XML file (KUR taxonomy), for firms with a Dutch licence. */
 export function AfmKurReport({ orgId, zone, licenceHint }: { orgId: string; zone: string; licenceHint: string | null | undefined }) {

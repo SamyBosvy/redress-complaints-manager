@@ -49,7 +49,7 @@ describe('AFM KUR export', () => {
   it('lists what blocks a valid file', () => {
     const r = buildKur(2023, [], [], 'UTC');
     expect(r.doorlooptijd).toBe(-1);
-    expect(kurProblems(r, { ...input, licence: '123', customers: { ...all, Sparen: null } })).toEqual(['Enter the 8-digit licence number from the AFM information request.', 'Enter the number of customers for Sparen (0 if none).', 'No complaints to report: explain why in Toelichting (required by the AFM).']);
+    expect(kurProblems(r, { ...input, licence: '123', customers: { ...all, Sparen: null } })).toEqual(['Enter the 8-digit licence number from the AFM information request.', 'Enter the number of customers (0 if none) for: Sparen.', 'No complaints to report: explain why in Toelichting (required by the AFM).']);
   });
   it('produces XML that validates against the AFM schema', () => {
     const r = buildKur(2023, [c({ id: 'a', reference: 'A' }), c({ id: 'b', reference: 'B', closed_at: '2023-04-01T10:00:00Z', category: 'account_blocked_or_closed', product: 'other' })], [], 'Europe/Amsterdam');

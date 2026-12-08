@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detectSetup, firmMainLanguage, qaReviewed, setupProgress, setupRole, setupHidden, saveSetupHidden, setupCompletion, setupKey, TEST_COMPLAINT, type SetupEvidence, type SetupStorage, type SetupId } from './onboarding';
+import { detectSetup, firmMainLanguage, qaReviewed, setupProgress, setupRole, setupHidden, saveSetupHidden, setupCompletion, setupKey, setupExpanded, saveSetupExpanded, TEST_COMPLAINT, type SetupEvidence, type SetupStorage, type SetupId } from './onboarding';
 
 const date='2026-11-17T00:00:00Z';
 const audit={actor:'user',table_name:'organisations',created_at:date,before:{qa_required:true,qa_sample_pct:10},after:{qa_required:false,qa_sample_pct:10},action:'update'};
@@ -33,5 +33,6 @@ describe('user/org dismissal',()=>{
  function storage():SetupStorage{const m=new Map<string,string>();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>{m.set(k,v);},removeItem:k=>{m.delete(k);}};}
  it('hides and restores independently per user and org',()=>{const s=storage();expect(saveSetupHidden(s,'u','o',true)).toBe(true);expect(setupHidden(s,'u','o')).toBe(true);expect(setupHidden(s,'other','o')).toBe(false);expect(setupHidden(s,'u','other')).toBe(false);expect(saveSetupHidden(s,'u','o',false)).toBe(true);expect(setupHidden(s,'u','o')).toBe(false);expect(setupKey('u','o')).not.toBe(setupKey('o','u'));});
  it('keeps showing if reading or writing storage fails and does not throw on restore',()=>{const s:SetupStorage={getItem:()=>{throw Error('blocked');},setItem:()=>{throw Error('blocked');},removeItem:()=>{throw Error('blocked');}};expect(setupHidden(s,'u','o')).toBe(false);expect(saveSetupHidden(s,'u','o',true)).toBe(false);expect(saveSetupHidden(s,'u','o',false)).toBe(false);expect(setupCompletion(s,'u','o')).toBe(false);});
+ it('starts slim and remembers the open list per user and org',()=>{const s=storage();expect(setupExpanded(s,'u','o')).toBe(false);expect(saveSetupExpanded(s,'u','o',true)).toBe(true);expect(setupExpanded(s,'u','o')).toBe(true);expect(setupExpanded(s,'u','other')).toBe(false);expect(setupHidden(s,'u','o')).toBe(false);saveSetupExpanded(s,'u','o',false);expect(setupExpanded(s,'u','o')).toBe(false);});
  it('announces completion once per user and org',()=>{const s=storage();expect(setupCompletion(s,'u','o')).toBe(true);expect(setupCompletion(s,'u','o')).toBe(false);expect(setupCompletion(s,'u','other')).toBe(true);});
 });

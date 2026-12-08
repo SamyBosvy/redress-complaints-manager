@@ -53,5 +53,8 @@ export type SetupStorage=Pick<Storage,'getItem'|'setItem'|'removeItem'>;
 export const setupKey=(user:string,org:string)=>`redress-setup:${user}:${org}`;
 export function setupHidden(storage:SetupStorage,user:string,org:string){try{return storage.getItem(setupKey(user,org))==='hidden';}catch{return false;}}
 export function saveSetupHidden(storage:SetupStorage,user:string,org:string,hidden:boolean){try{if(hidden)storage.setItem(setupKey(user,org),'hidden');else storage.removeItem(setupKey(user,org));return true;}catch{return false;}}
+/** The full step list is open (true) or the slim one-line bar is shown (default). */
+export function setupExpanded(storage:SetupStorage,user:string,org:string){try{return storage.getItem(setupKey(user,org)+':open')==='yes';}catch{return false;}}
+export function saveSetupExpanded(storage:SetupStorage,user:string,org:string,open:boolean){try{if(open)storage.setItem(setupKey(user,org)+':open','yes');else storage.removeItem(setupKey(user,org)+':open');return true;}catch{return false;}}
 export function setupCompletion(storage:SetupStorage,user:string,org:string){try{const key=setupKey(user,org)+':complete';if(storage.getItem(key)==='yes')return false;storage.setItem(key,'yes');return true;}catch{return false;}}
 export const TEST_COMPLAINT={complainant_name:'TEST — Onboarding customer',customer_ref:'TEST-ONBOARDING',summary:'TEST COMPLAINT — Setup check only. Not a real customer complaint.'};

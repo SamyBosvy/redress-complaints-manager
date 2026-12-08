@@ -10,10 +10,10 @@ import { toCsv } from './csv';
 
 export const AI_MODEL = 'openai/gpt-6-astra';
 export type AiActivity = Database['public']['Tables']['ai_activity']['Row'];
-export type AiFeature = 'triage_assessment' | 'reply_draft' | 'human_review';
+export type AiFeature = 'triage_assessment' | 'reply_draft' | 'letter_check' | 'human_review';
 export type AiStatus = 'ok' | 'error' | 'disabled' | 'demo_cap' | 'recorded';
 
-export const FEATURES: Record<AiFeature, string> = { triage_assessment: 'Triage assessment', reply_draft: 'Reply draft', human_review: 'Staff decision' };
+export const FEATURES: Record<AiFeature, string> = { triage_assessment: 'Triage assessment', reply_draft: 'Reply draft', letter_check: 'Letter check', human_review: 'Staff decision' };
 export const STATUSES: Record<AiStatus, string> = { ok: 'Completed', error: 'Failed (keyword rules used)', disabled: 'Not run (AI switched off)', demo_cap: 'Not run (demo allowance used)', recorded: 'Recorded' };
 export const canSeeAiActivity = (role: string | null | undefined) => role === 'org_admin' || role === 'complaints_manager' || role === 'read_only';
 
@@ -30,6 +30,12 @@ export const AI_REGISTER = [
     purpose: 'Drafts a reply to an ordinary query (never a complaint, never a vulnerable customer).',
     sent: 'The same redacted message, its language and the firm\'s name.',
     limits: 'Nothing is sent automatically. Staff edit and send it themselves. The draft may not promise money, dates or outcomes and marks facts to check as [CHECK: …].',
+  },
+  {
+    feature: 'Letter check',
+    purpose: 'Reads a letter before it is sent: unanswered points, contradictions with the recorded outcome or amounts, jargon, tone and unsupported promises.',
+    sent: 'The letter, the complaint summary and what the customer wants, with the customer\'s name and identifiers replaced by placeholders; the recorded outcome and amounts.',
+    limits: 'Advisory only. It never changes, blocks or sends a letter; the legal content checks (deadlines, ombudsman wording) stay rule-based. Run by the handler on request.',
   },
 ] as const;
 
@@ -57,6 +63,7 @@ export function describeResult(row: Pick<AiActivity, 'feature' | 'status' | 'res
     return `Staff ${decision}; AI said ${ai}${r['agreed'] === true ? ' (agreed)' : r['agreed'] === false ? ' (overruled)' : ''}${kept.length ? ` · ${kept.join(', ')}` : ''}`;
   }
   if (row.status !== 'ok') return STATUSES[row.status as AiStatus] ?? row.status;
+  if (row.feature === 'letter_check') return Number(r['fix'] ?? 0) + Number(r['consider'] ?? 0) === 0 ? 'No findings' : `${r['fix'] ?? 0} to fix, ${r['consider'] ?? 0} to consider`;
   if (row.feature === 'reply_draft') return `${r['chars'] ?? '?'} characters, ${r['checks'] ?? 0} [CHECK] gap${r['checks'] === 1 ? '' : 's'}`;
   const verdict = { complaint: 'Complaint', not_complaint: 'Not a complaint', unsure: 'Unsure' }[String(r['verdict'])] ?? String(r['verdict'] ?? '');
   const parts = [`${verdict} (${Math.round(Number(r['confidence'] ?? 0) * 100)}%)`];
@@ -87,8 +94,8 @@ export function summariseActivity(rows: readonly Pick<AiActivity, 'feature' | 's
 
 export function activityCsv(rows: readonly AiActivity[], nameOf: (id: string | null) => string): string {
   return toCsv([
-    ['Occurred at (UTC)', 'Feature', 'Person', 'Status', 'Result', 'Model', 'Prompt SHA-256', 'Input SHA-256', 'Input characters', 'Redactions', 'Duration (ms)', 'Triage id', 'Log id'],
-    ...rows.map(r => [r.occurred_at, FEATURES[r.feature as AiFeature] ?? r.feature, nameOf(r.user_id), STATUSES[r.status as AiStatus] ?? r.status, describeResult(r), r.model ?? '', r.prompt_sha256 ?? '', r.input_sha256 ?? '', r.input_chars ?? '', r.redactions ?? '', r.duration_ms ?? '', r.triage_id ?? '', r.id]),
+    ['Occurred at (UTC)', 'Feature', 'Person', 'Status', 'Result', 'Model', 'Prompt SHA-256', 'Input SHA-256', 'Input characters', 'Redactions', 'Duration (ms)', 'Triage id', 'Complaint id', 'Log id'],
+    ...rows.map(r => [r.occurred_at, FEATURES[r.feature as AiFeature] ?? r.feature, nameOf(r.user_id), STATUSES[r.status as AiStatus] ?? r.status, describeResult(r), r.model ?? '', r.prompt_sha256 ?? '', r.input_sha256 ?? '', r.input_chars ?? '', r.redactions ?? '', r.duration_ms ?? '', r.triage_id ?? '', r.complaint_id ?? '', r.id]),
   ]);
 }
 

@@ -26,7 +26,7 @@ describe('AI activity helpers', () => {
     expect(summariseActivity([]).agreementRate).toBeNull();
   });
   it('CSV is formula-safe and has a header', () => {
-    const csv = activityCsv([{ id: 'l1', org_id: 'o', occurred_at: '2026-12-08T10:00:00Z', user_id: 'u', feature: 'reply_draft', triage_id: 't', model: 'm', prompt_sha256: null, input_sha256: null, input_chars: 10, redactions: 0, status: 'ok', duration_ms: 900, result: { chars: 10, checks: 0 } }], () => '=Evil');
+    const csv = activityCsv([{ id: 'l1', org_id: 'o', occurred_at: '2026-12-08T10:00:00Z', user_id: 'u', feature: 'reply_draft', triage_id: 't', complaint_id: null, model: 'm', prompt_sha256: null, input_sha256: null, input_chars: 10, redactions: 0, status: 'ok', duration_ms: 900, result: { chars: 10, checks: 0 } }], () => '=Evil');
     expect(csv.split('\n')[0]).toContain('Prompt SHA-256');
     expect(csv).not.toMatch(/,=Evil/);
   });

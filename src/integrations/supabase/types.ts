@@ -296,6 +296,7 @@ export type Database = {
       }
       ai_activity: {
         Row: {
+          complaint_id: string | null
           duration_ms: number | null
           feature: string
           id: string
@@ -312,6 +313,7 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          complaint_id?: string | null
           duration_ms?: number | null
           feature: string
           id?: string
@@ -328,6 +330,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          complaint_id?: string | null
           duration_ms?: number | null
           feature?: string
           id?: string

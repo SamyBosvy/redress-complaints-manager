@@ -29,6 +29,8 @@ import { DUTY_OUTCOMES, isDutyOutcome } from '@/lib/consumer-duty';
 import { CustomerPortal, createPortalLink } from '@/components/customer-portal';
 import { PaymentDisputes } from '@/components/payment-disputes';
 import { CaseRestriction, RestrictedBadge } from '@/components/case-restriction';
+import { LetterCheck } from '@/components/letter-check';
+import { canCheckLetter } from '@/lib/letter-check';
 import { firmDate } from '@/lib/reopening';
 import { CaseClockPause } from '@/components/case-clock-pause';
 import { nextStatuses, transitionRequirement, workflowError } from '@/lib/workflow';
@@ -108,7 +110,7 @@ export const Route = createFileRoute("/_authenticated/app/c/$id")({
 });
 
 type Patch = Database["public"]["Tables"]["complaints"]["Update"];
-type Detail = { restricted?: boolean; user?: string; dispute?: string; change?: string; state?: string; refund_due?: string; refunded_on?: string; paused_days?: number; final?: string; accepted_at?: string; note?: string; window_ends?: string; changes?: Record<string,{old:unknown;new:unknown}>; channel?: string; before?: any; after?: any; reason?: string; template?: string; custom_type_id?: string; custom_type_name?: string; text?: string; comment?: string; path?: string; name?: string };
+type Detail = { letter?: string; fix?: number; consider?: number; restricted?: boolean; user?: string; dispute?: string; change?: string; state?: string; refund_due?: string; refunded_on?: string; paused_days?: number; final?: string; accepted_at?: string; note?: string; window_ends?: string; changes?: Record<string,{old:unknown;new:unknown}>; channel?: string; before?: any; after?: any; reason?: string; template?: string; custom_type_id?: string; custom_type_name?: string; text?: string; comment?: string; path?: string; name?: string };
 
 const OUTCOMES = { upheld: "Upheld", partially_upheld: "Partially upheld", not_upheld: "Not upheld", withdrawn: "Withdrawn" } as const;
 
@@ -309,6 +311,7 @@ function EventLine({ e, types, nameOf, letterId, onLetter }: { e: Ev; types: Cus
     case "portal_link_created": return <p>Customer link created.</p>;
     case "payment_dispute": return <p>{d.dispute === "chargeback" ? `Chargeback ${d.change === "insert" ? "recorded" : "updated"}: ${String(d.state ?? "")}` : `Unauthorised payment ${d.change === "insert" ? "recorded" : "updated"}: ${d.state === "refunded" ? `refunded ${d.refunded_on ? formatDate(d.refunded_on) : ""}` : d.state === "withheld" ? "refund withheld, suspected fraud reported" : `refund due by ${d.refund_due ? formatDate(d.refund_due) : ""}`}`}</p>;
     case "portal_links_revoked": return <p>Customer links turned off.</p>;
+    case "ai_letter_check": return <p>AI letter check{d.letter ? ` (${String(d.letter).replaceAll("_", " ")})` : ""}: {Number(d.fix ?? 0) + Number(d.consider ?? 0) === 0 ? "no findings" : `${d.fix ?? 0} to fix, ${d.consider ?? 0} to consider`}.</p>;
     case "restriction": return <p className="whitespace-pre-wrap break-words">{d.restricted ? "Access restricted to named people" : "Restriction removed"}{d.reason ? `: ${d.reason}` : ""}</p>;
     case "case_access": return <p className="whitespace-pre-wrap break-words">{d.change === "granted" ? `Access given to ${nameOf(d.user ?? null)}${d.reason ? `: ${d.reason}` : ""}` : `Access removed for ${nameOf(d.user ?? null)}`}</p>;
     case "clock_resumed": return <p>Clock resumed after {d.paused_days} {d.paused_days === 1 ? 'day' : 'days'}: final response now due {formatDay(d.final)}</p>;
@@ -498,6 +501,7 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
           {adrScheme(adr?.adr_name) === "fos" && isFinal(kind) && <p className="text-sm text-warning">Enclose the Financial Ombudsman Service consumer leaflet with this final response.</p>}
           <Input aria-label="Letter subject" value={subject} onChange={(e) => setSubject(e.target.value)} />
           <Textarea aria-label="Letter body" rows={14} value={body} onChange={(e) => setBody(e.target.value)} />
+          {m.org?.copilot_enabled && c.id && canCheckLetter(m.role, m.user.id, c.assigned_to) && <LetterCheck orgId={orgId} caseId={c.id} kind={(kind === "custom" ? (customType?.name ?? "custom") : kind).slice(0, 40)} language={lang} subject={subject} body={body} />}
           {m.org && (letterFooter(m.org, lang).length
             ? <p className="whitespace-pre-wrap border-t pt-2 text-xs text-muted-foreground"><span className="font-medium">Footer on the PDF and copied text:</span>{"\n"}{letterFooter(m.org, lang).join("\n")}</p>
             : <p className="text-sm text-warning">No firm identity footer: an Org Admin can add the registered office, company number, regulator and reference in Settings → Organisation.</p>)}

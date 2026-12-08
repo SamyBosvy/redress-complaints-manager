@@ -12,9 +12,14 @@ export async function demoAiBlocked(user: Client, admin: Client, orgId: string, 
   if (demoError) return true;
   if (demo !== true) return false;
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-  let query = admin.from('complaint_triage').select('id', { count: 'exact', head: true }).eq('org_id', orgId);
-  query = kind === 'assess' ? query.gte('created_at', since).in('ai_status', ['ok', 'error']) : query.gte('reply_drafted_at', since);
-  const { count, error } = await query;
+  let count: number | null; let error: unknown;
+  if (kind === 'check') {
+    ({ count, error } = await admin.from('ai_activity').select('id', { count: 'exact', head: true }).eq('org_id', orgId).eq('feature', 'letter_check').in('status', ['ok', 'error']).gte('occurred_at', since));
+  } else {
+    let query = admin.from('complaint_triage').select('id', { count: 'exact', head: true }).eq('org_id', orgId);
+    query = kind === 'assess' ? query.gte('created_at', since).in('ai_status', ['ok', 'error']) : query.gte('reply_drafted_at', since);
+    ({ count, error } = await query);
+  }
   if (error) return true;
   return (count ?? 0) >= DEMO_AI_DAILY[kind];
 }

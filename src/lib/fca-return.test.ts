@@ -26,7 +26,7 @@ describe('FCA COM001 return', () => {
     const [h1] = fcaPeriods('2027-09-15', GB).slice(-1);
     const input = {
       rows: [
-        row({ id: 'a', outcome: 'upheld', status: 'closed', closed_at: '2027-03-01T10:00:00Z', redress_amount: 25, redress_currency: 'GBP', goodwill_amount: 10, goodwill_currency: 'GBP', vulnerable: true }),
+        row({ id: 'a', outcome: 'upheld', status: 'closed', closed_at: '2027-03-01T10:00:00Z', redress_amount: 25, redress_currency: 'GBP', goodwill_amount: 10, goodwill_currency: 'GBP', vulnerable: true, vulnerability_failure: true }),
         row({ id: 'b', outcome: 'partially_upheld', status: 'final_response_sent', redress_amount: 40, redress_currency: 'EUR' }),
         row({ id: 'c', outcome: 'not_upheld', status: 'closed', received_at: '2026-12-10T10:00:00Z', closed_at: '2027-01-20T10:00:00Z', product: 'direct_debit', category: 'refund_or_chargeback' }),
         row({ id: 'd', regulated: false }),
@@ -39,7 +39,7 @@ describe('FCA COM001 return', () => {
     const r = buildFcaReturn(input, h1!, 'Europe/London');
     expect([r.outstandingAtStart, r.opened, r.closed, r.upheld, r.fos]).toEqual([1, 2, 3, 2, 1]);
     expect(r.redress).toEqual({ total: 35, highest: 35, upheldTotal: 35, notUpheldTotal: 0, otherCurrencies: ['EUR'] });
-    expect(r.vulnerability).toEqual({ opened: 1, closed: 1 });
+    expect(r.vulnerability).toEqual({ opened: 1, closed: 1, failureOpened: 1, failureClosed: 1 });
     expect(r.excludedUnregulated).toBe(1);
     expect(r.timeliness.find(t => t.bucket === 'Within 3 business days')?.count).toBe(1);
     expect(r.services.find(s => s.label === 'Direct debits')).toEqual({ label: 'Direct debits', opened: 0, closed: 1, upheld: 0, fos: 1 });

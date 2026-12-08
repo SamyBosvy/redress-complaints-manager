@@ -16,10 +16,10 @@ export type ReportRow = Pick<
   | "assigned_to" | "vulnerable" | "outcome" | "redress_amount" | "redress_currency"
   | "goodwill_amount" | "goodwill_currency" | "root_cause_category" | "received_at" | "closed_at"
   | "final_due" | "extended_due" | "holding_sent_at"
-> & { regulated?: boolean | null | undefined; root_cause_id?: string | null | undefined; ack_due?: string | null; acknowledged_at?: string | null; holding_letters?: string[]; support_adjustments?: string[]|null };
+> & { regulated?: boolean | null | undefined; vulnerability_failure?: boolean | null | undefined; root_cause_id?: string | null | undefined; ack_due?: string | null; acknowledged_at?: string | null; holding_letters?: string[]; support_adjustments?: string[]|null };
 
 const COLS =
-  "id, reference, status, category, product, country_code, channel, assigned_to, vulnerable, outcome, redress_amount, redress_currency, goodwill_amount, goodwill_currency, root_cause_category, root_cause_id, received_at, closed_at, final_due, extended_due, holding_sent_at, ack_due, regulated";
+  "id, reference, status, category, product, country_code, channel, assigned_to, vulnerable, outcome, redress_amount, redress_currency, goodwill_amount, goodwill_currency, root_cause_category, root_cause_id, received_at, closed_at, final_due, extended_due, holding_sent_at, ack_due, regulated, vulnerability_failure";
 
 export const reportQuery = (orgId: string, from: string, to: string) =>
   queryOptions({
@@ -266,7 +266,7 @@ export function regulatoryReport(all: ReportRow[], range: PeriodRange, holidays:
     { label: 'ADR decisions', value: adrMetrics(adr, range).decided.length },
     { label: 'ADR overturn rate', value: adrMetrics(adr, range).overturnRate, unit: '%' },
   ];
-  summary.push({label:'Complaints with support needs',value:rows.filter(r=>r.vulnerable).length});
+  summary.push({label:'Complaints with support needs',value:rows.filter(r=>r.vulnerable).length},{label:'About our handling of vulnerability',value:rows.filter(r=>r.vulnerability_failure).length});
   summary.push({label:'Regulated complaints',value:rows.filter(r=>r.regulated!==false).length},{label:'Unregulated complaints',value:rows.filter(r=>r.regulated===false).length});
   const payment = (kind: 'redress' | 'goodwill') => paidByCurrency(resolved.map(r => ({ ...r, ...(kind === 'redress' ? { goodwill_amount: null } : { redress_amount: null }) })));
   for (const kind of ['redress', 'goodwill'] as const) for (const [currency, value] of Object.entries(payment(kind))) summary.push({ label: `${kind === 'redress' ? 'Redress' : 'Goodwill'} paid — ${currency}`, value, unit: currency });

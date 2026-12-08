@@ -8,7 +8,7 @@ import { firmDate } from './reopening';
 
 export type FcaRow = {
   id: string; reference: string | null; received_at: string; closed_at: string | null; status: string;
-  product: string; category: string; outcome: string | null; vulnerable: boolean; regulated: boolean;
+  product: string; category: string; outcome: string | null; vulnerable: boolean; vulnerability_failure?: boolean | null; regulated: boolean;
   redress_amount: number | null; redress_currency: string | null; goodwill_amount: number | null; goodwill_currency: string | null;
 };
 export type FcaInput = { rows: FcaRow[]; finals: { complaint_id: string; sent_at: string }[]; adr: { complaint_id: string; escalated_on: string }[]; holidays: string[] };
@@ -67,7 +67,7 @@ export type FcaReturn = {
   services: { label: string; opened: number; closed: number; upheld: number; fos: number }[];
   focus: { label: string; opened: number; closed: number; upheld: number; fos: number }[];
   redress: { total: number; highest: number; upheldTotal: number; notUpheldTotal: number; otherCurrencies: string[] };
-  vulnerability: { opened: number; closed: number };
+  vulnerability: { opened: number; closed: number; failureOpened: number; failureClosed: number };
   excludedUnregulated: number;
 };
 /** UK complaints only (country GB), regulated only. "Closed" = first final response sent, or closure (withdrawn). Upheld includes partially upheld. */
@@ -101,7 +101,7 @@ export function buildFcaReturn(input: FcaInput, period: FcaPeriod, zone: string)
     services: group(r => FCA_SERVICES[r.product] ?? 'Other payment services', [...new Set(Object.values(FCA_SERVICES))]),
     focus: group(r => FCA_FOCUS[r.category] ?? 'Other', [...new Set(Object.values(FCA_FOCUS))]),
     redress: { total, highest: cents(Math.max(0, ...closed.map(money))), upheldTotal: cents(upheld.reduce((s, r) => s + money(r), 0)), notUpheldTotal: cents(closed.filter(r => !isUpheld(r)).reduce((s, r) => s + money(r), 0)), otherCurrencies },
-    vulnerability: { opened: opened.filter(r => r.vulnerable).length, closed: closed.filter(r => r.vulnerable).length },
+    vulnerability: { opened: opened.filter(r => r.vulnerable).length, closed: closed.filter(r => r.vulnerable).length, failureOpened: opened.filter(r => r.vulnerability_failure).length, failureClosed: closed.filter(r => r.vulnerability_failure).length },
     excludedUnregulated: all.length - rows.length,
   };
   ret.nil = ret.opened === 0 && ret.closed === 0 && ret.outstandingAtStart === 0 && total === 0;
@@ -115,7 +115,7 @@ export function fcaCsvRows(r: FcaReturn, firm: string): (string | number)[][] {
     ['Nil return', r.nil ? 'Yes' : 'No'], [],
     ['General'], ['Complaints outstanding at period start', r.outstandingAtStart], ['Complaints opened', r.opened], ['Complaints closed', r.closed], ['Complaints upheld (incl. partially)', r.upheld], ['Escalated to the Financial Ombudsman Service', r.fos],
     ['Total redress paid (GBP)', r.redress.total], ['Highest redress paid (GBP)', r.redress.highest], ['Redress paid on upheld complaints (GBP)', r.redress.upheldTotal], ['Redress paid on complaints not upheld (GBP)', r.redress.notUpheldTotal],
-    ['Opened by consumers identified as vulnerable', r.vulnerability.opened], ['Closed for consumers identified as vulnerable', r.vulnerability.closed], ['Failure to respond to vulnerability (opened / closed)', 'Not recorded yet'], [],
+    ['Opened by consumers identified as vulnerable', r.vulnerability.opened], ['Closed for consumers identified as vulnerable', r.vulnerability.closed], ['Opened: failure to consider or respond to vulnerability', r.vulnerability.failureOpened], ['Closed: failure to consider or respond to vulnerability', r.vulnerability.failureClosed], [],
     ['Closed — timeliness'], ...r.timeliness.map(t => [t.bucket, t.count]), [],
     ['By service', 'Opened', 'Closed', 'Upheld', 'Escalated to FOS'], ...r.services.map(s => [s.label, s.opened, s.closed, s.upheld, s.fos]), [],
     ['By complaint focus', 'Opened', 'Closed', 'Upheld', 'Escalated to FOS'], ...r.focus.map(s => [s.label, s.opened, s.closed, s.upheld, s.fos]), [],
@@ -131,7 +131,7 @@ export const fcaReturnQuery = (orgId: string) => queryOptions({
   queryKey: ['fca-return', orgId],
   queryFn: async (): Promise<FcaInput> => {
     const page = async <T,>(fetch: (offset: number) => PromiseLike<{ data: T[] | null; error: unknown }>) => { const out: T[] = []; for (let o = 0; ; o += 500) { const { data, error } = await fetch(o); if (error) throw error; out.push(...(data ?? [])); if ((data?.length ?? 0) < 500) break; } return out; };
-    const rows = await page<FcaRow>(o => supabase.from('complaints').select('id,reference,received_at,closed_at,status,product,category,outcome,vulnerable,regulated,redress_amount,redress_currency,goodwill_amount,goodwill_currency').eq('org_id', orgId).eq('country_code', 'GB').order('id').range(o, o + 499) as never);
+    const rows = await page<FcaRow>(o => supabase.from('complaints').select('id,reference,received_at,closed_at,status,product,category,outcome,vulnerable,vulnerability_failure,regulated,redress_amount,redress_currency,goodwill_amount,goodwill_currency').eq('org_id', orgId).eq('country_code', 'GB').order('id').range(o, o + 499) as never);
     const ids = rows.map(r => r.id);
     const [finals, adr, holidays] = await Promise.all([
       ids.length ? page<{ complaint_id: string; sent_at: string }>(o => supabase.from('letters').select('complaint_id,sent_at').eq('org_id', orgId).eq('status', 'sent').in('kind', ['final_upheld', 'final_partially_upheld', 'final_not_upheld']).in('complaint_id', ids).order('id').range(o, o + 499) as never) : [],

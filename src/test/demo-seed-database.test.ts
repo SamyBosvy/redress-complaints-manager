@@ -46,6 +46,24 @@ describe('demo seed (0047)',()=>{
     await db.exec(sql);await db.exec(sql);
     expect((await db.query<{n:number}>("SELECT count(*)::int n FROM regexp_matches(pg_get_functiondef('public.demo_seed()'::regprocedure),'Financial Ombudsman Service','g')")).rows[0]!.n).toBe(1);
   });
+  it('records complaints about how the firm handled vulnerability, only through Edit details (0068)',async()=>{
+    expect((await db.query<{n:string}>("SELECT complainant_name n FROM public.complaints WHERE org_id=$1 AND vulnerability_failure",[org])).rows).toEqual([{n:'Lotte Bakker'}]);
+    const c=await one<{id:string}>("SELECT id FROM public.complaints WHERE org_id=$1 AND complainant_name='Lotte Bakker'",[org]);
+    expect((await one<{n:number}>("SELECT count(*)::int n FROM public.complaint_events WHERE complaint_id=$1 AND kind='details_edited' AND detail->'changes' ? 'vulnerability_failure'",[c.id])).n).toBe(1);
+    const lead=(await one<{id:string}>("SELECT id FROM auth.users WHERE email='manager@demo.test'")).id;
+    await db.exec('BEGIN');
+    try{
+      await db.query("SELECT set_config('request.jwt.claims',$1,true)",[JSON.stringify({sub:lead,role:'authenticated'})]);
+      await db.exec('SAVEPOINT a');
+      await expect(db.query('UPDATE public.complaints SET vulnerability_failure=false WHERE id=$1',[c.id])).rejects.toThrow(/Edit details/);
+      await db.exec('ROLLBACK TO SAVEPOINT a');
+      await db.query("SELECT public.edit_complaint_details($1,$2,'{\"vulnerability_failure\": false}'::jsonb,'Reviewed: the delay was not about her needs.')",[org,c.id]);
+      expect(await one('SELECT vulnerability_failure f FROM public.complaints WHERE id=$1',[c.id])).toEqual({f:false});
+    }finally{await db.exec('ROLLBACK');}
+    const sql=readFileSync(resolve(__dirname,'../../drizzle/migrations/0068_vulnerability_failure.sql'),'utf8');
+    await db.exec(sql);await db.exec(sql);
+    expect((await db.query<{n:number}>("SELECT count(*)::int n FROM regexp_matches(pg_get_functiondef('public.edit_complaint_details(uuid,uuid,jsonb,text)'::regprocedure),'vulnerability_failure','g')")).rows[0]!.n).toBe(3);
+  });
   it('always has two overdue acknowledgements, whatever the weekday (0055)',async()=>{
     expect((await one<{n:number}>("SELECT count(*)::int n FROM public.complaints WHERE org_id=$1 AND status='received' AND ack_due<public.firm_date(org_id,now())",[org])).n).toBe(2);
   });

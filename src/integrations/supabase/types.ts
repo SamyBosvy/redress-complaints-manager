@@ -731,6 +731,7 @@ export type Database = {
           summary: string
           updated_at: string
           vulnerable: boolean
+          vulnerability_failure: boolean
           vulnerable_note: string | null
           withdrawal_reason: string | null
         }
@@ -785,6 +786,7 @@ export type Database = {
           summary: string
           updated_at?: string
           vulnerable?: boolean
+          vulnerability_failure?: boolean
           vulnerable_note?: string | null
           withdrawal_reason?: string | null
         }
@@ -838,6 +840,7 @@ export type Database = {
           summary?: string
           updated_at?: string
           vulnerable?: boolean
+          vulnerability_failure?: boolean
           vulnerable_note?: string | null
           withdrawal_reason?: string | null
         }

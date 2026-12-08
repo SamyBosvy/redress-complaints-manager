@@ -60,7 +60,7 @@ const caseQuery = (id: string) =>
     queryFn: async () => {
       const c = await supabase.from("complaint_queue").select("*").eq("id", id).single();
       if (c.error) throw c.error;
-      const {data:privacy,error:privacyError}=await supabase.from('complaints').select('privacy_processing,withdrawal_reason,redress_none,goodwill_none,adr_rights_given,root_cause_id,regulated,complainant_type,unregulated_reason,unregulated_note').eq('org_id',c.data.org_id ?? '').eq('id',id).single();
+      const {data:privacy,error:privacyError}=await supabase.from('complaints').select('privacy_processing,withdrawal_reason,redress_none,goodwill_none,adr_rights_given,root_cause_id,regulated,complainant_type,unregulated_reason,unregulated_note,vulnerability_failure').eq('org_id',c.data.org_id ?? '').eq('id',id).single();
       if(privacyError)throw privacyError;
       let noticeReceipt: {privacy_notice_language: string | null} | null = null;
       if (c.data.channel === 'web_form' && c.data.org_id) {
@@ -204,6 +204,7 @@ function CaseView() {
               <Item k="Language" v={LANGUAGES[c.language as keyof typeof LANGUAGES] ?? c.language} />
               {noticeReceipt && <Item k="Privacy notice acknowledged" v={noticeReceipt.privacy_notice_language ? (LANGUAGES[noticeReceipt.privacy_notice_language as keyof typeof LANGUAGES] ?? noticeReceipt.privacy_notice_language) : 'Default notice (language unspecified)'} />}
               <Item k="Vulnerable" v={c.vulnerable ? "Yes" : "No"} />
+              <Item k="About our handling of vulnerability" v={c.vulnerability_failure ? "Yes" : "No"} />
             </dl>
             <h3 className="mt-5 text-xs font-medium uppercase tracking-wide text-muted-foreground">Summary</h3>
             <p className="mt-1 whitespace-pre-wrap text-sm">{c.summary}</p>

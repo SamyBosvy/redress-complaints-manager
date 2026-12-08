@@ -52,6 +52,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DeadlineClock } from "@/components/deadline-clock";
 import { DeadlineStrip } from "@/components/deadline-strip";
+import { letterDate } from "@/lib/letters";
 import { eligibleHandler } from "@/lib/settings";
 import { openPausesQuery } from "@/lib/clock-pauses";
 import { StatusPill } from "@/components/status-pill";
@@ -466,7 +467,7 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
       if (!m.org) return;
       const { letterPdf } = await import('@/lib/letter-pdf');
       const font = await loadPdfFont();
-      letterPdf({ firm: m.org.legal_name, address: m.org.firm_address, date: formatDate(new Date().toISOString()), subject, body, footer: letterFooter(m.org, lang) }, font).save(`${c.reference}-${kind === 'custom' ? (customType?.name ?? 'custom').replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase() : kind}.pdf`);
+      letterPdf({ firm: m.org.legal_name, address: m.org.firm_address, date: letterDate(new Date().toISOString(), lang), subject, body, footer: letterFooter(m.org, lang) }, font).save(`${c.reference}-${kind === 'custom' ? (customType?.name ?? 'custom').replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase() : kind}.pdf`);
     } catch (error) { toast.error(error instanceof Error ? error.message : 'Could not generate PDF.'); }
   }
 

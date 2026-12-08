@@ -32,7 +32,9 @@ export function regulatoryStatement(firm: FirmIdentity, language?: string | null
 /** Footer lines: identity line (name, registered office, company number) then the regulatory statement. */
 export function letterFooter(firm: FirmIdentity, language?: string | null): string[] {
   const w = words(language), name = clean(firm.legal_name), office = clean(firm.registered_office), number = clean(firm.company_number);
-  const identity = [name, office && `${w.office}: ${office}`, number && `${w.number}: ${number}`].filter(Boolean).join('. ');
+  // French typography puts a space before the colon.
+  const colon = language === 'fr' ? ' : ' : ': ';
+  const identity = [name, office && `${w.office}${colon}${office}`, number && `${w.number}${colon}${number}`].filter(Boolean).join('. ');
   // A footer with only the firm name adds nothing the letterhead doesn't already show.
   const lines = [office || number ? `${identity}.` : '', regulatoryStatement(firm, language)].filter(Boolean);
   return lines;

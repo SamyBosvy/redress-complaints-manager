@@ -1,4 +1,4 @@
-import { formatDay } from './dates';
+import { formatDay, firmTimeZone } from './dates';
 import type { Database } from "@/integrations/supabase/types";
 import { PRODUCTS, CATEGORIES, type QueueRow } from './complaints';
 
@@ -79,11 +79,21 @@ export function insertAtCursor(text: string, field: keyof MergeValues, start: nu
   const from = Math.max(0, Math.min(text.length, start));
   return { text: text.slice(0, from) + token + text.slice(Math.max(from, end)), cursor: from + token.length };
 }
+export const LETTER_LOCALES: Record<string, string> = { en: 'en-GB', fr: 'fr-FR', es: 'es-ES', pt: 'pt-PT', pl: 'pl-PL', nl: 'nl-NL', de: 'de-DE', it: 'it-IT', lt: 'lt-LT', sv: 'sv-SE', da: 'da-DK', cs: 'cs-CZ', ro: 'ro-RO', ga: 'ga-IE' };
+/** A date as written in a letter: "03 Dec 2026" in English, the letter's own language otherwise ("3 décembre 2026").
+ *  Date-only values never shift; timestamps use the firm's time zone (dates.ts). */
+export function letterDate(value: string, language?: string | null) {
+  if (!language || language === 'en' || !LETTER_LOCALES[language]) return formatDate(value);
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
+  const d = new Date(dateOnly ? `${value}T12:00:00Z` : value);
+  if (Number.isNaN(d.getTime())) return formatDate(value);
+  return d.toLocaleDateString(LETTER_LOCALES[language], { day: 'numeric', month: 'long', year: 'numeric', timeZone: dateOnly ? 'UTC' : firmTimeZone() });
+}
 export function caseMergeValues(c: Partial<QueueRow>, context: { firm: string; address?: string | null | undefined; firmEmail?: string | null | undefined; procedureUrl?: string | null | undefined; agent?: string | undefined; agentEmail?: string | undefined; adrName?: string | null | undefined; adrContact?: string; regulatoryStatement?: string; rootCause?: string; language?: string; date?: Date; extended?: boolean }): MergeValues {
   const language = context.language ?? c.language ?? 'en';
-  const locale = ({ en: 'en-GB', fr: 'fr-FR', es: 'es-ES', pt: 'pt-PT', pl: 'pl-PL', nl: 'nl-NL' } as Record<string, string>)[language] ?? 'en-GB';
-  const date = (value?: string | null) => value ? formatDate(value) : '';
-  return { customer_name: c.complainant_name ?? '', complainant_first_name: c.complainant_name?.trim().split(/\s+/)[0] ?? '', customer_ref: c.customer_ref ?? '', reference: c.reference ?? '', product: c.product ? PRODUCTS[c.product] : '', category: c.category ? CATEGORIES[c.category] : '', complaint_summary: c.summary ?? '', date_received: date(c.received_at), date_of_letter: formatDate((context.date ?? new Date()).toISOString()), ack_deadline: date(c.ack_due), final_deadline: date(context.extended || c.holding_sent_at ? c.extended_due : c.final_due), days_to_final: c.days_left == null ? '' : String(c.days_left), outcome: c.outcome?.replaceAll('_', ' ').replace(/^./, x => x.toUpperCase()) ?? '', root_cause: context.rootCause ?? c.root_cause_category ?? '', redress_amount: c.redress_amount != null && c.redress_currency ? new Intl.NumberFormat(locale, { style: 'currency', currency: c.redress_currency, currencyDisplay: 'code' }).format(c.redress_amount) : '', firm_name: context.firm, firm_address: context.address ?? '', firm_complaints_email: context.firmEmail ?? '', complaints_procedure_url: context.procedureUrl ?? '', regulatory_statement: context.regulatoryStatement ?? '', agent_name: context.agent ?? '', agent_email: context.agentEmail ?? '', adr_body_name: context.adrName ?? '', adr_body_contact: context.adrContact ?? '', adr_referral: adrReferralText(context.adrName, context.adrContact, c.country_code) };
+  const locale = LETTER_LOCALES[language] ?? 'en-GB';
+  const date = (value?: string | null) => value ? letterDate(value, language) : '';
+  return { customer_name: c.complainant_name ?? '', complainant_first_name: c.complainant_name?.trim().split(/\s+/)[0] ?? '', customer_ref: c.customer_ref ?? '', reference: c.reference ?? '', product: c.product ? PRODUCTS[c.product] : '', category: c.category ? CATEGORIES[c.category] : '', complaint_summary: c.summary ?? '', date_received: date(c.received_at), date_of_letter: letterDate((context.date ?? new Date()).toISOString(), language), ack_deadline: date(c.ack_due), final_deadline: date(context.extended || c.holding_sent_at ? c.extended_due : c.final_due), days_to_final: c.days_left == null ? '' : String(c.days_left), outcome: c.outcome?.replaceAll('_', ' ').replace(/^./, x => x.toUpperCase()) ?? '', root_cause: context.rootCause ?? c.root_cause_category ?? '', redress_amount: c.redress_amount != null && c.redress_currency ? new Intl.NumberFormat(locale, { style: 'currency', currency: c.redress_currency, currencyDisplay: 'code' }).format(c.redress_amount) : '', firm_name: context.firm, firm_address: context.address ?? '', firm_complaints_email: context.firmEmail ?? '', complaints_procedure_url: context.procedureUrl ?? '', regulatory_statement: context.regulatoryStatement ?? '', agent_name: context.agent ?? '', agent_email: context.agentEmail ?? '', adr_body_name: context.adrName ?? '', adr_body_contact: context.adrContact ?? '', adr_referral: adrReferralText(context.adrName, context.adrContact, c.country_code) };
 }
 
 /** Which referral wording applies, from the ADR body the firm configured for the customer's country. */

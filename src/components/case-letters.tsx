@@ -1,3 +1,4 @@
+import { letterDate } from '@/lib/letters';
 import { useEffect, useState } from 'react';
 import { ChevronDown, Copy, FileDown, Mail } from 'lucide-react';
 import { toast } from 'sonner';
@@ -32,7 +33,7 @@ export function CaseLetters({ letters, loading, error, anonymised, members, refe
     try {
       const { letterPdf } = await import('@/lib/letter-pdf');
       const font = await loadPdfFont();
-      letterPdf({ firm, address: address ?? null, date: formatDate(letter.sent_at), subject: letter.subject, body: letter.body, footer: identity ? letterFooter(identity, letter.language) : [] }, font)
+      letterPdf({ firm, address: address ?? null, date: letterDate(letter.sent_at, letter.language), subject: letter.subject, body: letter.body, footer: identity ? letterFooter(identity, letter.language) : [] }, font)
         .save(letterFilename(reference, letter.kind === 'custom' ? 'custom' : letter.kind, letter.sent_at));
     } catch { toast.error("Couldn't download letter PDF."); }
     finally { setDownloading(null); }

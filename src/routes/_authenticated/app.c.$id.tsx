@@ -1,4 +1,5 @@
 import { formatDateTime } from '@/lib/dates';
+import { CountryBadge } from '@/components/country-flag';
 import { DeadlineTrack } from '@/components/deadline-track';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { letterFooter, regulatoryStatement, withFooter } from "@/lib/firm-identity";
@@ -151,7 +152,7 @@ function CaseView() {
           </div>
           {c.anonymised_at && <p className="mt-1 text-sm text-muted-foreground">Working records anonymised · Historical audit retained</p>}
           {c.legal_hold && <p className="mt-1 text-sm text-warning">Legal hold · Excluded from retention anonymisation</p>}
-          <p className="mt-1 text-sm text-muted-foreground">{CATEGORIES[c.category!]} · {PRODUCTS[c.product!]} · {COUNTRIES[c.country_code!] ?? c.country_code}</p>
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground"><span>{CATEGORIES[c.category!]} · {PRODUCTS[c.product!]} · {COUNTRIES[c.country_code!] ?? c.country_code}</span><CountryBadge code={c.country_code} language={c.language} /></p>
         </div>
         <div className="flex flex-wrap gap-2">{c.id && c.org_id && canEditDetails(m.role,m.user.id,c) && <EditComplaintDetails c={{...c,id:c.id,org_id:c.org_id}} countries={configuredCountries.map(x=>x.country_code)} onSaved={refresh}/>} {canEdit && <Button onClick={() => setLetterOpen(true)}>Generate letter</Button>}</div>
       </div>

@@ -131,6 +131,12 @@ describe('demo seed (0047)',()=>{
     await db.exec(sql);await db.exec(sql);
     expect((await db.query<{n:number}>("SELECT count(*)::int n FROM regexp_matches(pg_get_functiondef('public.demo_seed()'::regprocedure),'internal_target_days','g')")).rows[0]!.n).toBe(1);
   });
+  it('puts each case on its intended calendar day, even just after midnight (0064)',async()=>{
+    const bad=await one<{n:number}>("SELECT count(*)::int n FROM public.complaints c WHERE c.org_id=$1 AND c.received_at>now()",[org]);
+    expect(bad.n).toBe(0);
+    const sql=readFileSync(resolve(__dirname,'../../drizzle/migrations/0064_demo_seed_received_dates.sql'),'utf8');
+    await db.exec(sql);await db.exec(sql);
+  });
   it('keeps the case history in the past and in order',async()=>{
     expect((await one<{n:number}>('SELECT count(*)::int n FROM public.complaint_events WHERE org_id=$1 AND created_at>now()',[org])).n).toBe(0);
     expect((await one<{n:number}>('SELECT count(*)::int n FROM public.letters WHERE org_id=$1 AND sent_at>now()',[org])).n).toBe(0);

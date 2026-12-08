@@ -1,4 +1,5 @@
 import { DAY_LABELS } from '@/lib/my-day';
+import { CountryBadge } from '@/components/country-flag';
 import { UserAvatar } from "@/components/user-avatar";
 import { canDecideRequests, pendingRequestsCountQuery } from '@/lib/reopen-requests';
 import { ReopenRequestList } from '@/components/reopen-request-list';
@@ -254,8 +255,11 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
                     {r.priority === "high" && <span className="ml-2 rounded bg-destructive/10 px-1.5 py-0.5 font-sans text-destructive">High</span>}
                   </td>
                   <td className="px-4 py-3">
-                    {r.complainant_name}
-                    {r.vulnerable && <span className="ml-2 rounded bg-warning/15 px-1.5 py-0.5 text-xs text-warning">Vulnerable</span>}
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span>{r.complainant_name}</span>
+                      {r.vulnerable && <span className="rounded bg-warning/15 px-1.5 py-0.5 text-xs text-warning">Vulnerable</span>}
+                    </div>
+                    <CountryBadge code={r.country_code} language={r.language} className="mt-1" />
                   </td>
                   <td className="hidden px-4 py-3 md:table-cell">{r.category ? CATEGORIES[r.category] : '—'}</td>
                   <td className="whitespace-nowrap px-4 py-3">

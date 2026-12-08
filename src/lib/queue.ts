@@ -123,7 +123,7 @@ export interface QueueParams extends QueueSearch {
 /** The complaint_queue columns selected for the queue table (see QUEUE_SELECT). */
 export type QueueItem = Pick<
   QueueRow,
-  | "id" | "reference" | "complainant_name" | "customer_ref" | "category" | "product" | "country_code"
+  | "id" | "reference" | "complainant_name" | "customer_ref" | "category" | "product" | "country_code" | "language"
   | "status" | "assigned_to" | "vulnerable" | "priority" | "days_left" | "current_due" | "ack_due" | "received_at"
 >;
 
@@ -203,7 +203,7 @@ export function clockProgress(receivedAt: string | null, due: string | null, day
 }
 
 const QUEUE_SELECT =
-  "id, reference, complainant_name, customer_ref, category, product, country_code, status, assigned_to, vulnerable, priority, days_left, current_due, ack_due, received_at";
+  "id, reference, complainant_name, customer_ref, category, product, country_code, language, status, assigned_to, vulnerable, priority, days_left, current_due, ack_due, received_at";
 
 interface QueueFilterable {
   neq(c: string, v: string): this;

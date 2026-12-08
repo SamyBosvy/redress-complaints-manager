@@ -10,8 +10,10 @@ export type FcaRow = {
   id: string; reference: string | null; received_at: string; closed_at: string | null; status: string;
   product: string; category: string; outcome: string | null; vulnerable: boolean; vulnerability_failure?: boolean | null; regulated: boolean; quick_resolution?: boolean | null;
   redress_amount: number | null; redress_currency: string | null; goodwill_amount: number | null; goodwill_currency: string | null;
+  // Consumer Duty dashboard (consumer-duty.ts) reads these from the same load.
+  duty_outcome?: string | null; final_due?: string | null; extended_due?: string | null; holding_sent_at?: string | null;
 };
-export type FcaInput = { rows: FcaRow[]; finals: { complaint_id: string; sent_at: string }[]; adr: { complaint_id: string; escalated_on: string }[]; holidays: string[] };
+export type FcaInput = { rows: FcaRow[]; finals: { complaint_id: string; sent_at: string }[]; adr: { complaint_id: string; escalated_on: string }[]; holidays: string[]; qa?: { complaint_id: string; status: string }[] };
 
 /** Our products → PS25/19 payment services rows (closest match; card products cannot tell debit, credit and prepaid apart). */
 export const FCA_SERVICES: Record<string, string> = {
@@ -131,13 +133,14 @@ export const fcaReturnQuery = (orgId: string) => queryOptions({
   queryKey: ['fca-return', orgId],
   queryFn: async (): Promise<FcaInput> => {
     const page = async <T,>(fetch: (offset: number) => PromiseLike<{ data: T[] | null; error: unknown }>) => { const out: T[] = []; for (let o = 0; ; o += 500) { const { data, error } = await fetch(o); if (error) throw error; out.push(...(data ?? [])); if ((data?.length ?? 0) < 500) break; } return out; };
-    const rows = await page<FcaRow>(o => supabase.from('complaints').select('id,reference,received_at,closed_at,status,product,category,outcome,vulnerable,vulnerability_failure,regulated,quick_resolution,redress_amount,redress_currency,goodwill_amount,goodwill_currency').eq('org_id', orgId).eq('country_code', 'GB').order('id').range(o, o + 499) as never);
+    const rows = await page<FcaRow>(o => supabase.from('complaints').select('id,reference,received_at,closed_at,status,product,category,outcome,vulnerable,vulnerability_failure,regulated,quick_resolution,redress_amount,redress_currency,goodwill_amount,goodwill_currency,duty_outcome,final_due,extended_due,holding_sent_at').eq('org_id', orgId).eq('country_code', 'GB').order('id').range(o, o + 499) as never);
     const ids = rows.map(r => r.id);
-    const [finals, adr, holidays] = await Promise.all([
+    const [finals, adr, holidays, qa] = await Promise.all([
       ids.length ? page<{ complaint_id: string; sent_at: string }>(o => supabase.from('letters').select('complaint_id,sent_at').eq('org_id', orgId).eq('status', 'sent').in('kind', ['final_upheld', 'final_partially_upheld', 'final_not_upheld']).in('complaint_id', ids).order('id').range(o, o + 499) as never) : [],
       ids.length ? page<{ complaint_id: string; escalated_on: string }>(o => supabase.from('adr_cases').select('complaint_id,escalated_on').eq('org_id', orgId).in('complaint_id', ids).order('id').range(o, o + 499) as never) : [],
       page<{ holiday_date: string }>(o => supabase.from('holidays').select('holiday_date').eq('org_id', orgId).eq('country_code', 'GB').order('id').range(o, o + 499) as never),
+      ids.length ? page<{ complaint_id: string; status: string }>(o => supabase.from('qa_reviews').select('complaint_id,status').eq('org_id', orgId).in('complaint_id', ids).order('id').range(o, o + 499) as never) : [],
     ]);
-    return { rows, finals: finals.filter(f => f.sent_at), adr, holidays: holidays.map(h => h.holiday_date) };
+    return { rows, finals: finals.filter(f => f.sent_at), adr, holidays: holidays.map(h => h.holiday_date), qa };
   },
 });

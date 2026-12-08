@@ -17,6 +17,7 @@ import { ArrowDownRight, ArrowUpRight, ChevronDown, Download, FileText, Minus } 
 import { membershipQuery, useMembership } from "@/lib/org";
 import { membersQuery, countriesQuery, CATEGORIES, PRODUCTS, CHANNELS } from "@/lib/complaints";
 import { FcaReturn } from "@/components/fca-return";
+import { ConsumerDuty } from "@/components/consumer-duty";
 import { COUNTRIES } from "@/lib/countries";
 import { inScope, REPORT_SCOPES, type ReportScope, regulatoryQuery, regulatoryReport, regulatoryCsvRows, summaryComparison, reportBuckets, PERIOD_PRESETS, parseReportSearch, selectedPeriod, previousPeriod, breakdown, formatCurrencyTotals, type ReportRow } from "@/lib/reports";
 import { loadPdfFont } from '@/lib/pdf-font';
@@ -150,6 +151,9 @@ function ReportsContent({ membership: m, search, navigate }: { membership: NonNu
           <section className="border-t pt-5"><h2 className="mb-3 font-semibold">By ADR outcome</h2><div className="max-w-full overflow-x-auto"><table className="w-full text-sm"><thead><tr><th scope="col" className="text-left">Decision</th><th scope="col">Count</th><th scope="col">Share</th>{search.compare && <th scope="col">Previous</th>}</tr></thead><tbody>{(report.tables.find(t=>t.title==='By ADR outcome')?.rows ?? []).map(r=><tr key={r.label} className="border-t"><td className="py-3">{r.label}<ViewComplaints search={reportLink(allRows,'By ADR outcome',r.label,range)}/></td><td className="text-center">{r.count}</td><td className="text-center">{r.share}%</td>{search.compare && <td className="text-center">{previous.tables.find(t=>t.title==='By ADR outcome')?.rows.find(p=>p.label===r.label)?.count ?? 0}</td>}</tr>)}</tbody></table></div>{!report.tables.find(t=>t.title==='By ADR outcome')?.rows.length && <p className="text-sm text-muted-foreground">No ADR decisions in this period.</p>}</section>
           <section className="border-t pt-5"><h2 className="mb-3 font-semibold">By reopen reason</h2><table className="w-full text-sm"><thead><tr><th className="text-left">Reason</th><th>Count</th>{search.compare&&<th>Previous</th>}</tr></thead><tbody>{(report.tables.find(t=>t.title==='By reopen reason')?.rows??[]).map(r=><tr key={r.label} className="border-t"><td className="py-3">{r.label}<ViewComplaints search={reportLink(allRows,'By reopen reason',r.label,range)}/></td><td className="text-center">{r.count}</td>{search.compare&&<td className="text-center">{previous.tables.find(t=>t.title==='By reopen reason')?.rows.find(p=>p.label===r.label)?.count??0}</td>}</tr>)}</tbody></table></section>
           </Group>
+          {servesUk && <Group title="Consumer Duty outcomes (UK)" description="Complaints linked to the four Consumer Duty outcomes, and vulnerable customers compared with others (PRIN 2A.9), for the annual board report.">
+            <ConsumerDuty orgId={orgId} firm={m.org.legal_name} zone={zone} />
+          </Group>}
           {servesUk && <Group title="UK complaints return (FCA COM001)" description="Half-yearly from 1 January 2027: payment services and e-money section, due 30 business days after each period.">
             <FcaReturn orgId={orgId} firm={m.org.legal_name} zone={zone} />
           </Group>}

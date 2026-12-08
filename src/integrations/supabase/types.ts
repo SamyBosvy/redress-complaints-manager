@@ -742,6 +742,7 @@ export type Database = {
           customer_ref: string | null
           customer_sent_on: string | null
           desired_outcome: string | null
+          duty_outcome: string | null
           extended_due: string | null
           final_due: string | null
           goodwill_amount: number | null
@@ -801,6 +802,7 @@ export type Database = {
           customer_ref?: string | null
           customer_sent_on?: string | null
           desired_outcome?: string | null
+          duty_outcome?: string | null
           extended_due?: string | null
           final_due?: string | null
           goodwill_amount?: number | null
@@ -859,6 +861,7 @@ export type Database = {
           customer_ref?: string | null
           customer_sent_on?: string | null
           desired_outcome?: string | null
+          duty_outcome?: string | null
           extended_due?: string | null
           final_due?: string | null
           goodwill_amount?: number | null

@@ -540,6 +540,13 @@
       "when": 1796696704889,
       "tag": "0076_france_pack",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1796696764889,
+      "tag": "0077_consumer_duty",
+      "breakpoints": true
     }
   ]
 }

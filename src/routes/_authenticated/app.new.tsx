@@ -20,6 +20,8 @@ import {triagePrefillQuery,decideTriage} from '@/lib/triage-query';
 import { COMPLAINANT_TYPES, UNREGULATED_REASONS, adrRoute } from '@/lib/regulation';
 import { phoneWarning } from '@/lib/spain';
 import { sentOnProblem } from '@/lib/france';
+import { DUTY_OUTCOMES, dutyDefault, isDutyOutcome } from '@/lib/consumer-duty';
+const DUTY_LABELS = Object.fromEntries(Object.entries(DUTY_OUTCOMES).map(([k, o]) => [k, o.label]));
 
 export const Route = createFileRoute("/_authenticated/app/new")({
   validateSearch: (search:Record<string,unknown>):{test?:boolean;triage?:string} => ({...(search['test']===true||search['test']==='true'?{test:true}:{}),...(z.string().uuid().safeParse(search['triage']).success?{triage:String(search['triage'])}:{})}),
@@ -51,6 +53,7 @@ const schema = z.object({
   vulnerability_failure: z.boolean(),
   product: z.enum(Object.keys(PRODUCTS) as [keyof typeof PRODUCTS]),
   category: z.enum(Object.keys(CATEGORIES) as [keyof typeof CATEGORIES]),
+  duty_outcome: z.string(),
   summary: z.string().trim().min(1, "Summary is required").max(10000),
   desired_outcome: z.string().trim().max(5000),
   assigned_to: z.string(),
@@ -80,7 +83,7 @@ function NewComplaint() {
   const [saved,setSaved]=useState<{id:string;reference:string}|null>(null);
   const [busy, setBusy] = useState(false);
   const [v, setV] = useState({
-    received_at: nowLocal(), customer_sent_on: '', channel: triage?.channel??"", country_code: countries.length === 1 ? countries[0]?.country_code??'' : "",
+    received_at: nowLocal(), customer_sent_on: '', duty_outcome: '', channel: triage?.channel??"", country_code: countries.length === 1 ? countries[0]?.country_code??'' : "",
     language: triage?.language??"en", complainant_name: test?TEST_COMPLAINT.complainant_name:"", complainant_email: "", complainant_phone: "", customer_ref: test?TEST_COMPLAINT.customer_ref:"",
     vulnerable: Array.isArray(triage?.vulnerability_signals)&&triage.vulnerability_signals.length>0, vulnerability_failure: false, product: triage?.suggested_product??"", category: triage?.suggested_category??"", summary: triage?.message_redacted??(test?TEST_COMPLAINT.summary:""), desired_outcome: "",
     assigned_to: m.role === "agent" ? m.user.id : "none", priority: "standard",
@@ -108,6 +111,7 @@ function NewComplaint() {
       complainant_name: d.complainant_name, complainant_email: d.complainant_email || null,
       complainant_phone: d.complainant_phone || null, customer_ref: d.customer_ref || null,
       vulnerable: d.vulnerable, vulnerability_failure: d.vulnerability_failure,
+      duty_outcome: d.country_code === 'GB' ? (isDutyOutcome(d.duty_outcome) ? d.duty_outcome : dutyDefault(d.category)) : null,
       product: d.product, category: d.category, summary: d.summary, desired_outcome: d.desired_outcome || null,
       assigned_to: d.assigned_to === "none" ? null : d.assigned_to, priority: d.priority,
       regulated: d.regulated === "yes", complainant_type: d.complainant_type,
@@ -164,6 +168,7 @@ function NewComplaint() {
       <Section title="Complaint">
         <F label="Product *"><Pick value={v.product} onChange={set("product")} options={PRODUCTS} /></F>
         <F label="Category *"><Pick value={v.category} onChange={set("category")} options={CATEGORIES} /></F>
+        {v.country_code === "GB" && <F label="Consumer Duty outcome"><Pick value={isDutyOutcome(v.duty_outcome) ? v.duty_outcome : dutyDefault(v.category) ?? ""} onChange={set("duty_outcome")} options={DUTY_LABELS} /></F>}
         <div className="sm:col-span-2"><F label="Summary *"><Textarea rows={4} value={v.summary} onChange={(e) => set("summary")(e.target.value)} /></F></div>
         <div className="sm:col-span-2"><F label="Outcome the customer wants"><Textarea rows={2} value={v.desired_outcome} onChange={(e) => set("desired_outcome")(e.target.value)} /></F></div>
       </Section>

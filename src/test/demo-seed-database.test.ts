@@ -176,7 +176,7 @@ describe('demo seed (0047)',()=>{
     expect((await one<{n:number}>("SELECT count(*)::int n FROM public.qa_reviews WHERE org_id=$1 AND status='returned'",[org])).n).toBe(1);
     expect((await one<{n:number}>("SELECT count(*)::int n FROM public.qa_reviews q JOIN public.letters l ON l.id=q.letter_id WHERE q.org_id=$1 AND q.status='approved' AND q.reviewer=l.sent_by",[org])).n).toBe(0);
     expect((await one<{n:number}>("SELECT count(*)::int n FROM public.adr_cases WHERE org_id=$1",[org])).n).toBe(2);
-    expect((await one<{n:number}>("SELECT count(*)::int n FROM public.complaints WHERE org_id=$1 AND vulnerable",[org])).n).toBe(3);
+    expect((await one<{n:number}>("SELECT count(*)::int n FROM public.complaints WHERE org_id=$1 AND vulnerable",[org])).n).toBe(4); // 3 + Emily Carter (UK, 0077)
     expect((await one<{n:number}>("SELECT count(*)::int n FROM public.complaint_triage WHERE org_id=$1 AND ai_status='ok' AND created_at<now()-interval '24 hours'",[org])).n).toBe(3);
     expect((await one<{n:number}>("SELECT count(*)::int n FROM public.complaints WHERE org_id=$1 AND status='closed' AND root_cause_id IS NULL",[org])).n).toBe(0);
   });

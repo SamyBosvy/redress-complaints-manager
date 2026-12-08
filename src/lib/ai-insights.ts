@@ -30,7 +30,7 @@ export function prepareCaseSummary(c: CaseRow, events: readonly EventRow[], lett
   const hide = customerHider(c.complainant_name);
   let redactions = 0;
   const h = (s: string) => { const r = hide(s); redactions += Object.values(r.redactions).reduce((a, b) => a + b, 0); return r.text; };
-  const timeline = events.slice(-120).map(e => {
+  const timeline = events.filter(e => !e.kind.startsWith('ai_')).slice(-120).map(e => {
     const d = obj(e.detail);
     const what = e.kind === 'note' ? `note: ${h(short(String(d['text'] ?? ''), 600))}`
       : e.kind === 'status' ? `status ${String(d['before'] ?? '')} → ${String(d['after'] ?? '')}`
@@ -40,7 +40,7 @@ export function prepareCaseSummary(c: CaseRow, events: readonly EventRow[], lett
   const sent = letters.filter(l => l.status === 'sent' || l.status === 'pending_approval').slice(-8).map(l => ({ kind: l.kind, status: l.status, date: l.sent_at?.slice(0, 10) ?? null, text: h(short(`${l.subject ?? ''}\n${l.body}`, 1500)) }));
   const input = {
     case: { reference: c.reference, status: c.status, category: c.category, product: c.product, country: c.country_code, received: c.received_at?.slice(0, 10) ?? null,
-      final_response_due: c.final_due, extended_deadline: c.extended_due, holding_letter_sent: Boolean(c.holding_sent_at), vulnerable_customer: Boolean(c.vulnerable),
+      final_response_due: c.final_due, holding_letter_sent: Boolean(c.holding_sent_at), ...(c.holding_sent_at ? { extended_deadline_in_force: c.extended_due } : { extended_deadline_only_if_a_holding_letter_is_sent: c.extended_due }), vulnerable_customer: Boolean(c.vulnerable),
       recorded_outcome: c.outcome, redress: c.redress_amount == null ? null : `${c.redress_currency ?? ''} ${Number(c.redress_amount).toFixed(2)}`.trim(),
       complaint: h(c.summary ?? ''), outcome_customer_wants: h(c.desired_outcome ?? '') },
     timeline, letters: sent,

@@ -44,3 +44,12 @@ describe('AI complaint themes', () => {
     expect(describeResult({ feature: 'themes', status: 'ok', result: { themes: 2, complaints: 4 } })).toBe('2 themes in 4 complaints');
   });
 });
+describe('AI case summary input', () => {
+  it('leaves AI events out and labels the extended deadline by whether it applies', () => {
+    const base = { reference: 'R', complainant_name: 'A B', status: 'acknowledged', category: null, product: null, country_code: 'IE', received_at: null, final_due: '2026-12-18', extended_due: '2027-01-20', holding_sent_at: null, summary: '', desired_outcome: '', outcome: null, vulnerable: false, redress_amount: null, redress_currency: null };
+    const p = prepareCaseSummary(base, [{ kind: 'ai_letter_check', created_at: '2026-12-08T00:00:00Z', detail: {} }, { kind: 'created', created_at: '2026-12-01T00:00:00Z', detail: {} }], []);
+    expect(p.input.timeline).toEqual(['2026-12-01 created']);
+    expect(p.input.case).toMatchObject({ extended_deadline_only_if_a_holding_letter_is_sent: '2027-01-20' });
+    expect(prepareCaseSummary({ ...base, holding_sent_at: '2026-12-10T00:00:00Z' }, [], []).input.case).toMatchObject({ extended_deadline_in_force: '2027-01-20' });
+  });
+});

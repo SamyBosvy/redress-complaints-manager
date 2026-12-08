@@ -294,6 +294,33 @@ export type Database = {
           },
         ]
       }
+      case_access: {
+        Row: {
+          complaint_id: string
+          granted_at: string
+          granted_by: string | null
+          org_id: string
+          reason: string
+          user_id: string
+        }
+        Insert: {
+          complaint_id: string
+          granted_at?: string
+          granted_by?: string | null
+          org_id: string
+          reason: string
+          user_id: string
+        }
+        Update: {
+          complaint_id?: string
+          granted_at?: string
+          granted_by?: string | null
+          org_id?: string
+          reason?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       complaint_attachments: {
         Row: {
           category: Database["public"]["Enums"]["attachment_category"]
@@ -743,6 +770,10 @@ export type Database = {
           customer_sent_on: string | null
           desired_outcome: string | null
           duty_outcome: string | null
+          restricted: boolean
+          restricted_at: string | null
+          restricted_by: string | null
+          restricted_reason: string | null
           extended_due: string | null
           final_due: string | null
           goodwill_amount: number | null
@@ -803,6 +834,10 @@ export type Database = {
           customer_sent_on?: string | null
           desired_outcome?: string | null
           duty_outcome?: string | null
+          restricted?: boolean
+          restricted_at?: string | null
+          restricted_by?: string | null
+          restricted_reason?: string | null
           extended_due?: string | null
           final_due?: string | null
           goodwill_amount?: number | null
@@ -862,6 +897,10 @@ export type Database = {
           customer_sent_on?: string | null
           desired_outcome?: string | null
           duty_outcome?: string | null
+          restricted?: boolean
+          restricted_at?: string | null
+          restricted_by?: string | null
+          restricted_reason?: string | null
           extended_due?: string | null
           final_due?: string | null
           goodwill_amount?: number | null
@@ -2679,6 +2718,22 @@ export type Database = {
       revoke_portal_links: {
         Args: { _case: string; _org: string }
         Returns: number
+      }
+      can_view_case: {
+        Args: { _case: string; _org: string }
+        Returns: boolean
+      }
+      set_case_restriction: {
+        Args: { _case: string; _org: string; _reason: string; _restricted: boolean }
+        Returns: undefined
+      }
+      grant_case_access: {
+        Args: { _case: string; _org: string; _reason: string; _user: string }
+        Returns: undefined
+      }
+      revoke_case_access: {
+        Args: { _case: string; _org: string; _user: string }
+        Returns: undefined
       }
       portal_view: {
         Args: { _token: string }

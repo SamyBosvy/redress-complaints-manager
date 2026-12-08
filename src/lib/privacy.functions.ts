@@ -67,7 +67,7 @@ export const exportOrganisationData = createServerFn({ method: 'POST' }).middlew
   const org = await privacyAdmin(context.supabase, context.userId, data.orgId);
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
   const tables: Record<string, PrivacyRow[]> = { organisations: [org] };
-  for (const table of ['org_members','org_countries','holidays','rule_sets','rule_set_assignments','complaints','complaint_events','letters','templates','notifications','qa_reviews','public_complaint_forms','public_form_submissions','org_privacy_settings','privacy_operations','audit_log','adr_cases','complaint_vulnerability','complaint_attachments','portal_messages','remediation_programmes','remediation_customers','payment_disputes'] as const) tables[table] = await allRows(supabaseAdmin, table, org.id);
+  for (const table of ['org_members','org_countries','holidays','rule_sets','rule_set_assignments','complaints','complaint_events','letters','templates','notifications','qa_reviews','public_complaint_forms','public_form_submissions','org_privacy_settings','privacy_operations','audit_log','adr_cases','complaint_vulnerability','complaint_attachments','portal_messages','remediation_programmes','remediation_customers','payment_disputes','case_access'] as const) tables[table] = await allRows(supabaseAdmin, table, org.id);
   tables['custom_letter_types'] = await allRows(supabaseAdmin, 'custom_letter_types', org.id);
   tables['letters'] = withLetterTypeNames(tables['letters'] ?? [], tables['custom_letter_types']);
   const userIds = (tables['org_members'] ?? []).map(r => String(r['user_id']));

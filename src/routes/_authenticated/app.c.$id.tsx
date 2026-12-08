@@ -28,6 +28,7 @@ import { mediatorIssues, sentDateCounts } from '@/lib/france';
 import { DUTY_OUTCOMES, isDutyOutcome } from '@/lib/consumer-duty';
 import { CustomerPortal, createPortalLink } from '@/components/customer-portal';
 import { PaymentDisputes } from '@/components/payment-disputes';
+import { CaseRestriction, RestrictedBadge } from '@/components/case-restriction';
 import { firmDate } from '@/lib/reopening';
 import { CaseClockPause } from '@/components/case-clock-pause';
 import { nextStatuses, transitionRequirement, workflowError } from '@/lib/workflow';
@@ -76,7 +77,7 @@ const caseQuery = (id: string) =>
     queryFn: async () => {
       const c = await supabase.from("complaint_queue").select("*").eq("id", id).single();
       if (c.error) throw c.error;
-      const {data:privacy,error:privacyError}=await supabase.from('complaints').select('privacy_processing,withdrawal_reason,redress_none,goodwill_none,adr_rights_given,root_cause_id,regulated,complainant_type,unregulated_reason,unregulated_note,vulnerability_failure,quick_resolution,quick_accepted_at,quick_acceptance_note,rule_set_id,customer_sent_on,duty_outcome').eq('org_id',c.data.org_id ?? '').eq('id',id).single();
+      const {data:privacy,error:privacyError}=await supabase.from('complaints').select('privacy_processing,withdrawal_reason,redress_none,goodwill_none,adr_rights_given,root_cause_id,regulated,complainant_type,unregulated_reason,unregulated_note,vulnerability_failure,quick_resolution,quick_accepted_at,quick_acceptance_note,rule_set_id,customer_sent_on,duty_outcome,restricted,restricted_reason,restricted_by,restricted_at').eq('org_id',c.data.org_id ?? '').eq('id',id).single();
       if(privacyError)throw privacyError;
       let noticeReceipt: {privacy_notice_language: string | null} | null = null;
       if (c.data.channel === 'web_form' && c.data.org_id) {
@@ -103,10 +104,11 @@ export const Route = createFileRoute("/_authenticated/app/c/$id")({
   },
   head: () => ({ meta: [{ title: "Complaint — Redress" }, { name: "description", content: "Review complaint details, correspondence and the case timeline." }, { property: "og:title", content: "Complaint — Redress" }, { property: "og:description", content: "Review complaint details, correspondence and the case timeline." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: CaseView,
+  errorComponent: CaseUnavailable,
 });
 
 type Patch = Database["public"]["Tables"]["complaints"]["Update"];
-type Detail = { dispute?: string; change?: string; state?: string; refund_due?: string; refunded_on?: string; paused_days?: number; final?: string; accepted_at?: string; note?: string; window_ends?: string; changes?: Record<string,{old:unknown;new:unknown}>; channel?: string; before?: any; after?: any; reason?: string; template?: string; custom_type_id?: string; custom_type_name?: string; text?: string; comment?: string; path?: string; name?: string };
+type Detail = { restricted?: boolean; user?: string; dispute?: string; change?: string; state?: string; refund_due?: string; refunded_on?: string; paused_days?: number; final?: string; accepted_at?: string; note?: string; window_ends?: string; changes?: Record<string,{old:unknown;new:unknown}>; channel?: string; before?: any; after?: any; reason?: string; template?: string; custom_type_id?: string; custom_type_name?: string; text?: string; comment?: string; path?: string; name?: string };
 
 const OUTCOMES = { upheld: "Upheld", partially_upheld: "Partially upheld", not_upheld: "Not upheld", withdrawn: "Withdrawn" } as const;
 
@@ -169,7 +171,7 @@ function CaseView() {
           <p className="font-mono text-sm text-muted-foreground">{c.reference}</p>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-semibold">{c.complainant_name}</h1>
-            <StatusPill status={status} />{c.vulnerable&&<span className="rounded border px-2 py-1 text-xs text-muted-foreground">Support needs</span>}<ClassificationBadges c={c} adrName={configuredCountries.find(x=>x.country_code===c.country_code)?.adr_name}/><CaseReopen orgId={orgId} id={id} role={m.role} mode={m.org?.reopen_deadline_mode??'restart'} c={c} onSaved={refresh}/>
+            <StatusPill status={status} /><RestrictedBadge restricted={c.restricted} />{c.vulnerable&&<span className="rounded border px-2 py-1 text-xs text-muted-foreground">Support needs</span>}<ClassificationBadges c={c} adrName={configuredCountries.find(x=>x.country_code===c.country_code)?.adr_name}/><CaseReopen orgId={orgId} id={id} role={m.role} mode={m.org?.reopen_deadline_mode??'restart'} c={c} onSaved={refresh}/>
           </div>
           {c.anonymised_at && <p className="mt-1 text-sm text-muted-foreground">Working records anonymised · Historical audit retained</p>}
           {c.legal_hold && <p className="mt-1 text-sm text-warning">Legal hold · Excluded from retention anonymisation</p>}
@@ -259,6 +261,7 @@ function CaseView() {
         </Tabs>
 
         <aside aria-label="Deadlines, customer history and timeline" className="space-y-6 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto lg:pr-1 print:static print:max-h-none print:overflow-visible">
+          {c.id && c.org_id && <CaseRestrictionCard c={{...c,id:c.id,org_id:c.org_id}} role={m.role} members={members} onSaved={refresh} />}
           {c.id && c.org_id && <Card title="Customer link and messages"><CustomerPortal orgId={c.org_id} caseId={c.id} canManage={!c.anonymised_at && !c.privacy_processing && (m.role === "org_admin" || m.role === "complaints_manager" || (m.role === "agent" && c.assigned_to === m.user.id))} /></Card>}
           <Card title="Deadlines">
             <dl className="space-y-2 text-sm tabular">
@@ -306,6 +309,8 @@ function EventLine({ e, types, nameOf, letterId, onLetter }: { e: Ev; types: Cus
     case "portal_link_created": return <p>Customer link created.</p>;
     case "payment_dispute": return <p>{d.dispute === "chargeback" ? `Chargeback ${d.change === "insert" ? "recorded" : "updated"}: ${String(d.state ?? "")}` : `Unauthorised payment ${d.change === "insert" ? "recorded" : "updated"}: ${d.state === "refunded" ? `refunded ${d.refunded_on ? formatDate(d.refunded_on) : ""}` : d.state === "withheld" ? "refund withheld, suspected fraud reported" : `refund due by ${d.refund_due ? formatDate(d.refund_due) : ""}`}`}</p>;
     case "portal_links_revoked": return <p>Customer links turned off.</p>;
+    case "restriction": return <p className="whitespace-pre-wrap break-words">{d.restricted ? "Access restricted to named people" : "Restriction removed"}{d.reason ? `: ${d.reason}` : ""}</p>;
+    case "case_access": return <p className="whitespace-pre-wrap break-words">{d.change === "granted" ? `Access given to ${nameOf(d.user ?? null)}${d.reason ? `: ${d.reason}` : ""}` : `Access removed for ${nameOf(d.user ?? null)}`}</p>;
     case "clock_resumed": return <p>Clock resumed after {d.paused_days} {d.paused_days === 1 ? 'day' : 'days'}: final response now due {formatDay(d.final)}</p>;
     case "classification_changed": return <div><p>Classification changed: {d.reason}</p><ul className="mt-1 space-y-1">{Object.entries(d.changes??{}).map(([key,value])=><li key={key} className="break-words">{{regulated:"Regulation",complainant_type:"Complainant type",unregulated_reason:"Why unregulated",unregulated_note:"Explanation"}[key]??key}: {classificationValue(key,value.old)} → {classificationValue(key,value.new)}</li>)}</ul></div>;
     case "created": return <p>Complaint logged via {CHANNELS[d.channel as keyof typeof CHANNELS] ?? d.channel}</p>;
@@ -514,6 +519,13 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
   );
 }
 
+function CaseRestrictionCard(props: React.ComponentProps<typeof CaseRestriction>) {
+  if (!props.c.restricted && !["org_admin", "complaints_manager"].includes(props.role ?? "")) return null;
+  return <Card title="Who can see this complaint"><CaseRestriction {...props} /></Card>;
+}
+function CaseUnavailable() {
+  return <div className="mx-auto max-w-xl py-16 text-center"><h1 className="text-xl font-semibold">You can't open this complaint</h1><p className="mt-2 text-sm text-muted-foreground">It may be restricted to named people, or the link may be wrong. Ask a Team Lead if you need access.</p><Link to="/app" className="mt-4 inline-flex text-sm text-primary hover:underline">Back to the queue</Link></div>;
+}
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return <section className="rounded-lg border bg-card p-5"><h2 className="mb-4 text-sm font-semibold">{title}</h2>{children}</section>;
 }

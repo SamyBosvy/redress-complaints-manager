@@ -6,6 +6,7 @@ import { canDecideRequests, pendingRequestsCountQuery } from '@/lib/reopen-reque
 import { ReopenRequestList } from '@/components/reopen-request-list';
 import { SetupProgress } from '@/components/setup-progress';
 import { SystemicBanner } from '@/components/systemic-issues';
+import { restrictedCasesQuery } from '@/lib/case-restriction';
 import { EmptyState } from '@/components/empty-state';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -93,6 +94,7 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
   useEffect(() => {setSelected([]); anchor.current = -1;}, [scope]);
   useEffect(() => {anchor.current = -1;}, [search.page, search.sort, search.dir]);
   const pageIds = page.rows.flatMap(r => r.id ? [r.id] : []);
+  const { data: restrictedIds } = useQuery(restrictedCasesQuery(orgId));
   const selectedIds = new Set(selected.map(r => r.id));
   const wholePage = pageIds.length > 0 && pageIds.every(id => selectedIds.has(id));
   function toggleRow(index: number, checked: boolean, shift: boolean) {
@@ -271,6 +273,7 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
                     <div className="flex min-w-0 items-center gap-2 whitespace-nowrap">
                       <span className="truncate" title={r.complainant_name ?? undefined}>{r.complainant_name}</span>
                       <CountryBadge code={r.country_code} language={r.language} showLanguage={false} className="shrink-0" />
+                      {r.id && restrictedIds?.has(r.id) && <span className="shrink-0 rounded bg-destructive/8 px-1 py-px text-[10px] font-medium text-destructive" title="Restricted: visible to named people only">Restr.</span>}
                       {r.vulnerable && <span className="shrink-0 rounded bg-warning/10 px-1 py-px text-[10px] font-medium text-warning" title="Vulnerable customer">Vuln.</span>}
                       {r.regulated === false && <span className="shrink-0 rounded border border-warning/60 px-1 py-px text-[10px] font-medium text-warning" title="Unregulated: no ombudsman route">Unreg.</span>}
                     </div>

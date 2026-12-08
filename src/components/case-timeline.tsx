@@ -1,6 +1,6 @@
 import { formatDateTime } from '@/lib/dates';
 import { UserAvatar } from '@/components/user-avatar';
-import { ArrowRightLeft, CalendarClock, CircleCheck, CirclePlus, CircleDot, FilePen, Flag, Gavel, Mail, MessageSquare, Paperclip, Pencil, RotateCcw, Scale, ShieldAlert, UserRound, Zap, PauseCircle, PlayCircle, type LucideIcon, Link2 } from 'lucide-react';
+import { ArrowRightLeft, CalendarClock, CircleCheck, CirclePlus, CircleDot, FilePen, Flag, Gavel, Mail, MessageSquare, Paperclip, Pencil, RotateCcw, Scale, ShieldAlert, UserRound, Zap, PauseCircle, PlayCircle, type LucideIcon, Link2, Lock } from 'lucide-react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -16,6 +16,7 @@ const EVENT_ICONS: Record<string, LucideIcon> = {
   qa_returned: ShieldAlert, adr_escalated: Scale, adr_decision: Gavel, reassigned: UserRound, outcome: CircleCheck,
   priority: Flag, details_edited: Pencil, classification_changed: Scale, quick_resolution_recorded: Zap, quick_resolution_cleared: Zap, clock_paused: PauseCircle, clock_resumed: PlayCircle,
   customer_message: MessageSquare, portal_link_created: Link2, portal_links_revoked: Link2,
+  restriction: Lock, case_access: Lock,
 };
 const TONE_CLASSES: Record<TimelineTone, string> = {
   primary: 'bg-primary/10 text-primary ring-primary/25', success: 'bg-success/10 text-success ring-success/25',

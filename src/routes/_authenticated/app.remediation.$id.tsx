@@ -120,9 +120,9 @@ function CustomerDialog({ orgId, programme, currency, customer, onClose, onSaved
     await onSaved(); onClose();
   }
   const set = (k: keyof typeof v) => (x: string) => setV({ ...v, [k]: x });
-  return <Dialog open onOpenChange={o => { if (!o && !busy) onClose(); }}><DialogContent className="sm:max-w-xl">
+  return <Dialog open onOpenChange={o => { if (!o && !busy) onClose(); }}><DialogContent className="flex max-h-[90dvh] flex-col sm:max-w-xl">
     <DialogHeader><DialogTitle>{customer ? `Update ${customer.customer_name}` : 'Add a customer'}</DialogTitle></DialogHeader>
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="min-h-0 flex-1 space-y-3 overflow-y-auto pr-1"><div className="grid gap-3 sm:grid-cols-2">
       <AccessibleField label="Customer name"><Input value={v.customer_name} disabled={!!customer?.complaint_id} onChange={e => set('customer_name')(e.target.value)} /></AccessibleField>
       <AccessibleField label="Customer ID"><Input value={v.customer_ref} onChange={e => set('customer_ref')(e.target.value)} /></AccessibleField>
       <AccessibleField label="Currency"><Input maxLength={3} value={v.currency} onChange={e => set('currency')(e.target.value.toUpperCase())} /></AccessibleField>
@@ -133,6 +133,7 @@ function CustomerDialog({ orgId, programme, currency, customer, onClose, onSaved
       <div className="sm:col-span-2"><AccessibleField label={v.status === 'excluded' ? 'Why this customer is excluded' : v.status === 'unable_to_contact' ? 'What you tried (channels and dates)' : 'Note'}><Textarea maxLength={2000} value={v.note} onChange={e => set('note')(e.target.value)} /></AccessibleField></div>
     </div>
     {problem && <p role="status" className="text-sm text-warning">{problem}</p>}
+    </div>
     <DialogFooter><Button variant="outline" onClick={onClose} disabled={busy}>Cancel</Button><Button onClick={() => void save()} disabled={busy || !!problem}>Save</Button></DialogFooter>
   </DialogContent></Dialog>;
 }

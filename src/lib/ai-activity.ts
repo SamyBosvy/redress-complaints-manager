@@ -22,7 +22,7 @@ export const AI_REGISTER = [
   {
     feature: 'Triage assessment',
     purpose: 'Suggests whether an incoming message is a complaint, the product and category, a root cause and signs of vulnerability.',
-    sent: 'The message after names of cards, IBANs, emails, phone numbers and long numbers are replaced by placeholders; its language; the firm\'s active root causes.',
+    sent: 'The message with card numbers, IBANs, email addresses, phone numbers and long numbers replaced by placeholders (names are not removed); its language; the firm\'s active root causes.',
     limits: 'Advisory only. A person decides every message. Keyword rules run first and stay if the AI fails. Reasons must quote the message word for word or the answer is thrown away.',
   },
   {

@@ -17,6 +17,7 @@ import {useQueryClient} from '@tanstack/react-query';
 import {useEffect, useState} from 'react';
 import {toast} from 'sonner';
 import { CalendarDays, BarChart3, CheckCheck, FilePlus, FileText, History, Inbox, LogOut, Globe, ShieldCheck, Settings, UserRound, Menu, ChevronsUpDown, ScanText, Scale, Search as SearchIcon, PanelLeftClose, PanelLeftOpen, Wrench, Bot } from "lucide-react";
+import { setFirmTimeZone } from "@/lib/dates";
 import { membershipQuery, useMembership, ROLE_LABELS, selectOrganisation } from "@/lib/org";
 import {clearAndSignOut} from '@/lib/sign-out';
 import {securityDestination} from '@/lib/workspace-access';
@@ -32,6 +33,7 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/_authenticated/app")({
   beforeLoad: async ({ context }) => {
     const m = await context.queryClient.ensureQueryData(membershipQuery);
+    setFirmTimeZone(m?.org?.time_zone);
     const destination = securityDestination(m);
     if (destination) throw redirect({to: destination});
     if (!m?.org || !m.org.setup_complete) throw redirect({ to: "/setup" });
@@ -44,6 +46,7 @@ export const Route = createFileRoute("/_authenticated/app")({
 function AppLayout() {
   const shortcut = useShortcutLabel();
   const m = useMembership();
+  setFirmTimeZone(m?.org?.time_zone);
   const mentions = useQuery(unreadMentionsQuery(m?.org?.id ?? '', m?.user.id ?? ''));
   const navigate = useNavigate();
   const router = useRouter();

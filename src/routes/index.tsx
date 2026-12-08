@@ -38,7 +38,7 @@ export const Route = createFileRoute("/")({
 const sections = ["Demo", "Features", "About", "FAQ"] as const;
 const features = [
   { icon: CalendarDays, title: "Deadlines without guesswork", description: "Track deadlines per country using business-day calendars and configurable rule sets." },
-  { icon: FileText, title: "Letters that cover the essentials", description: "Generate letters in 14 languages from templates with ADR referral checks." },
+  { icon: FileText, title: "Letters that cover the essentials", description: "Write letters from templates in any of 14 languages, with ready-made English, French and Spanish starters and ombudsman referral checks." },
   { icon: ClipboardCheck, title: "A second pair of eyes", description: "Review responses through QA and assess sampled cases with scorecards." },
   { icon: History, title: "A record you can rely on", description: "Keep an immutable audit log of actions, enforced at database level." },
   { icon: ChartNoAxesCombined, title: "Reporting, ready to share", description: "Export regulatory reporting packs as CSV and PDF with payments separated by currency." },

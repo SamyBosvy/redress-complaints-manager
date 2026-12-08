@@ -37,7 +37,7 @@ describe('demo seed (0047)',()=>{
   });
   it('serves the UK too: FOS, England & Wales holidays, five UK customers (0067)',async()=>{
     expect(await one("SELECT adr_name FROM public.org_countries WHERE org_id=$1 AND country_code='GB'",[org])).toEqual({adr_name:'Financial Ombudsman Service'});
-    const want=[...await publicHolidays('GB',2026),...await publicHolidays('GB',2027)].filter(h=>h.date>='2026-12-01'&&h.date<='2027-12-31').map(h=>h.date);
+    const want=[...await publicHolidays('GB',2026),...await publicHolidays('GB',2027)].filter(h=>h.date>='2026-08-01'&&h.date<='2027-12-31').map(h=>h.date);
     expect((await db.query<{d:string}>("SELECT holiday_date::text d FROM public.holidays WHERE org_id=$1 AND country_code='GB' ORDER BY 1",[org])).rows.map(r=>r.d)).toEqual(want);
     expect((await db.query<{n:string}>("SELECT complainant_name n FROM public.complaints WHERE org_id=$1 AND country_code='GB' ORDER BY 1",[org])).rows.map(r=>r.n)).toEqual(['Charlotte Evans','Emily Carter','Harry Collins','James Whitfield','Lucy Hammond','Oliver Bennett','Ruth Ellison']);
     expect((await one<{n:number}>("SELECT count(*)::int n FROM public.complaints WHERE org_id=$1",[org])).n).toBe(44);
@@ -70,9 +70,9 @@ describe('demo seed (0047)',()=>{
   it('includes Ireland\'s 28 Dec 2026 substitute holiday (0056)',async()=>{
     expect((await one<{n:number}>("SELECT count(*)::int n FROM public.holidays WHERE org_id=$1 AND country_code='IE' AND holiday_date='2026-12-28'",[org])).n).toBe(1);
   });
-  it('has every IE, FR, PL, NL and ES public holiday from 1 Dec 2026 to 31 Dec 2027, the same list the app loads (0057)',async()=>{
+  it('has every IE, FR, PL, NL and ES public holiday from 1 Aug 2026 (0087) to 31 Dec 2027, the same list the app loads (0057)',async()=>{
     for(const cc of ['IE','FR','PL','NL','ES']){
-      const want=[...(await publicHolidays(cc,2026)),...(await publicHolidays(cc,2027))].map(h=>h.date).filter(d=>d>='2026-12-01').sort();
+      const want=[...(await publicHolidays(cc,2026)),...(await publicHolidays(cc,2027))].map(h=>h.date).filter(d=>d>='2026-08-01').sort();
       const got=(await db.query<{d:string}>("SELECT holiday_date::text d FROM public.holidays WHERE org_id=$1 AND country_code=$2 ORDER BY 1",[org,cc])).rows.map(r=>r.d);
       expect(got,cc).toEqual(want);
     }

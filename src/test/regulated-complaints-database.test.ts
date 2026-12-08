@@ -38,7 +38,8 @@ describe('regulated vs unregulated (0065)',()=>{
   });
   it('defaults every complaint to regulated consumer, and the demo shows one unregulated case and one with no route',async()=>{
     const rows=(await db.query<{n:string;r:boolean;t:string;w:string|null}>("SELECT complainant_name n,regulated r,complainant_type t,unregulated_reason w FROM public.complaints WHERE org_id=$1 AND (NOT regulated OR complainant_type<>'consumer') ORDER BY 1",[org])).rows;
-    expect(rows).toEqual([{n:'Gráinne Nolan',r:false,t:'consumer',w:'outside_regulated_services'},{n:'Magdalena Wójcik',r:true,t:'micro_enterprise',w:null}]);
+    // Carmen Ruiz (0087): a shop owner, so a micro-enterprise.
+    expect(rows).toEqual([{n:'Carmen Ruiz',r:true,t:'micro_enterprise',w:null},{n:'Gráinne Nolan',r:false,t:'consumer',w:'outside_regulated_services'},{n:'Magdalena Wójcik',r:true,t:'micro_enterprise',w:null}]);
     expect((await one<{n:number}>("SELECT count(*)::int n FROM public.complaint_events WHERE org_id=$1 AND kind='classification_changed'",[org])).n).toBe(2);
     expect((await one<{r:boolean;t:string}>("SELECT regulated r,complainant_type t FROM public.complaint_queue WHERE org_id=$1 AND complainant_name='Gráinne Nolan'",[org]))).toEqual({r:false,t:'consumer'});
   });

@@ -1,6 +1,7 @@
 import { AccessibleField } from '@/components/accessible-field';
 import { TEST_COMPLAINT } from '@/lib/onboarding';
 import { DuplicateWarning, useDuplicateWarning } from '@/components/customer-history';
+import { eligibleHandler } from "@/lib/settings";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -185,7 +186,7 @@ function NewComplaint() {
 
       <Section title="Handling">
         <F label="Assigned to">
-          <Pick value={v.assigned_to} onChange={set("assigned_to")} options={{ none: "Unassigned", ...Object.fromEntries(members.map((x) => [x.user_id, x.name])) }} />
+          <Pick value={v.assigned_to} onChange={set("assigned_to")} options={{ none: "Unassigned", ...Object.fromEntries(members.filter(eligibleHandler).map((x) => [x.user_id, x.name])) }} />
         </F>
         <F label="Priority"><Pick value={v.priority} onChange={set("priority")} options={{ standard: "Standard", high: "High" }} /></F>
       </Section>

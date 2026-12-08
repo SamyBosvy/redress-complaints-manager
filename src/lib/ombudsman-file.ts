@@ -47,7 +47,7 @@ export function caseFilePdf(d: CaseFileData, fonts: PdfFonts) {
   for (const e of d.chronology) write(`${e.at} · ${e.who}: ${e.what}`);
   heading(n++, 'Letters to the customer');
   if (!d.letters.length) write('No letters.');
-  for (const l of d.letters) { write(`${l.kind} · ${l.status}${l.sentAt ? ` · ${formatDateTime(l.sentAt)}` : ''}`, 10, true); write(l.subject); write(l.body); y += 2; }
+  for (const l of d.letters) { write(`${l.kind} · ${l.status}${l.sentAt ? ` ${formatDateTime(l.sentAt)}` : ''}`, 10, true); write(l.subject); write(l.body); y += 2; }
   heading(n++, 'Payment disputes');
   if (!d.disputes.length) write('None recorded.');
   for (const x of d.disputes) write(x);

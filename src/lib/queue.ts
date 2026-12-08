@@ -95,7 +95,7 @@ export function parseQueueSearch(s: Record<string, unknown>): QueueSearch {
     adr_decision: ['pending','upheld_firm','overturned','partially_overturned','settled','withdrawn'].includes(String(s['adr_decision'])) ? String(s['adr_decision']) : undefined,
     adr_currency: ['EUR','GBP','PLN','CZK','HUF','RON','SEK','DKK','NOK','CHF','BGN','ISK','USD'].includes(String(s['adr_currency'])) ? String(s['adr_currency']) : undefined,
     received_from: date(s["received_from"]), received_to: date(s["received_to"]),
-    outcome: ['upheld','partially_upheld','not_upheld','withdrawn'].includes(String(s["outcome"])) ? String(s["outcome"]) : undefined,
+    outcome: ['upheld','partially_upheld','not_upheld','withdrawn','upheld_or_partly'].includes(String(s["outcome"])) ? String(s["outcome"]) : undefined,
     root_cause: str(s["root_cause"]), resolved: yesNo(s["resolved"]), within_deadline: yesNo(s["within_deadline"]), channel: str(s["channel"]),
     report_basis: s["report_basis"] === 'current' ? 'current' : undefined,
     report_ids: typeof s["report_ids"] === 'string' && /^(none|[a-zA-Z0-9-]+(,[a-zA-Z0-9-]+)*)$/.test(s["report_ids"]) ? s["report_ids"] : undefined,

@@ -6,8 +6,10 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { CATEGORIES, CHANNELS, PRODUCTS, STATUSES, membersQuery } from '@/lib/complaints';
 import { COUNTRIES } from '@/lib/countries';
+import { letterTypeLabel } from '@/lib/letters';
+import { ATTACHMENT_CATEGORIES } from '@/lib/attachments';
 import { formatDay, formatDateTime } from '@/lib/dates';
-import { REFERRALS, STAGES, caseOmbudsmanQuery, canManageOmbudsman, fileBlockers, fileChecklist, fileState, settlementWindow, sha256Hex, type OmbudsmanCase, type Stage } from '@/lib/ombudsman';
+import { REFERRALS, STAGES, caseOmbudsmanQuery, canManageOmbudsman, canSeeOmbudsman, fileBlockers, fileChecklist, fileState, settlementWindow, sha256Hex, type OmbudsmanCase, type Stage } from '@/lib/ombudsman';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Textarea } from './ui/textarea';
@@ -27,7 +29,7 @@ export function CaseOmbudsman({ c, role, userId, today, firm, onSaved }: { c: Ca
   const manage = canManageOmbudsman(role, userId, c.assigned_to) && !c.anonymised_at && !c.privacy_processing;
   const rows = q.data ?? [];
   if (q.isPending) return <p className="text-sm text-muted-foreground">Loading…</p>;
-  if (!rows.length) return <p className="text-sm text-muted-foreground">No ombudsman case. Register one from the <Link to="/app/ombudsman" className="text-primary hover:underline">Ombudsman cases</Link> page when the ombudsman contacts you about this complaint.</p>;
+  if (!rows.length) return <p className="text-sm text-muted-foreground">No ombudsman case.{canSeeOmbudsman(role) && role !== 'read_only' ? <> Register one from the <Link to="/app/ombudsman" className="text-primary hover:underline">Ombudsman cases</Link> page when the ombudsman contacts you about this complaint.</> : null}</p>;
   return <div className="space-y-4">{rows.map(o => <OmbudsmanEditor key={o.id} o={o} c={c} manage={manage} today={today} firm={firm} onSaved={onSaved} />)}</div>;
 }
 
@@ -130,10 +132,10 @@ function CaseFileDialog({ o, c, firm, onClose, onBuilt }: { o: OmbudsmanCase; c:
         complaint: { reference: x.reference, customer: x.complainant_name ?? '', country: COUNTRIES[x.country_code as keyof typeof COUNTRIES] ?? x.country_code ?? '', product: PRODUCTS[x.product as keyof typeof PRODUCTS] ?? '', category: CATEGORIES[x.category as keyof typeof CATEGORIES] ?? '', channel: CHANNELS[x.channel as keyof typeof CHANNELS] ?? '', received: formatDateTime(x.received_at), status: STATUSES[x.status as keyof typeof STATUSES] ?? x.status, outcome: x.outcome ? x.outcome.replaceAll('_', ' ') : 'Not decided', redress: [money(x.redress_amount, x.redress_currency), money(x.goodwill_amount, x.goodwill_currency)].filter(Boolean).join(' + ') || 'None recorded', summary: x.summary ?? '', wanted: x.desired_outcome ?? '', handler: nameOf(x.assigned_to) },
         positionSummary: o.position_summary ?? '',
         chronology: (events.data ?? []).filter(e => opts.notes || e.kind !== 'note').filter(e => !e.kind.startsWith('ai_')).map(e => ({ at: formatDateTime(e.created_at), who: nameOf(e.actor), what: detailText(e.kind, (e.detail ?? {}) as Record<string, unknown>) })),
-        letters: (letters.data ?? []).filter(l => l.status === 'sent').map(l => ({ kind: l.kind.replaceAll('_', ' '), status: l.status, sentAt: l.sent_at, subject: l.subject ?? '', body: l.body })),
+        letters: (letters.data ?? []).filter(l => l.status === 'sent').map(l => ({ kind: letterTypeLabel(l.kind, null), status: 'Sent', sentAt: l.sent_at, subject: l.subject ?? '', body: l.body })),
         disputes: (disputes.data ?? []).map(d => d.kind === 'chargeback' ? `Chargeback ${d.scheme ?? ''} ${d.dispute_ref ?? ''}: ${d.status}, raised ${d.raised_on}${d.outcome_on ? `, decided ${d.outcome_on}` : ''}` : `Unauthorised payment ${money(d.amount, d.currency) ?? ''}: notified ${d.notified_on}, refund due ${d.refund_due}${d.refunded_on ? `, refunded ${d.refunded_on}` : d.withheld ? `, refund withheld (reported to ${d.reported_to} on ${d.reported_on})` : ''}`),
         support: opts.support ? ((support.data ?? []) as Record<string, unknown>[]).map(s => Object.entries(s).filter(([k, val]) => !['id', 'org_id', 'complaint_id', 'created_by', 'updated_by'].includes(k) && val != null && val !== '').map(([k, val]) => `${k.replaceAll('_', ' ')}: ${typeof val === 'object' ? JSON.stringify(val) : String(val)}`).join(' · ')) : null,
-        attachments: opts.attachments ? (atts.data ?? []).map(a => ({ name: a.file_name, category: a.category.replaceAll('_', ' '), uploadedAt: a.uploaded_at, sha256: a.sha256, bytes: a.size_bytes })) : [],
+        attachments: opts.attachments ? (atts.data ?? []).map(a => ({ name: a.file_name, category: ATTACHMENT_CATEGORIES[a.category as keyof typeof ATTACHMENT_CATEGORIES] ?? a.category, uploadedAt: a.uploaded_at, sha256: a.sha256, bytes: a.size_bytes })) : [],
       };
       const pdf = new Uint8Array(caseFilePdf(data, await loadPdfFont()).output('arraybuffer'));
       const zip = caseFileZip(pdf, data, files);

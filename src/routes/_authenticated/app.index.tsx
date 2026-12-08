@@ -146,7 +146,7 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
   if (search.country) chips.push({ key: "country", label: `Country: ${COUNTRIES[search.country] ?? search.country}` });
   if (search.agent) chips.push({ key: "agent", label: `Handler: ${search.agent === "none" ? "Unassigned" : nameOf(search.agent)}` });
   if (search.vulnerable) chips.push({ key: "vulnerable", label: search.vulnerable === "true" ? "Vulnerable" : "Not flagged" });
-  for (const key of ['received_from','received_to','outcome','root_cause','resolved','within_deadline','channel','adr_from','adr_to','adr_metric','adr_decision','adr_currency'] as const) if(search[key]) chips.push({key,label:`${key.replaceAll('_',' ')}: ${search[key]}`});
+  for (const key of ['received_from','received_to','outcome','root_cause','resolved','within_deadline','channel','adr_from','adr_to','adr_metric','adr_decision','adr_currency'] as const) if(search[key]) chips.push({key,label:`${key.replaceAll('_',' ')}: ${String(search[key]).replaceAll('_',' ')}`});
   if(search.report_ids) chips.push({key:'report_ids',label:'Report snapshot'});
   const moreActive = [search.product, search.agent, search.vulnerable].filter(Boolean).length;
   const clearAll = () =>
@@ -286,7 +286,7 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
                     </div>
                   </td>
                   <td className="hidden overflow-hidden whitespace-nowrap px-3 py-2 lg:table-cell"><span className="inline-flex min-w-0 max-w-full items-center gap-2"><UserAvatar name={nameOf(r.assigned_to)} seed={r.assigned_to} /><span className={`truncate ${r.assigned_to ? '' : 'text-muted-foreground'}`} title={nameOf(r.assigned_to)}>{r.assigned_to ? nameOf(r.assigned_to).split(' ')[0] : nameOf(r.assigned_to)}</span></span></td>
-                  <td className="whitespace-nowrap px-3 py-2"><DeadlineClock daysLeft={r.days_left} status={r.status as Status} due={r.current_due} receivedAt={r.received_at} /></td>
+                  <td className="whitespace-nowrap px-3 py-2"><DeadlineClock complaintId={r.id} daysLeft={r.days_left} status={r.status as Status} due={r.current_due} receivedAt={r.received_at} /></td>
                 </tr>
               );
             })}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { PauseCircle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -17,6 +17,7 @@ const OPEN = ['received', 'acknowledged', 'under_investigation', 'holding_respon
 export function CaseClockPause({ c, canChange, onSaved }: { c: C; canChange: boolean; onSaved: () => Promise<unknown> }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const qc = useQueryClient();
   const enabled = c.country_code === 'ES';
   const { data: pause = null, refetch } = useQuery({
     queryKey: ['clock-pause', c.org_id, c.id], enabled,
@@ -35,7 +36,7 @@ export function CaseClockPause({ c, canChange, onSaved }: { c: C; canChange: boo
       const { error } = await supabase.rpc('resume_complaint_clock', { _org: c.org_id, _case: c.id });
       if (error) { toast.error(error.message); return; }
       toast.success('Clock resumed. The deadlines have moved by the days paused.');
-      await Promise.all([refetch(), onSaved()]);
+      await Promise.all([refetch(), onSaved(), qc.invalidateQueries({ queryKey: ['open-pauses', c.org_id] })]);
     } finally { setBusy(false); }
   }
 
@@ -55,7 +56,7 @@ export function CaseClockPause({ c, canChange, onSaved }: { c: C; canChange: boo
         <p role="note" className={`mt-3 border-l-4 p-3 text-sm ${state.expired ? 'border-warning bg-muted' : 'border-primary bg-primary/5'}`}>{state.note}</p>
       </>
       : <p className="mt-3 text-sm text-muted-foreground">If you need the customer to complete the complaint (identity, facts or documents), pause the clock: they get {PAUSE_MAX_DAYS} natural days and that time does not count towards the deadline.</p>}
-    {open && <Editor c={c} onClose={() => setOpen(false)} onSaved={async () => { await Promise.all([refetch(), onSaved()]); }} />}
+    {open && <Editor c={c} onClose={() => setOpen(false)} onSaved={async () => { await Promise.all([refetch(), onSaved(), qc.invalidateQueries({ queryKey: ['open-pauses', c.org_id] })]); }} />}
   </section>;
 }
 

@@ -52,6 +52,8 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DeadlineClock } from "@/components/deadline-clock";
 import { DeadlineStrip } from "@/components/deadline-strip";
+import { eligibleHandler } from "@/lib/settings";
+import { openPausesQuery } from "@/lib/clock-pauses";
 import { StatusPill } from "@/components/status-pill";
 import { CustomerHistory } from '@/components/customer-history';
 import { CaseLetters } from '@/components/case-letters';
@@ -138,6 +140,7 @@ function CaseView() {
   const [revealLetter, setRevealLetter] = useState<string | null>(null);
   const [tab, setTab] = useState<'overview'|'letters'|'attachments'|'notes'|'audit'>('overview');
   const lettersResult = useQuery(caseLettersQuery(orgId, id, Boolean(c.anonymised_at)));
+  const pauses = useQuery(openPausesQuery(orgId));
   const { data: letterTypes = [] } = useQuery(customLetterTypesQuery(orgId));
   const letters = c.anonymised_at ? [] : lettersResult.data ?? [];
   const {data:updateDue=null}=useQuery({queryKey:['progress-update-due',orgId,id,c.status,letters.length],enabled:!!deadlineRule?.update_days,queryFn:async()=>{const {data,error}=await supabase.rpc('progress_update_due',{_org:orgId,_case:id});if(error)throw error;return (data as string|null)??null;}});
@@ -185,7 +188,7 @@ function CaseView() {
         <div className="flex flex-wrap gap-2">{c.id && c.org_id && canEditDetails(m.role,m.user.id,c) && <EditComplaintDetails c={{...c,id:c.id,org_id:c.org_id}} countries={configuredCountries.map(x=>x.country_code)} onSaved={refresh}/>} {canEdit && <Button onClick={() => setLetterOpen(true)}>Generate letter</Button>}</div>
       </div>
 
-      <DeadlineStrip c={{ status, days_left: c.days_left, final_due: c.final_due, extended_due: c.extended_due, holding_sent_at: c.holding_sent_at, ack_due: c.ack_due, closed_at: c.closed_at, resolved_within_deadline: c.resolved_within_deadline }} receivedAt={c.received_at} />
+      <DeadlineStrip paused={!!c.id && !!pauses.data?.has(c.id)} c={{ status, days_left: c.days_left, final_due: c.final_due, extended_due: c.extended_due, holding_sent_at: c.holding_sent_at, ack_due: c.ack_due, closed_at: c.closed_at, resolved_within_deadline: c.resolved_within_deadline }} receivedAt={c.received_at} />
       <DeadlineTrack c={{ received_at: c.received_at, acknowledged_at: c.acknowledged_at, ack_due: c.ack_due, holding_sent_at: c.holding_sent_at, final_due: c.final_due, extended_due: c.extended_due, final_sent_at: finalSentAt(letters), closed_at: c.closed_at, adr_escalated_on: c.adr_escalated_on, adr_decision_on: c.adr_decision_on, status }} />
       <CaseReopenRequests org={orgId} id={id} user={m.user.id} role={m.role} defaultMode={m.org?.reopen_deadline_mode??'restart'} onSaved={refresh}/>
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -207,7 +210,7 @@ function CaseView() {
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none">Unassigned</SelectItem>
-                    {members.map((x) => <SelectItem key={x.user_id} value={x.user_id}>{x.name}</SelectItem>)}
+                    {members.filter((x) => eligibleHandler(x) || x.user_id === c.assigned_to).map((x) => <SelectItem key={x.user_id} value={x.user_id}>{x.name}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </Field>
@@ -283,14 +286,14 @@ function CaseView() {
             </dl>
             <div className="mt-4 flex items-center justify-between border-t pt-3 text-sm">
               <span className="text-muted-foreground">Business days remaining</span>
-              <DeadlineClock daysLeft={c.days_left} status={status} due={c.holding_sent_at ? c.extended_due : c.final_due} receivedAt={c.received_at} />
+              <DeadlineClock complaintId={c.id} daysLeft={c.days_left} status={status} due={c.holding_sent_at ? c.extended_due : c.final_due} receivedAt={c.received_at} />
             </div>
             {canRecalculate(m.role,Boolean(c.anonymised_at),c.privacy_processing) && c.country_code && c.product && c.received_at && <DeadlineRecalculation org={orgId} id={id} country={c.country_code} product={c.product} received={c.received_at} dates={{ack_due:c.ack_due,final_due:c.final_due,extended_due:c.extended_due}} onSaved={refresh}/>}
           </Card>
 
           <CustomerHistory orgId={orgId} currentId={id} identity={c.anonymised_at ? {} : { customerRef: c.customer_ref, email: c.complainant_email }} />
 
-          <CaseTimeline org={orgId} id={id} user={m.user.id} search={Route.useSearch()} onSearch={search => { void navigate({ search, replace: true }); }} nameOf={nameOf} renderEvent={e => <EventLine e={e} types={letterTypes} nameOf={nameOf} letterId={matchLetterEvent(e, letters)} onLetter={showLetter}/>}/>
+          <CaseTimeline org={orgId} id={id} user={m.user.id} search={Route.useSearch()} onSearch={search => { void navigate({ search, replace: true }); }} nameOf={nameOf} renderEvent={e => <EventLine e={e} types={letterTypes} nameOf={nameOf} letterId={matchLetterEvent(e, letters)} letterKind={letters.find(l => l.id === matchLetterEvent(e, letters))?.kind} onLetter={showLetter}/>}/>
 
         </aside>
       </div>
@@ -303,7 +306,7 @@ function CaseView() {
 }
 
 type Ev = { kind: string; detail: unknown };
-function EventLine({ e, types, nameOf, letterId, onLetter }: { e: Ev; types: CustomLetterType[]; nameOf: (u: string | null) => string; letterId?: string | undefined; onLetter: (id: string) => void }) {
+function EventLine({ e, types, nameOf, letterId, letterKind, onLetter }: { e: Ev; types: CustomLetterType[]; nameOf: (u: string | null) => string; letterId?: string | undefined; letterKind?: string | undefined; onLetter: (id: string) => void }) {
   const d = (e.detail ?? {}) as Detail;
   switch (e.kind) {
     case "reopen_requested": case "reopen_request_approved": case "reopen_request_rejected": return <p className="whitespace-pre-wrap break-words">{d.text || e.kind.replaceAll('_',' ')}</p>;
@@ -330,7 +333,12 @@ function EventLine({ e, types, nameOf, letterId, onLetter }: { e: Ev; types: Cus
     case "deadline_recalculated": return <p>Deadlines recalculated{d.reason ? `: ${d.reason}` : ''}</p>;
     case "outcome": return <p>Outcome updated: {d.after?.outcome ? OUTCOMES[d.after.outcome as keyof typeof OUTCOMES] : "—"}</p>;
     case "priority": return <p>Priority: {d.before} → <strong>{d.after}</strong></p>;
-    case "letter_sent": { const label = letterTypeLabel(String(d.template), d.custom_type_id, types, d.custom_type_name); return <p>{letterId ? <a href={`#letter-${letterId}`} className="text-primary hover:underline" onClick={event => { event.preventDefault(); onLetter(letterId); }}>Letter sent: <strong>{label}</strong></a> : <>Letter sent: <strong>{label}</strong></>}</p>; }
+    case "letter_sent": case "letter_drafted": {
+      // QA approvals before 0087 logged the generic template 'final': use the letter's own type when we have it.
+      const template = d.template === "final" ? (letterKind ?? "final") : String(d.template);
+      const label = template === "final" ? "Final response" : letterTypeLabel(template, d.custom_type_id, types, d.custom_type_name);
+      const verb = e.kind === "letter_drafted" ? "Letter drafted for QA approval" : "Letter sent";
+      return <p>{letterId ? <a href={`#letter-${letterId}`} className="text-primary hover:underline" onClick={event => { event.preventDefault(); onLetter(letterId); }}>{verb}: <strong>{label}</strong></a> : <>{verb}: <strong>{label}</strong></>}</p>; }
     case "qa_returned": return <p className="whitespace-pre-wrap">Final response returned by QA{d.comment ? `: ${d.comment}` : ''}</p>;
     case "note": return <p className="whitespace-pre-wrap rounded bg-muted px-2 py-1">{d.text}</p>;
     case "attachment": return <p>Attachment added</p>;

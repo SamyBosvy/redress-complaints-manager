@@ -31,6 +31,9 @@ export const startDemoSession = createServerFn({ method: 'POST' })
       const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
       const { error } = await supabaseAdmin.rpc('demo_reset_if_stale');
       if (error) console.error('Demo reset failed', error.message);
+      // Files can't be seeded from SQL: add the demo case-file documents (idempotent).
+      try { const { ensureDemoFiles } = await import('./demo-files.server'); await ensureDemoFiles(supabaseAdmin); }
+      catch (e) { console.error('Demo files failed', e instanceof Error ? e.message : e); }
     } catch (e) {
       console.error('Demo reset failed', e instanceof Error ? e.message : e);
     }

@@ -5,7 +5,7 @@ import { acknowledgedAt, type ResponseLetter, type ResponseEvent } from './respo
 
 export const DAY_SECTIONS = ['overdue', 'soon', 'ack', 'qa', 'returned', 'adr', 'assigned', 'vulnerable', 'open', 'week'] as const;
 export type DaySection = typeof DAY_SECTIONS[number];
-export const DAY_LABELS: Record<DaySection, string> = { overdue:'Overdue', soon:'Due today and next 3 business days', ack:'Acknowledgements due', qa:'Waiting on QA', returned:'Sent back by QA', adr:'ADR responses due', assigned:'Recently assigned to me', vulnerable:'Vulnerable customers', open:'Open cases', week:'Due this week' };
+export const DAY_LABELS: Record<DaySection, string> = { overdue:'Overdue', soon:'Due today and next 3 business days', ack:'Acknowledgements due', qa:'Waiting on QA', returned:'Sent back by QA', adr:'ADR responses due', assigned:'Recently assigned to me', vulnerable:'Support needs reviews due', open:'In progress', week:'Due this week' };
 export const DAY_OPEN = ['received','acknowledged','under_investigation','holding_response_sent','pending_qa','reopened'];
 export const canUseMyDay = (role: AppRole | null | undefined) => role === 'agent' || role === 'complaints_manager' || role === 'org_admin';
 export const defaultLanding = (role: AppRole | null | undefined) => role === 'agent' ? '/app/my-day' as const : '/app' as const;

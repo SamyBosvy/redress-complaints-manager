@@ -261,9 +261,12 @@ export function regulatoryReport(all: ReportRow[], range: PeriodRange, holidays:
     { label: 'Open at period end', value: eligible.filter(r => !resolvedAtEnd(r)).length },
     { label: 'Resolved within deadline', value: pct(knownDeadline.filter(r => resolvedWithinDeadline(r)).length, knownDeadline.length), unit: '%' },
     { label: 'Median days to resolve', value: median, unit: 'business days' }, { label: 'Average days to resolve', value: avg === null ? null : Math.round(avg * 10) / 10, unit: 'business days' },
+    // Headline uphold rate: same definition as MI (upheld or partly upheld, withdrawn left out of the base).
+    { label: 'Upheld or partly upheld', value: pct(resolved.filter(r => r.outcome === 'upheld' || r.outcome === 'partially_upheld').length, resolved.filter(r => r.outcome && r.outcome !== 'withdrawn').length), unit: '%' },
     ...(['upheld', 'partially_upheld', 'not_upheld', 'withdrawn'] as const).map(outcome => ({ label: outcome.replaceAll('_', ' ').replace(/^./, c => c.toUpperCase()), value: pct(resolved.filter(r => r.outcome === outcome).length, resolved.length), unit: '%' })),
     { label: 'Escalated to ADR', value: adrMetrics(adr, range).escalated.length },
     { label: 'ADR decisions', value: adrMetrics(adr, range).decided.length },
+    { label: 'ADR awaiting a decision', value: adrMetrics(adr, range).escalated.filter(a => a.decision === 'pending').length },
     { label: 'ADR overturn rate', value: adrMetrics(adr, range).overturnRate, unit: '%' },
   ];
   summary.push({label:'Complaints with support needs',value:rows.filter(r=>r.vulnerable).length},{label:'About our handling of vulnerability',value:rows.filter(r=>r.vulnerability_failure).length});
@@ -362,11 +365,12 @@ export function buildDrillDownSearch(metric: string, group: string | undefined, 
   if (metric === 'Resolved within deadline' || metric === 'within') { s.resolved = 'yes'; s.within_deadline = 'yes'; }
   if(metric==='Complaints with support needs')s.vulnerable='true';
   if(metric==='By support needs')s.vulnerable=group==='With support needs'?'true':'false';
-  const outcome = ({ Upheld: 'upheld', 'Partially upheld': 'partially_upheld', 'Not upheld': 'not_upheld', Withdrawn: 'withdrawn' } as Record<string, string>)[metric];
+  const outcome = ({ 'Upheld or partly upheld': 'upheld_or_partly', Upheld: 'upheld', 'Partially upheld': 'partially_upheld', 'Not upheld': 'not_upheld', Withdrawn: 'withdrawn' } as Record<string, string>)[metric];
   if (outcome) { s.outcome = outcome; s.resolved = 'yes'; }
   if (metric === 'Escalated to ADR' || metric.startsWith('ADR ') || metric === 'By ADR outcome') {
     s.received_from = undefined; s.received_to = undefined; s.adr_from = range.from; s.adr_to = range.to;
-    s.adr_metric = metric === 'Escalated to ADR' ? 'escalated' : metric === 'ADR overturn rate' ? 'overturned' : 'decided';
+    s.adr_metric = metric === 'Escalated to ADR' || metric === 'ADR awaiting a decision' ? 'escalated' : metric === 'ADR overturn rate' ? 'overturned' : 'decided';
+    if (metric === 'ADR awaiting a decision') s.adr_decision = 'pending';
     if (metric === 'By ADR outcome' && group) s.adr_decision = Object.entries(ADR_DECISIONS).find(([,label])=>label===group)?.[0];
     if (metric.startsWith('ADR awards — ')) s.adr_currency = metric.slice('ADR awards — '.length);
   }
@@ -452,7 +456,8 @@ export function reportFilterOps(s: QueueSearch): FilterOp[] {
   if (resolved === 'yes') { ops.push({ op: 'not_null', col: 'closed_at' }); if (s.received_to) ops.push({ op: 'lt', col: 'closed_at', v: nextDay(s.received_to) }); }
   if (resolved === 'no') ops.push(s.received_to ? { op: 'null_or_gte', col: 'closed_at', v: nextDay(s.received_to) } : { op: 'is_null', col: 'closed_at' });
   if (s.within_deadline) ops.push({ op: 'eq', col: 'resolved_within_deadline', v: s.within_deadline === 'yes' });
-  if (s.outcome) ops.push({ op: 'eq', col: 'outcome', v: s.outcome });
+  if (s.outcome === 'upheld_or_partly') ops.push({ op: 'in', col: 'outcome', v: 'upheld,partially_upheld' });
+  else if (s.outcome) ops.push({ op: 'eq', col: 'outcome', v: s.outcome });
   if (s.channel) ops.push({ op: 'eq', col: 'channel', v: s.channel });
   if (s.root_cause) {
     if (UUID.test(s.root_cause)) ops.push({ op: 'eq', col: 'root_cause_id', v: s.root_cause });

@@ -3,6 +3,12 @@
 // Not for audit evidence exports (audit.ts) or CSV files, which keep their own exact formats.
 
 const EMPTY = '—';
+
+// Times on screen are shown in the firm's time zone (set by the app shell from the organisation), so a
+// complaint received at 09:00 in Dublin reads 09:00 wherever the viewer is, matching deadlines and the audit log.
+let firmZone: string | undefined;
+export function setFirmTimeZone(zone: string | null | undefined) { firmZone = zone || undefined; }
+export function firmTimeZone() { return firmZone; }
 const DAY: Intl.DateTimeFormatOptions = { day: '2-digit', month: 'short', year: 'numeric' };
 
 function toDate(value: string | Date): Date | null {
@@ -15,15 +21,16 @@ export function formatDay(value: string | Date | null | undefined, timeZone?: st
   const d = toDate(value);
   if (!d) return EMPTY;
   const dateOnly = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
-  return d.toLocaleDateString('en-GB', { ...DAY, timeZone: dateOnly ? 'UTC' : timeZone });
+  return d.toLocaleDateString('en-GB', { ...DAY, timeZone: dateOnly ? 'UTC' : timeZone ?? firmZone });
 }
 
 export function formatDateTime(value: string | Date | null | undefined, timeZone?: string): string {
   if (!value) return EMPTY;
   const d = toDate(value);
   if (!d) return EMPTY;
-  const day = d.toLocaleDateString('en-GB', { ...DAY, timeZone });
-  const time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone });
+  const zone = timeZone ?? firmZone;
+  const day = d.toLocaleDateString('en-GB', { ...DAY, timeZone: zone });
+  const time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: zone });
   return `${day}, ${time}`;
 }
 

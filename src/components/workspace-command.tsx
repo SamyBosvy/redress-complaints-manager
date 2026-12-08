@@ -50,6 +50,8 @@ export function WorkspaceCommand({ role, orgId, userId, theme, changeTheme, dens
   const needle = text.toLowerCase().trim();
   const matches = (label: string) => !needle || label.toLowerCase().includes(needle);
   const themes = ['light', 'dark', 'system'] as const;
+  // Headings only for groups with something in them (filtering is ours, not cmdk's).
+  const hasActions = (['comfortable', 'compact'] as const).some(value => matches(`Density ${value}`)) || (canNew && matches('New complaint')) || themes.some(value => matches(`Toggle theme ${value}`));
   const go = (to: (typeof pages)[number]['to']) => { setOpen(false); void navigate({ to }); };
   return <>
     <Dialog open={open} onOpenChange={setOpen}>
@@ -59,14 +61,14 @@ export function WorkspaceCommand({ role, orgId, userId, theme, changeTheme, dens
         <Command shouldFilter={false}>
           <CommandInput aria-label="Search commands and complaints" placeholder="Search…" value={text} onValueChange={setText} className="pr-10" />
           <CommandList className="max-h-[65dvh]">
-            <CommandGroup heading="Go to">
+            {pages.some(page => matches(page.label)) && <CommandGroup heading="Go to">
               {pages.filter(page => matches(page.label)).map(page => <CommandItem key={page.to} value={page.to} onSelect={() => go(page.to)}>{page.label}</CommandItem>)}
-            </CommandGroup>
-            <CommandGroup heading="Actions">
+            </CommandGroup>}
+            {hasActions && <CommandGroup heading="Actions">
               {(['comfortable', 'compact'] as const).filter(value => matches(`Density ${value}`)).map(value => <CommandItem key={value} value={`density-${value}`} onSelect={() => { changeDensity(value); setOpen(false); }}>Density — {value === 'compact' ? 'Compact' : 'Comfortable'}{density === value ? ' ✓' : ''}</CommandItem>)}
               {canNew && matches('New complaint') && <CommandItem value="action-new" onSelect={() => go('/app/new')}>New complaint</CommandItem>}
               {themes.filter(value => matches(`Toggle theme ${value}`)).map(value => <CommandItem key={value} value={`theme-${value}`} onSelect={() => { changeTheme(value); setOpen(false); }}>Toggle theme — {value.charAt(0).toUpperCase() + value.slice(1)}{theme === value ? ' ✓' : ''}</CommandItem>)}
-            </CommandGroup>
+            </CommandGroup>}
             {text.trim().length >= 3 && <CommandGroup heading="Complaints">
               {debounced !== text.trim() || search.isFetching ? <p className="px-2 py-3 text-sm text-muted-foreground" role="status">Searching…</p> : search.isError ? <p className="px-2 py-3 text-sm text-muted-foreground" role="status">Couldn't search complaints</p> : <>
                 {!search.data?.length && <p className="px-2 py-3 text-sm text-muted-foreground" role="status">No complaints found</p>}

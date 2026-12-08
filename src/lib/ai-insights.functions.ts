@@ -23,7 +23,7 @@ export const summariseCase = createServerFn({ method: 'POST' }).middleware([requ
   await aiAllowed(supabase, data.orgId);
   const [events, letters] = await Promise.all([
     supabase.from('complaint_events').select('kind,created_at,detail').eq('org_id', data.orgId).eq('complaint_id', c.id).order('created_at').limit(500),
-    supabase.from('letters').select('kind,status,sent_at,subject,body').eq('org_id', data.orgId).eq('complaint_id', c.id).order('created_at').limit(50),
+    supabase.from('letters').select('kind,status,sent_at,subject,body').eq('org_id', data.orgId).eq('complaint_id', c.id).order('sent_at').limit(50),
   ]);
   if (events.error || letters.error) throw new Error('Could not read the case file.');
   const prepared = prepareCaseSummary(c, events.data, letters.data);

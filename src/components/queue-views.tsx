@@ -33,13 +33,13 @@ export function QueueViews({ orgId, user, role, search, onOpen }: { orgId: strin
   async function copyLink() {
     try { await navigator.clipboard.writeText(window.location.href); toast.success('Link to this view copied.'); } catch { toast.error('Could not copy the link.'); }
   }
-  const item = (v: QueueView) => <DropdownMenuItem key={v.id} className="min-h-10 justify-between gap-3" onSelect={() => onOpen(viewToSearch(v.search))}>
+  const item = (v: QueueView) => <DropdownMenuItem key={v.id} aria-label={`Open view ${v.name}`} className="min-h-10 justify-between gap-3" onSelect={() => onOpen(viewToSearch(v.search))}>
     <span className="truncate">{v.name}</span>
     {canDeleteView(v, user, role) && <button type="button" aria-label={`Delete view ${v.name}`} className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-destructive" onPointerDown={e => e.stopPropagation()} onClick={e => { e.preventDefault(); e.stopPropagation(); void remove(v); }}><Trash2 aria-hidden="true" className="h-3.5 w-3.5" /></button>}
   </DropdownMenuItem>;
   return <>
     <DropdownMenu>
-      <DropdownMenuTrigger asChild><Button variant="outline" className="gap-2"><Bookmark aria-hidden="true" className="h-4 w-4" /><span className="max-w-40 truncate">{active ? active.name : 'Views'}</span><ChevronDown aria-hidden="true" className="h-4 w-4" /></Button></DropdownMenuTrigger>
+      <DropdownMenuTrigger asChild><Button variant="outline" className="gap-2" aria-label={active ? `Saved views: ${active.name}` : "Saved views"}><Bookmark aria-hidden="true" className="h-4 w-4" /><span className="max-w-40 truncate">{active ? active.name : 'Views'}</span><ChevronDown aria-hidden="true" className="h-4 w-4" /></Button></DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-72">
         {q.isError && <p role="alert" className="px-2 py-1.5 text-sm text-destructive">Could not load saved views.</p>}
         {team.length > 0 && <><DropdownMenuLabel className="flex items-center gap-1.5 text-xs text-muted-foreground"><Users aria-hidden="true" className="h-3.5 w-3.5" />Team views</DropdownMenuLabel>{team.map(item)}<DropdownMenuSeparator /></>}

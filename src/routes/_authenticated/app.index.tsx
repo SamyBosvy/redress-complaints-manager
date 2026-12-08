@@ -232,19 +232,19 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
       <QueueBulkActions key={scope} rows={selected} orgId={orgId} role={m.role} handlers={handlers} members={members} clear={clearSelection} onBusy={setBusy}/>
 
       <div className="table-scroll mt-4 max-w-full overflow-x-auto rounded-lg border bg-card">
-        <table ref={tableRef} className="w-full text-sm">
+        <table ref={tableRef} className="w-full table-fixed text-sm">
           <thead className="border-b bg-muted/50 text-left text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
               <th scope="col" className="w-10 px-3 py-2.5"><TableSelectCell aria-label="Select all on this page" disabled={busy || selecting || !pageIds.length} checked={wholePage ? true : pageIds.some(id => selectedIds.has(id)) ? 'indeterminate' : false} onCheckedChange={checked => {
                 setSelected(current => checked === true ? selectAllMatching([...current,...page.rows]) : current.filter(r => !r.id || !pageIds.includes(r.id)));
                 anchor.current = -1;
               }}/></th>
-              <SortTh label="Reference" sortKey="reference" search={search} update={update} />
-              <SortTh label="Customer" sortKey="customer" search={search} update={update} />
-              <th scope="col" className="hidden px-3 py-2 font-medium md:table-cell">Category</th>
-              <SortTh label="Status" sortKey="status" search={search} update={update} />
-              <SortTh label="Handler" sortKey="agent" search={search} update={update} className="hidden lg:table-cell" />
-              <SortTh label="Time left" sortKey="time_left" search={search} update={update} />
+              <SortTh label="Reference" sortKey="reference" search={search} update={update} className="w-[9.5rem]" />
+              <SortTh label="Customer" sortKey="customer" search={search} update={update} className="w-[30%] md:w-auto" />
+              <th scope="col" className="hidden w-[16%] px-3 py-2 font-medium md:table-cell">Category</th>
+              <SortTh label="Status" sortKey="status" search={search} update={update} className="w-[9.5rem]" />
+              <SortTh label="Handler" sortKey="agent" search={search} update={update} className="hidden w-[14%] lg:table-cell" />
+              <SortTh label="Time left" sortKey="time_left" search={search} update={update} className="w-[12rem]" />
             </tr>
           </thead>
           <tbody>
@@ -264,7 +264,7 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
                     </Link>
                     {r.priority === "high" && <span className="ml-2 rounded bg-destructive/10 px-1.5 py-0.5 font-sans text-destructive">High</span>}
                   </td>
-                  <td className="max-w-[15rem] px-3 py-2">
+                  <td className="overflow-hidden px-3 py-2">
                     <div className="flex min-w-0 items-center gap-2 whitespace-nowrap">
                       <span className="truncate" title={r.complainant_name ?? undefined}>{r.complainant_name}</span>
                       <CountryBadge code={r.country_code} language={r.language} className="shrink-0" />
@@ -272,14 +272,14 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
                       {r.regulated === false && <span className="shrink-0 rounded border border-warning/60 px-1.5 py-0.5 text-xs text-warning" title="Unregulated: no ombudsman route">Unreg.</span>}
                     </div>
                   </td>
-                  <td className="hidden max-w-[10rem] truncate whitespace-nowrap px-3 py-2 md:table-cell" title={r.category ? CATEGORIES[r.category] : undefined}>{r.category ? CATEGORIES[r.category] : '—'}</td>
+                  <td className="hidden truncate whitespace-nowrap px-3 py-2 md:table-cell" title={r.category ? CATEGORIES[r.category] : undefined}>{r.category ? CATEGORIES[r.category] : '—'}</td>
                   <td className="whitespace-nowrap px-3 py-2">
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1">
                       <StatusPill status={r.status as Status} />
                       {ack && <AckBadge state={ack} />}
                     </div>
                   </td>
-                  <td className="hidden max-w-[9rem] whitespace-nowrap px-3 py-2 lg:table-cell"><span className="inline-flex min-w-0 max-w-full items-center gap-2"><UserAvatar name={nameOf(r.assigned_to)} seed={r.assigned_to} /><span className={`truncate ${r.assigned_to ? '' : 'text-muted-foreground'}`} title={nameOf(r.assigned_to)}>{nameOf(r.assigned_to)}</span></span></td>
+                  <td className="hidden overflow-hidden whitespace-nowrap px-3 py-2 lg:table-cell"><span className="inline-flex min-w-0 max-w-full items-center gap-2"><UserAvatar name={nameOf(r.assigned_to)} seed={r.assigned_to} /><span className={`truncate ${r.assigned_to ? '' : 'text-muted-foreground'}`} title={nameOf(r.assigned_to)}>{nameOf(r.assigned_to)}</span></span></td>
                   <td className="whitespace-nowrap px-3 py-2"><DeadlineClock daysLeft={r.days_left} status={r.status as Status} due={r.current_due} receivedAt={r.received_at} /></td>
                 </tr>
               );

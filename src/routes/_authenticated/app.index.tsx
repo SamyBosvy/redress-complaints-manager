@@ -264,7 +264,7 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
                     </Link>
                     {r.priority === "high" && <span className="ml-2 rounded bg-destructive/10 px-1.5 py-0.5 font-sans text-destructive">High</span>}
                   </td>
-                  <td className="max-w-[18rem] px-3 py-2">
+                  <td className="max-w-[15rem] px-3 py-2">
                     <div className="flex min-w-0 items-center gap-2 whitespace-nowrap">
                       <span className="truncate" title={r.complainant_name ?? undefined}>{r.complainant_name}</span>
                       <CountryBadge code={r.country_code} language={r.language} className="shrink-0" />
@@ -272,14 +272,14 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
                       {r.regulated === false && <span className="shrink-0 rounded border border-warning/60 px-1.5 py-0.5 text-xs text-warning" title="Unregulated: no ombudsman route">Unreg.</span>}
                     </div>
                   </td>
-                  <td className="hidden max-w-[13rem] truncate whitespace-nowrap px-3 py-2 md:table-cell" title={r.category ? CATEGORIES[r.category] : undefined}>{r.category ? CATEGORIES[r.category] : '—'}</td>
+                  <td className="hidden max-w-[10rem] truncate whitespace-nowrap px-3 py-2 md:table-cell" title={r.category ? CATEGORIES[r.category] : undefined}>{r.category ? CATEGORIES[r.category] : '—'}</td>
                   <td className="whitespace-nowrap px-3 py-2">
                     <div className="flex items-center gap-1.5">
                       <StatusPill status={r.status as Status} />
                       {ack && <AckBadge state={ack} />}
                     </div>
                   </td>
-                  <td className="hidden max-w-[11rem] whitespace-nowrap px-3 py-2 lg:table-cell"><span className="inline-flex min-w-0 max-w-full items-center gap-2"><UserAvatar name={nameOf(r.assigned_to)} seed={r.assigned_to} /><span className={`truncate ${r.assigned_to ? '' : 'text-muted-foreground'}`} title={nameOf(r.assigned_to)}>{nameOf(r.assigned_to)}</span></span></td>
+                  <td className="hidden max-w-[9rem] whitespace-nowrap px-3 py-2 lg:table-cell"><span className="inline-flex min-w-0 max-w-full items-center gap-2"><UserAvatar name={nameOf(r.assigned_to)} seed={r.assigned_to} /><span className={`truncate ${r.assigned_to ? '' : 'text-muted-foreground'}`} title={nameOf(r.assigned_to)}>{nameOf(r.assigned_to)}</span></span></td>
                   <td className="whitespace-nowrap px-3 py-2"><DeadlineClock daysLeft={r.days_left} status={r.status as Status} due={r.current_due} receivedAt={r.received_at} /></td>
                 </tr>
               );

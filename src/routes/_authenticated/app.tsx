@@ -95,7 +95,7 @@ function AppLayout() {
     : typeof fullName === 'string' && fullName.trim() ? fullName.trim() : m?.user.email ?? 'Account';
   const initials = initialsOf(displayName);
   const groupedNav = (
-    <nav aria-label="Workspace navigation" className="space-y-4 px-3 py-3">
+    <nav aria-label="Workspace navigation" className="space-y-3 px-3 py-2">
       {appNavigation(m?.role).map(group => (
         <div key={group.label}>
           <p className="px-3 pb-1 text-xs font-semibold text-sidebar-foreground group-data-[collapsed=true]/sidebar:sr-only">{group.label}</p>
@@ -103,7 +103,7 @@ function AppLayout() {
             const Icon = icons[link.icon];
             return <Link key={link.to} to={link.to} activeOptions={{ exact: link.to === '/app' }} title={collapsed ? link.label : undefined}
               onClick={() => setMenuOpen(false)}
-              className="flex min-h-10 items-center gap-2 rounded-md px-3 py-2 text-sm group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:px-0 hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-accent-foreground">
+              className="flex min-h-9 items-center gap-2 rounded-md px-3 py-1.5 text-sm group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:px-0 hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-accent-foreground">
               <Icon aria-hidden="true" className="h-4 w-4 shrink-0" /><span className="truncate group-data-[collapsed=true]/sidebar:sr-only">{link.label}</span>{link.to === '/app/my-day' && Boolean(mentions.data) && <span aria-label={`${mentions.data} unread mentions`} className="ml-auto rounded bg-sidebar-accent px-1.5 text-xs tabular group-data-[collapsed=true]/sidebar:hidden">{mentions.data}</span>}
             </Link>;
           })}
@@ -112,10 +112,10 @@ function AppLayout() {
     </nav>
   );
   const userMenu = (
-    <div className="mt-auto border-t border-sidebar-border p-3 group-data-[collapsed=true]/sidebar:px-2">
+    <div className="border-t border-sidebar-border p-2 group-data-[collapsed=true]/sidebar:px-2">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" aria-label="Open user menu" className="h-auto min-h-12 w-full justify-start px-2 group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:px-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring">
+          <Button variant="ghost" aria-label="Open user menu" className="h-auto min-h-11 w-full justify-start px-2 group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:px-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring">
             <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-xs font-semibold text-sidebar-accent-foreground">{initials}</span>
             <span className="min-w-0 flex-1 text-left group-data-[collapsed=true]/sidebar:sr-only"><span className="block truncate text-sm">{displayName}</span><span className="block truncate text-xs font-normal">{m?.role ? ROLE_LABELS[m.role] : ''}</span></span>
             <ChevronsUpDown aria-hidden="true" className="h-4 w-4 shrink-0 group-data-[collapsed=true]/sidebar:hidden" />
@@ -179,7 +179,7 @@ function AppLayout() {
                 <SheetTitle className="px-5 pb-1 pt-5 text-left text-sidebar-accent-foreground">Redress</SheetTitle>
                 <p className="truncate px-5 pb-2 pr-12 text-xs">{m?.org?.legal_name}</p>
                 {groupedNav}
-                <InstallAppButton variant="ghost" className="mx-3 min-h-11 justify-start text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" />
+                <InstallAppButton variant="ghost" className="mx-3 mt-auto min-h-11 justify-start text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" />
                 {userMenu}
               </SheetContent>
             </Sheet>

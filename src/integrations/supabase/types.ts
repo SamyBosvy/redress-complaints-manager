@@ -1389,6 +1389,7 @@ export type Database = {
           auto_assign_sources: string[]
           base_currency: string
           company_number: string | null
+          complaints_procedure_url: string | null
           complaints_email: string | null
           copilot_enabled: boolean
           created_at: string
@@ -1420,6 +1421,7 @@ export type Database = {
           auto_assign_sources?: string[]
           base_currency?: string
           company_number?: string | null
+          complaints_procedure_url?: string | null
           complaints_email?: string | null
           copilot_enabled?: boolean
           created_at?: string
@@ -1450,6 +1452,7 @@ export type Database = {
           auto_assign_sources?: string[]
           base_currency?: string
           company_number?: string | null
+          complaints_procedure_url?: string | null
           complaints_email?: string | null
           copilot_enabled?: boolean
           created_at?: string

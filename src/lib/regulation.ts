@@ -75,7 +75,8 @@ export function noRouteText(language: string) { return NO_ROUTE_TEXT[language] ?
 const ADR_FIELD = /\{(adr_referral|adr_body_name|adr_body_contact)\}/;
 /** For a complaint with no ombudsman route: replaces every template paragraph that refers to the ombudsman
  *  with one no-route paragraph in the letter language. Paragraphs are separated by blank lines. */
-export function withoutAdrReferral(template: string, language: string) {
+/** Replaces ombudsman paragraphs with the no-route paragraph (final responses), or just removes them (`replace` false: acknowledgements). */
+export function withoutAdrReferral(template: string, language: string, replace = true) {
   const parts = template.split(/(\n[ \t]*\n)/);
   let replaced = false;
   const out: string[] = [];
@@ -84,7 +85,8 @@ export function withoutAdrReferral(template: string, language: string) {
     if (ADR_FIELD.test(para)) {
       if (replaced) continue;
       replaced = true;
-      out.push(noRouteText(language));
+      if (replace) out.push(noRouteText(language));
+      else continue;
     } else out.push(para);
     if (sep !== undefined) out.push(sep);
   }

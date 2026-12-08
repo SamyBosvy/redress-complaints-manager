@@ -5,7 +5,7 @@ import {afterAll,beforeAll,describe,expect,it} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import type {PGlite} from '@electric-sql/pglite';
-import {fullSchema} from './full-schema';
+import {fullSchema,migrationFiles} from './full-schema';
 import {publicHolidays} from '@/lib/public-holidays';
 let db:PGlite;
 const accounts=[['manager@demo.test','complaints_manager'],['agent@demo.test','agent'],['qa@demo.test','qa_reviewer'],['readonly@demo.test','read_only']] as const;
@@ -196,11 +196,13 @@ describe('demo seed (0047)',()=>{
     expect((await one<{c:string|null}>("SELECT nullif(current_setting('request.jwt.claims',true),'') c")).c).toBeNull();
   });
   it('builds a fresh firm on the next stale reset',async()=>{
+    // The Spain test above re-ran 0062, which put back its own demo_seed; re-apply the later patches first.
+    for(const f of migrationFiles().filter(f=>f>'0062'))await db.exec(readFileSync(resolve(__dirname,'../../drizzle/migrations/'+f),'utf8'));
     await db.exec("UPDATE public.demo_state SET reset_at=now()-interval '25 hours'");
     await db.query('SELECT public.demo_reset_if_stale()');
     const next=(await one<{org_id:string}>('SELECT org_id FROM public.demo_state')).org_id;
     expect(next).not.toBe(org);
-    expect((await one<{n:number}>('SELECT count(*)::int n FROM public.complaints WHERE org_id=$1',[next])).n).toBe(40);
+    expect((await one<{n:number}>('SELECT count(*)::int n FROM public.complaints WHERE org_id=$1',[next])).n).toBe(41);
     expect((await one<{n:number}>('SELECT count(*)::int n FROM public.org_members WHERE org_id=$1 AND active',[org])).n).toBe(0);
   });
 });

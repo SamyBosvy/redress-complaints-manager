@@ -21,6 +21,7 @@ import { RootCauseSelect } from '@/components/root-cause-select';
 import { CloseChecklistDialog } from '@/components/close-checklist';
 import { CaseQuickResolution } from '@/components/case-quick-resolution';
 import { quickClose } from '@/lib/quick-resolution';
+import { ackIssues, ackRegime } from '@/lib/ack-rules';
 import { nextStatuses, transitionRequirement, workflowError } from '@/lib/workflow';
 import { AccessibleField } from '@/components/accessible-field';
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -368,24 +369,27 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
 
   const route = adrRoute(c, adr?.adr_name);
   const stripReferral = needsAdrBlock(kind, customType) && !route.open;
-  const key = `${choice}:${lang}:${stripReferral}`;
+  const stripAckReferral = kind === "acknowledgement" && !route.open;
+  const key = `${choice}:${lang}:${stripReferral}:${stripAckReferral}`;
+  const values = caseMergeValues(c, { firm: m.org?.legal_name ?? '', address: m.org?.firm_address, firmEmail:m.org?.complaints_email, procedureUrl: m.org?.complaints_procedure_url, regulatoryStatement: m.org ? regulatoryStatement(m.org, lang) : '', agent: agent?.name, agentEmail:agent?.email, adrName: adr?.adr_name, adrContact: [adr?.adr_contact, adr?.adr_website].filter(Boolean).join(', '), language:lang, extended:kind==='holding', rootCause:causes.find(x=>x.id===c.root_cause_id)?.name??c.root_cause_category??'' });
   if (loadedKey !== key) {
     const t = templates.find((x) => sameType(x) && x.language === lang) ?? templates.find((x) => sameType(x) && x.language === "en");
-    const values = caseMergeValues(c, { firm: m.org?.legal_name ?? '', address: m.org?.firm_address, firmEmail:m.org?.complaints_email, regulatoryStatement: m.org ? regulatoryStatement(m.org, lang) : '', agent: agent?.name, agentEmail:agent?.email, adrName: adr?.adr_name, adrContact: [adr?.adr_contact, adr?.adr_website].filter(Boolean).join(', '), language:lang, extended:kind==='holding', rootCause:causes.find(x=>x.id===c.root_cause_id)?.name??c.root_cause_category??'' });
     setSubject(mergeTemplate(t?.subject ?? "", values));
     // Keep an already-typed delay reason when the letter type or language is switched.
-    setBody(withDelayReason(mergeTemplate(stripReferral ? withoutAdrReferral(t?.body ?? "", lang).text : t?.body ?? "", values), "", reason));
+    setBody(withDelayReason(mergeTemplate(stripReferral ? withoutAdrReferral(t?.body ?? "", lang).text : stripAckReferral ? withoutAdrReferral(t?.body ?? "", lang, false).text : t?.body ?? "", values), "", reason));
     setLoadedKey(key);
   }
   const tpl = templates.find((x) => sameType(x) && x.language === lang);
   const adrMissing = needsAdrBlock(kind, customType) && route.open && tpl && !hasAdrBlock(tpl.body);
 
+  const ackProblems = kind === "acknowledgement" ? ackIssues(body, { country: c.country_code, reference: c.reference, dateReceived: values.date_received, finalDeadline: values.final_deadline, procedureUrl: m.org?.complaints_procedure_url, adrName: adr?.adr_name, adrContact: values.adr_body_contact, routeOpen: route.open }) : [];
   const finalBlocked = isFinal(kind) && !["acknowledged","under_investigation","holding_response_sent","reopened"].includes(c.status);
   const draft = isFinal(kind) && m.org?.qa_required;
   async function markSent() {
     if(finalBlocked)return;
     if (kind === "holding" && !reason.trim()) { toast.error("Record the reason for the delay."); return; }
-    if (stripReferral && offersReferral(body, adr?.adr_name)) { toast.error(`This complaint has no ombudsman route: remove the referral to ${adr?.adr_name} before sending.`); return; }
+    if (ackProblems.length) { toast.error(`This acknowledgement is missing: ${ackProblems.map(p => p.label.toLowerCase()).join('; ')}.`); return; }
+    if ((stripReferral || stripAckReferral) && offersReferral(body, adr?.adr_name)) { toast.error(`This complaint has no ombudsman route: remove the referral to ${adr?.adr_name} before sending.`); return; }
     if (kind === "holding" && body.includes(DELAY_PLACEHOLDER)) { toast.error(`Replace ${DELAY_PLACEHOLDER} in the letter before sending.`); return; }
     const { error } = await supabase.from("letters").insert({ org_id: orgId, complaint_id: c.id, kind, custom_type_id: customTypeId, language: lang, subject, body, sent_by: m.user.id });
     if (error) { toast.error(workflowError(error.message)); return; }
@@ -430,6 +434,10 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
           {kind === "custom" && <p className="text-sm text-muted-foreground">{CUSTOM_LETTER_NOTE}</p>}
           {kind === "custom" && !tpl && !templates.some(x => sameType(x)) && <p className="text-sm text-warning">No template saved for this letter type yet.</p>}
           {draft && <p className="text-sm text-warning">Draft — pending QA</p>}
+          {kind === "acknowledgement" && ackRegime(c.country_code) && <div role="note" className={`border-l-4 p-3 text-sm ${ackProblems.length ? 'border-warning bg-muted' : 'border-success bg-success/10'}`}>
+            <p className="font-medium">{ackProblems.length ? `Missing for ${ackRegime(c.country_code)!.regime}:` : `Meets ${ackRegime(c.country_code)!.regime}.`}</p>
+            {ackProblems.length > 0 && <ul className="mt-1 list-disc space-y-0.5 pl-5">{ackProblems.map(p => <li key={p.check}>{p.label} <span className="text-muted-foreground">({p.source})</span> — {p.fix}</li>)}</ul>}
+          </div>}
           {finalBlocked && <p className="text-sm text-warning">A final response cannot be re-sent while awaiting QA or after it has been sent.</p>}
           {stripReferral && <p role="note" className="border-l-4 border-warning bg-muted p-3 text-sm"><span className="font-medium">{route.label}.</span> The ombudsman paragraph was replaced with a no-route statement{lang in NO_ROUTE_TEXT ? '' : ' in English'}. Check it before sending.</p>}
           {adrMissing && <p className="text-sm text-warning">This {kind === "custom" ? "letter" : "final response"} template has no ADR referral block.</p>}

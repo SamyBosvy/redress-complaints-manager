@@ -16,6 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { membershipQuery, useMembership } from "@/lib/org";
 import { englishStarter, languageLabel } from "@/lib/template-language";
 import { LANGUAGES, countriesQuery, membersQuery } from "@/lib/complaints";
+import { ackTemplateIssues } from "@/lib/ack-rules";
 import { MERGE_GROUPS, MERGE_LABELS, SAMPLE_VALUES, caseMergeValues, mergeTemplate, unknownPlaceholders, insertAtCursor, type MergeValues, TEMPLATE_KINDS, hasAdrBlock, adrReferralLanguageIssue, BUILT_IN_KINDS, choiceValue, parseChoice, needsAdrBlock, letterTypeLabel } from "@/lib/letters";
 import { customLetterTypesQuery } from "@/lib/custom-letter-types";
 import { LetterTypes } from "@/components/letter-types";
@@ -88,6 +89,7 @@ function Templates() {
   }});
   const unknown=unknownPlaceholders(subject+'\n'+body);
   const missingAdr=needsAdrBlock(kind,customType)&&!hasAdrBlock(body);
+  const ackGaps=kind==='acknowledgement'?ackTemplateIssues(body,countries.map(x=>x.country_code)):[];
   const referralLanguage=adrReferralLanguageIssue(subject+'\n'+body,lang);
   const archivedNew=!current&&Boolean(customType?.archived_at);
   const valid=unknown.length===0&&!missingAdr&&!archivedNew&&!referralLanguage;
@@ -113,7 +115,7 @@ function Templates() {
   const adr=countries.find(x=>x.country_code===previewCase?.country_code);
   const agent=members.find(x=>x.user_id===(previewCase?.assigned_to??m?.user.id));
   const orgValues={firm_name:m?.org?.legal_name||SAMPLE_VALUES.firm_name||'',firm_address:m?.org?.firm_address||SAMPLE_VALUES.firm_address||'',firm_complaints_email:m?.org?.complaints_email||SAMPLE_VALUES.firm_complaints_email||'',regulatory_statement:(m?.org?regulatoryStatement(m.org,lang):'')||SAMPLE_VALUES.regulatory_statement||''};
-  const values=previewCase?caseMergeValues(previewCase,{firm:m?.org?.legal_name??'',address:m?.org?.firm_address,firmEmail:m?.org?.complaints_email,regulatoryStatement:m?.org?regulatoryStatement(m.org,lang):'',agent:agent?.name,agentEmail:agent?.email,adrName:adr?.adr_name,adrContact:[adr?.adr_contact,adr?.adr_website].filter(Boolean).join(', '),language:lang,extended:kind==='holding',rootCause:previewCase.root_cause_id||previewCase.root_cause_category?rootCauseLabel(previewCase.root_cause_id,previewCase.root_cause_category,causes,false):''}):{...SAMPLE_VALUES,...orgValues};
+  const values=previewCase?caseMergeValues(previewCase,{firm:m?.org?.legal_name??'',address:m?.org?.firm_address,firmEmail:m?.org?.complaints_email,procedureUrl:m?.org?.complaints_procedure_url,regulatoryStatement:m?.org?regulatoryStatement(m.org,lang):'',agent:agent?.name,agentEmail:agent?.email,adrName:adr?.adr_name,adrContact:[adr?.adr_contact,adr?.adr_website].filter(Boolean).join(', '),language:lang,extended:kind==='holding',rootCause:previewCase.root_cause_id||previewCase.root_cause_category?rootCauseLabel(previewCase.root_cause_id,previewCase.root_cause_category,causes,false):''}):{...SAMPLE_VALUES,...orgValues};
   const renderedSubject=mergeTemplate(subject,values),renderedBody=mergeTemplate(body,values);
   async function pdf() {try {const {letterPdf}=await import('@/lib/letter-pdf');letterPdf({firm:values.firm_name??'',address:values.firm_address??null,date:values.date_of_letter??'',subject:renderedSubject,body:renderedBody,footer:m?.org?letterFooter(m.org,lang):[]},await loadPdfFont()).save('template-preview.pdf');}catch{toast.error('Could not generate the preview PDF.');}}
 
@@ -158,9 +160,10 @@ function Templates() {
           {missingAdr && (
             <div className="mt-4 flex gap-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm">
               <AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0 text-warning" />
-              {kind==='custom'?'This letter type requires':'Final responses must include'} the ADR referral block: {"{adr_referral}"}, or {"{adr_body_name}"} and {"{adr_body_contact}"}.
+              {kind==='custom'?'This letter type requires':kind==='summary_resolution'?'Summary resolution letters must include':'Final responses must include'} the ADR referral block: {"{adr_referral}"}, or {"{adr_body_name}"} and {"{adr_body_contact}"}.
             </div>
           )}
+          {ackGaps.length>0 && <div role="note" className="mt-4 flex gap-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm"><AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0 text-warning" /><div><p>If you use this template for these countries, the acknowledgement will be missing:</p><ul className="mt-1 list-disc space-y-0.5 pl-5">{ackGaps.map(g=><li key={g.country+g.check}><span className="font-medium">{g.country}</span>: {g.label} ({g.source})</li>)}</ul><p className="mt-1 text-muted-foreground">Mark as sent refuses an acknowledgement that misses its country's items.</p></div></div>}
           <div className="mt-5 grid min-w-0 gap-6 xl:grid-cols-2"><section className="min-w-0"><div className="space-y-1.5">
             <Label htmlFor="template-subject">Subject</Label>
             <Input id="template-subject" ref={subjectRef} onFocus={()=>{target.current='subject';}} aria-invalid={unknown.length>0} value={subject} disabled={!canEdit} onChange={(e) => setSubject(e.target.value)} />

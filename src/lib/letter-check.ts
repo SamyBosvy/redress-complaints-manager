@@ -35,7 +35,7 @@ export const aiLetterCheckSchema = z.object({
 }).strict();
 export type LetterCheck = z.infer<typeof aiLetterCheckSchema>;
 
-type Case = { complainant_name: string | null; summary: string | null; desired_outcome: string | null; outcome: string | null; redress_amount: number | null; redress_currency: string | null; goodwill_amount: number | null; goodwill_currency: string | null; country_code: string | null };
+type Case = { received_at?: string | null; final_due?: string | null; extended_due?: string | null; holding_sent_at?: string | null; complainant_name: string | null; summary: string | null; desired_outcome: string | null; outcome: string | null; redress_amount: number | null; redress_currency: string | null; goodwill_amount: number | null; goodwill_currency: string | null; country_code: string | null };
 
 /** Replace the customer's name everywhere, then the usual identifiers. Returns what is sent to the AI. */
 export function prepareLetterCheck(c: Case, input: { kind: string; language: string; subject: string; body: string }) {
@@ -56,6 +56,7 @@ export function prepareLetterCheck(c: Case, input: { kind: string; language: str
     context: {
       letter_type: input.kind, letter_language: input.language, customer_country: c.country_code,
       complaint_summary: summary.text, outcome_customer_wants: wanted.text,
+      received: c.received_at?.slice(0, 10) ?? null, final_response_due: c.final_due ?? null, extended_deadline_if_holding_letter: c.extended_due ?? null, holding_letter_already_sent: Boolean(c.holding_sent_at),
       recorded_outcome: c.outcome, redress: money(c.redress_amount, c.redress_currency), goodwill: money(c.goodwill_amount, c.goodwill_currency),
     },
   };

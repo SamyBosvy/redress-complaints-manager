@@ -12,7 +12,7 @@ export const checkLetter = createServerFn({ method: 'POST' }).middleware([requir
   const { supabase, userId } = context;
   const { data: member } = await supabase.from('org_members').select('role').eq('org_id', data.orgId).eq('user_id', userId).eq('active', true).maybeSingle();
   // Read under the user's own access rules, so restricted cases stay restricted.
-  const { data: c, error: caseError } = await supabase.from('complaints').select('id,assigned_to,complainant_name,summary,desired_outcome,outcome,redress_amount,redress_currency,goodwill_amount,goodwill_currency,country_code,anonymised_at,privacy_processing').eq('org_id', data.orgId).eq('id', data.caseId).maybeSingle();
+  const { data: c, error: caseError } = await supabase.from('complaints').select('id,assigned_to,received_at,final_due,extended_due,holding_sent_at,complainant_name,summary,desired_outcome,outcome,redress_amount,redress_currency,goodwill_amount,goodwill_currency,country_code,anonymised_at,privacy_processing').eq('org_id', data.orgId).eq('id', data.caseId).maybeSingle();
   if (caseError || !c) throw new Error('This complaint is unavailable.');
   if (!canCheckLetter(member?.role, userId, c.assigned_to)) throw new Error('Only the handler, Team Leads, Org Admins and QA can check letters on this complaint.');
   if (c.anonymised_at || c.privacy_processing) throw new Error('This complaint is read-only.');

@@ -17,6 +17,7 @@ import { membershipQuery, useMembership } from "@/lib/org";
 import { englishStarter, languageLabel } from "@/lib/template-language";
 import { LANGUAGES, countriesQuery, membersQuery } from "@/lib/complaints";
 import { ackTemplateIssues } from "@/lib/ack-rules";
+import { mediatorTemplateIssues } from "@/lib/france";
 import { MERGE_GROUPS, MERGE_LABELS, SAMPLE_VALUES, caseMergeValues, mergeTemplate, unknownPlaceholders, insertAtCursor, type MergeValues, TEMPLATE_KINDS, hasAdrBlock, adrReferralLanguageIssue, BUILT_IN_KINDS, choiceValue, parseChoice, needsAdrBlock, letterTypeLabel } from "@/lib/letters";
 import { customLetterTypesQuery } from "@/lib/custom-letter-types";
 import { LetterTypes } from "@/components/letter-types";
@@ -90,6 +91,7 @@ function Templates() {
   const unknown=unknownPlaceholders(subject+'\n'+body);
   const missingAdr=needsAdrBlock(kind,customType)&&!hasAdrBlock(body);
   const ackGaps=kind==='acknowledgement'?ackTemplateIssues(body,countries.map(x=>x.country_code)):[];
+  const mediatorGaps=kind.startsWith('final_')&&countries.some(x=>x.country_code==='FR')?mediatorTemplateIssues(body):[];
   const referralLanguage=adrReferralLanguageIssue(subject+'\n'+body,lang);
   const archivedNew=!current&&Boolean(customType?.archived_at);
   const valid=unknown.length===0&&!missingAdr&&!archivedNew&&!referralLanguage;
@@ -163,6 +165,7 @@ function Templates() {
               {kind==='custom'?'This letter type requires':kind==='summary_resolution'?'Summary resolution letters must include':'Final responses must include'} the ADR referral block: {"{adr_referral}"}, or {"{adr_body_name}"} and {"{adr_body_contact}"}.
             </div>
           )}
+          {mediatorGaps.length>0 && <div role="note" className="mt-4 flex gap-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm"><AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0 text-warning" /><p>For French customers this final response would be missing {mediatorGaps.join(', ')} (ACPR 2022-R-01 §3.2). Mark as sent will refuse it.</p></div>}
           {ackGaps.length>0 && <div role="note" className="mt-4 flex gap-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm"><AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0 text-warning" /><div><p>If you use this template for these countries, the acknowledgement will be missing:</p><ul className="mt-1 list-disc space-y-0.5 pl-5">{ackGaps.map(g=><li key={g.country+g.check}><span className="font-medium">{g.country}</span>: {g.label} ({g.source})</li>)}</ul><p className="mt-1 text-muted-foreground">Mark as sent refuses an acknowledgement that misses its country's items.</p></div></div>}
           <div className="mt-5 grid min-w-0 gap-6 xl:grid-cols-2"><section className="min-w-0"><div className="space-y-1.5">
             <Label htmlFor="template-subject">Subject</Label>

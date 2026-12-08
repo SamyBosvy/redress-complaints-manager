@@ -61,7 +61,7 @@ describe('deadline regimes (0072)',()=>{
   it('re-runs safely',async()=>{
     const sql=readFileSync(resolve(__dirname,'../../drizzle/migrations/0072_deadline_regimes.sql'),'utf8');
     await db.exec(sql);await db.exec(sql);
-    for(const [fn,text] of [['complaints_before_insert()','r\\.final_unit'],['complaint_deadlines(uuid,text,text,timestamp with time zone)','r\\.final_unit'],['reopen_deadlines(uuid,uuid,text)','r\\.final_unit'],['demo_seed()','Second deadline regime per country']] as const)
+    for(const [fn,text] of [['complaints_before_insert()','d, r\\.final_days, r\\.final_unit'],['complaint_deadlines(uuid,text,text,timestamp with time zone)','r\\.final_unit'],['reopen_deadlines(uuid,uuid,text)','r\\.final_unit'],['demo_seed()','Second deadline regime per country']] as const)
       expect((await one<{n:number}>(`SELECT count(*)::int n FROM regexp_matches(pg_get_functiondef('public.${fn}'::regprocedure),$1,'g')`,[text])).n).toBe(1);
   });
 });

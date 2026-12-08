@@ -83,7 +83,7 @@ export function caseMergeValues(c: Partial<QueueRow>, context: { firm: string; a
   const language = context.language ?? c.language ?? 'en';
   const locale = ({ en: 'en-GB', fr: 'fr-FR', es: 'es-ES', pt: 'pt-PT', pl: 'pl-PL', nl: 'nl-NL' } as Record<string, string>)[language] ?? 'en-GB';
   const date = (value?: string | null) => value ? formatDate(value) : '';
-  return { customer_name: c.complainant_name ?? '', complainant_first_name: c.complainant_name?.trim().split(/\s+/)[0] ?? '', customer_ref: c.customer_ref ?? '', reference: c.reference ?? '', product: c.product ? PRODUCTS[c.product] : '', category: c.category ? CATEGORIES[c.category] : '', complaint_summary: c.summary ?? '', date_received: date(c.received_at), date_of_letter: formatDate((context.date ?? new Date()).toISOString()), ack_deadline: date(c.ack_due), final_deadline: date(context.extended || c.holding_sent_at ? c.extended_due : c.final_due), days_to_final: c.days_left == null ? '' : String(c.days_left), outcome: c.outcome?.replaceAll('_', ' ').replace(/^./, x => x.toUpperCase()) ?? '', root_cause: context.rootCause ?? c.root_cause_category ?? '', redress_amount: c.redress_amount != null && c.redress_currency ? new Intl.NumberFormat(locale, { style: 'currency', currency: c.redress_currency, currencyDisplay: 'code' }).format(c.redress_amount) : '', firm_name: context.firm, firm_address: context.address ?? '', firm_complaints_email: context.firmEmail ?? '', complaints_procedure_url: context.procedureUrl ?? '', regulatory_statement: context.regulatoryStatement ?? '', agent_name: context.agent ?? '', agent_email: context.agentEmail ?? '', adr_body_name: context.adrName ?? '', adr_body_contact: context.adrContact ?? '', adr_referral: adrReferralText(context.adrName, context.adrContact) };
+  return { customer_name: c.complainant_name ?? '', complainant_first_name: c.complainant_name?.trim().split(/\s+/)[0] ?? '', customer_ref: c.customer_ref ?? '', reference: c.reference ?? '', product: c.product ? PRODUCTS[c.product] : '', category: c.category ? CATEGORIES[c.category] : '', complaint_summary: c.summary ?? '', date_received: date(c.received_at), date_of_letter: formatDate((context.date ?? new Date()).toISOString()), ack_deadline: date(c.ack_due), final_deadline: date(context.extended || c.holding_sent_at ? c.extended_due : c.final_due), days_to_final: c.days_left == null ? '' : String(c.days_left), outcome: c.outcome?.replaceAll('_', ' ').replace(/^./, x => x.toUpperCase()) ?? '', root_cause: context.rootCause ?? c.root_cause_category ?? '', redress_amount: c.redress_amount != null && c.redress_currency ? new Intl.NumberFormat(locale, { style: 'currency', currency: c.redress_currency, currencyDisplay: 'code' }).format(c.redress_amount) : '', firm_name: context.firm, firm_address: context.address ?? '', firm_complaints_email: context.firmEmail ?? '', complaints_procedure_url: context.procedureUrl ?? '', regulatory_statement: context.regulatoryStatement ?? '', agent_name: context.agent ?? '', agent_email: context.agentEmail ?? '', adr_body_name: context.adrName ?? '', adr_body_contact: context.adrContact ?? '', adr_referral: adrReferralText(context.adrName, context.adrContact, c.country_code) };
 }
 
 /** Which referral wording applies, from the ADR body the firm configured for the customer's country. */
@@ -114,7 +114,7 @@ export const BDE_REFERRAL = `If you are not satisfied with our response, you can
 
 You can contact it at ${BDE_CONTACT}.`;
 /** English referral paragraph for {adr_referral}; empty when no ADR body is set, so the placeholder stays visible. */
-export function adrReferralText(name?: string | null, contact?: string | null) {
+export function adrReferralText(name?: string | null, contact?: string | null, country?: string | null) {
   const scheme = adrScheme(name);
   if (scheme === "fos") return FOS_REFERRAL;
   if (scheme === "fspo") return FSPO_REFERRAL;
@@ -122,6 +122,8 @@ export function adrReferralText(name?: string | null, contact?: string | null) {
   const n = (name ?? "").trim();
   if (!n) return "";
   const c = (contact ?? "").trim();
+  // France (ACPR 2022-R-01 §3.2): say when the mediator can be approached; one-year limit from Code de la consommation L612-2.
+  if (country === "FR") return `If you are not satisfied with our response, you can refer your complaint to ${n}, free of charge, now that you have our answer. You must do so within one year of your written complaint to us.${c ? ` You can contact the mediator at ${c}.` : ""}`;
   return `If you are not satisfied with our response, you may refer your complaint to ${n} free of charge.${c ? ` Contact: ${c}.` : ""}`;
 }
 /** {adr_referral} is English wording, so only English templates may use it. */

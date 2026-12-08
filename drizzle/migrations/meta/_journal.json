@@ -533,6 +533,13 @@
       "when": 1796696644889,
       "tag": "0075_spain_pack",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1796696704889,
+      "tag": "0076_france_pack",
+      "breakpoints": true
     }
   ]
 }

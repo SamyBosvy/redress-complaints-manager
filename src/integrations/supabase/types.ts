@@ -740,6 +740,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           customer_ref: string | null
+          customer_sent_on: string | null
           desired_outcome: string | null
           extended_due: string | null
           final_due: string | null
@@ -798,6 +799,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           customer_ref?: string | null
+          customer_sent_on?: string | null
           desired_outcome?: string | null
           extended_due?: string | null
           final_due?: string | null
@@ -855,6 +857,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           customer_ref?: string | null
+          customer_sent_on?: string | null
           desired_outcome?: string | null
           extended_due?: string | null
           final_due?: string | null

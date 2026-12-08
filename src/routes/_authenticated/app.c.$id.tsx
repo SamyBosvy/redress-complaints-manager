@@ -24,6 +24,7 @@ import { quickClose } from '@/lib/quick-resolution';
 import { ackIssues, ackRegime } from '@/lib/ack-rules';
 import { fortyDayIssues, updateState } from '@/lib/ireland';
 import { languageIssue } from '@/lib/spain';
+import { mediatorIssues, sentDateCounts } from '@/lib/france';
 import { CaseClockPause } from '@/components/case-clock-pause';
 import { nextStatuses, transitionRequirement, workflowError } from '@/lib/workflow';
 import { AccessibleField } from '@/components/accessible-field';
@@ -62,7 +63,7 @@ import { loadPdfFont } from '@/lib/pdf-font';
 
 const ruleSetQuery = (org: string, rule: string | null | undefined) => queryOptions({
   queryKey: ['rule-set', org, rule], enabled: !!rule,
-  queryFn: async () => { const { data, error } = await supabase.from('rule_sets').select('name,legal_basis,update_days').eq('org_id', org).eq('id', rule!).maybeSingle(); if (error) throw error; return data; },
+  queryFn: async () => { const { data, error } = await supabase.from('rule_sets').select('name,legal_basis,update_days,final_unit').eq('org_id', org).eq('id', rule!).maybeSingle(); if (error) throw error; return data; },
 });
 
 const caseQuery = (id: string) =>
@@ -71,7 +72,7 @@ const caseQuery = (id: string) =>
     queryFn: async () => {
       const c = await supabase.from("complaint_queue").select("*").eq("id", id).single();
       if (c.error) throw c.error;
-      const {data:privacy,error:privacyError}=await supabase.from('complaints').select('privacy_processing,withdrawal_reason,redress_none,goodwill_none,adr_rights_given,root_cause_id,regulated,complainant_type,unregulated_reason,unregulated_note,vulnerability_failure,quick_resolution,quick_accepted_at,quick_acceptance_note,rule_set_id').eq('org_id',c.data.org_id ?? '').eq('id',id).single();
+      const {data:privacy,error:privacyError}=await supabase.from('complaints').select('privacy_processing,withdrawal_reason,redress_none,goodwill_none,adr_rights_given,root_cause_id,regulated,complainant_type,unregulated_reason,unregulated_note,vulnerability_failure,quick_resolution,quick_accepted_at,quick_acceptance_note,rule_set_id,customer_sent_on').eq('org_id',c.data.org_id ?? '').eq('id',id).single();
       if(privacyError)throw privacyError;
       let noticeReceipt: {privacy_notice_language: string | null} | null = null;
       if (c.data.channel === 'web_form' && c.data.org_id) {
@@ -256,6 +257,7 @@ function CaseView() {
             <dl className="space-y-2 text-sm tabular">
               {deadlineRule && <Row k="Deadline rule" v={deadlineRule.legal_basis ? `${deadlineRule.name} — ${deadlineRule.legal_basis}` : deadlineRule.name} />}
               <Row k="Received" v={formatDate(c.received_at)} />
+              {c.customer_sent_on && <Row k={sentDateCounts(c.country_code, deadlineRule?.final_unit) ? "Sent by the customer (deadline counts from here)" : "Sent by the customer"} v={formatDate(c.customer_sent_on)} />}
               <Row k="Acknowledgement due" v={formatDate(c.ack_due)} />
               {updateInfo && updateDue && <div className="flex justify-between gap-4"><dt className={updateInfo.tone==='muted'?'text-muted-foreground':updateInfo.tone==='warning'?'font-medium text-warning':'font-medium text-destructive'}>{updateInfo.label}</dt><dd className="text-right">{formatDate(updateDue)}</dd></div>}
               <Row k="Final response due" v={formatDate(c.final_due)} strike={!!c.holding_sent_at} />
@@ -401,6 +403,7 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
 
   const langProblem = languageIssue(c.country_code, c.language, lang);
   const fortyDay = kind === "holding" && !!letterRule?.update_days ? fortyDayIssues(body, { adrName: adr?.adr_name, adrContact: values.adr_body_contact, routeOpen: route.open }) : [];
+  const mediator = isFinal(kind) && c.country_code === "FR" ? mediatorIssues(body, { adrName: adr?.adr_name, adrContact: values.adr_body_contact, routeOpen: route.open }) : [];
   const ackProblems = kind === "acknowledgement" ? ackIssues(body, { country: c.country_code, reference: c.reference, dateReceived: values.date_received, finalDeadline: values.final_deadline, procedureUrl: m.org?.complaints_procedure_url, adrName: adr?.adr_name, adrContact: values.adr_body_contact, routeOpen: route.open }) : [];
   const finalBlocked = isFinal(kind) && !["acknowledged","under_investigation","holding_response_sent","reopened"].includes(c.status);
   const draft = isFinal(kind) && m.org?.qa_required;
@@ -409,6 +412,7 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
     if (kind === "holding" && !reason.trim()) { toast.error("Record the reason for the delay."); return; }
     if (langProblem) { toast.error(langProblem); return; }
     if (fortyDay.length) { toast.error(`This letter is missing: ${fortyDay.map(p => p.label.toLowerCase()).join('; ')} (CPC 2025 Reg 105(4)(f)).`); return; }
+    if (mediator.length) { toast.error(`This final response is missing: ${mediator.map(p => p.label.toLowerCase()).join('; ')} (ACPR 2022-R-01).`); return; }
     if (ackProblems.length) { toast.error(`This acknowledgement is missing: ${ackProblems.map(p => p.label.toLowerCase()).join('; ')}.`); return; }
     if ((stripReferral || stripAckReferral) && offersReferral(body, adr?.adr_name)) { toast.error(`This complaint has no ombudsman route: remove the referral to ${adr?.adr_name} before sending.`); return; }
     if (kind === "holding" && body.includes(DELAY_PLACEHOLDER)) { toast.error(`Replace ${DELAY_PLACEHOLDER} in the letter before sending.`); return; }
@@ -459,6 +463,10 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
           {kind === "holding" && !!letterRule?.update_days && <div role="note" className={`border-l-4 p-3 text-sm ${fortyDay.length ? 'border-warning bg-muted' : 'border-success bg-success/10'}`}>
             <p className="font-medium">{fortyDay.length ? 'Missing for CPC 2025 Reg 105(4)(f) (not resolved in 40 working days):' : 'Meets CPC 2025 Reg 105(4)(f).'}</p>
             {fortyDay.length > 0 && <ul className="mt-1 list-disc space-y-0.5 pl-5">{fortyDay.map(p => <li key={p.label}>{p.label} — {p.fix}</li>)}</ul>}
+          </div>}
+          {isFinal(kind) && c.country_code === "FR" && route.open && <div role="note" className={`border-l-4 p-3 text-sm ${mediator.length ? 'border-warning bg-muted' : 'border-success bg-success/10'}`}>
+            <p className="font-medium">{mediator.length ? 'Missing for ACPR Recommendation 2022-R-01 (mediator):' : 'Meets ACPR Recommendation 2022-R-01 (mediator, how and when).'}</p>
+            {mediator.length > 0 && <ul className="mt-1 list-disc space-y-0.5 pl-5">{mediator.map(p => <li key={p.label}>{p.label} — {p.fix}</li>)}</ul>}
           </div>}
           {kind === "acknowledgement" && ackRegime(c.country_code) && <div role="note" className={`border-l-4 p-3 text-sm ${ackProblems.length ? 'border-warning bg-muted' : 'border-success bg-success/10'}`}>
             <p className="font-medium">{ackProblems.length ? `Missing for ${ackRegime(c.country_code)!.regime}:` : `Meets ${ackRegime(c.country_code)!.regime}.`}</p>

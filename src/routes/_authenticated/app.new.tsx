@@ -19,6 +19,7 @@ import { CATEGORIES, CHANNELS, LANGUAGES, PRODUCTS, countriesQuery, membersQuery
 import {triagePrefillQuery,decideTriage} from '@/lib/triage-query';
 import { COMPLAINANT_TYPES, UNREGULATED_REASONS, adrRoute } from '@/lib/regulation';
 import { phoneWarning } from '@/lib/spain';
+import { sentOnProblem } from '@/lib/france';
 
 export const Route = createFileRoute("/_authenticated/app/new")({
   validateSearch: (search:Record<string,unknown>):{test?:boolean;triage?:string} => ({...(search['test']===true||search['test']==='true'?{test:true}:{}),...(z.string().uuid().safeParse(search['triage']).success?{triage:String(search['triage'])}:{})}),
@@ -38,6 +39,7 @@ export const Route = createFileRoute("/_authenticated/app/new")({
 
 const schema = z.object({
   received_at: z.string().min(1, "Date received is required"),
+  customer_sent_on: z.string(),
   channel: z.enum(Object.keys(CHANNELS) as [keyof typeof CHANNELS]),
   country_code: z.string().min(2, "Country is required"),
   language: z.string(),
@@ -78,7 +80,7 @@ function NewComplaint() {
   const [saved,setSaved]=useState<{id:string;reference:string}|null>(null);
   const [busy, setBusy] = useState(false);
   const [v, setV] = useState({
-    received_at: nowLocal(), channel: triage?.channel??"", country_code: countries.length === 1 ? countries[0]?.country_code??'' : "",
+    received_at: nowLocal(), customer_sent_on: '', channel: triage?.channel??"", country_code: countries.length === 1 ? countries[0]?.country_code??'' : "",
     language: triage?.language??"en", complainant_name: test?TEST_COMPLAINT.complainant_name:"", complainant_email: "", complainant_phone: "", customer_ref: test?TEST_COMPLAINT.customer_ref:"",
     vulnerable: Array.isArray(triage?.vulnerability_signals)&&triage.vulnerability_signals.length>0, vulnerability_failure: false, product: triage?.suggested_product??"", category: triage?.suggested_category??"", summary: triage?.message_redacted??(test?TEST_COMPLAINT.summary:""), desired_outcome: "",
     assigned_to: m.role === "agent" ? m.user.id : "none", priority: "standard",
@@ -96,9 +98,12 @@ function NewComplaint() {
     if (!p.success) { toast.error(p.error.issues[0]?.message ?? "Check the form"); return; }
     setBusy(true);
     const d = p.data;
+    const sentProblem = d.country_code === 'FR' ? sentOnProblem(d.customer_sent_on, d.received_at.slice(0, 10)) : null;
+    if (sentProblem) { toast.error(sentProblem); return; }
     const { data, error } = await supabase.from("complaints").insert({
       org_id: orgId,
       received_at: new Date(d.received_at).toISOString(),
+      customer_sent_on: d.country_code === 'FR' && d.customer_sent_on ? d.customer_sent_on : null,
       channel: d.channel, country_code: d.country_code, language: d.language,
       complainant_name: d.complainant_name, complainant_email: d.complainant_email || null,
       complainant_phone: d.complainant_phone || null, customer_ref: d.customer_ref || null,
@@ -136,6 +141,7 @@ function NewComplaint() {
         <F label="Channel *"><Pick value={v.channel} onChange={set("channel")} options={CHANNELS} /></F>
         <F label="Customer country *"><Pick value={v.country_code} onChange={set("country_code")} options={countryOpts} /></F>
         <F label="Language"><Pick value={v.language} onChange={set("language")} options={LANGUAGES} /></F>
+        {v.country_code === 'FR' && <F label="Date the customer sent it"><Input type="date" className="tabular" value={v.customer_sent_on} max={v.received_at.slice(0, 10)} onChange={(e) => set("customer_sent_on")(e.target.value)} /><span className="mt-1 block text-xs text-muted-foreground">Postmark date for letters. France: the 2-month answer deadline counts from this date (ACPR 2022-R-01).</span></F>}
         {phoneWarning(v.country_code, v.channel) && <p role="note" className="border-l-4 border-warning bg-muted p-3 text-sm sm:col-span-2">{phoneWarning(v.country_code, v.channel)}</p>}
       </Section>
 

@@ -18,6 +18,7 @@ import { COUNTRIES } from "@/lib/countries";
 import { CATEGORIES, CHANNELS, LANGUAGES, PRODUCTS, countriesQuery, membersQuery } from "@/lib/complaints";
 import {triagePrefillQuery,decideTriage} from '@/lib/triage-query';
 import { COMPLAINANT_TYPES, UNREGULATED_REASONS, adrRoute } from '@/lib/regulation';
+import { phoneWarning } from '@/lib/spain';
 
 export const Route = createFileRoute("/_authenticated/app/new")({
   validateSearch: (search:Record<string,unknown>):{test?:boolean;triage?:string} => ({...(search['test']===true||search['test']==='true'?{test:true}:{}),...(z.string().uuid().safeParse(search['triage']).success?{triage:String(search['triage'])}:{})}),
@@ -135,6 +136,7 @@ function NewComplaint() {
         <F label="Channel *"><Pick value={v.channel} onChange={set("channel")} options={CHANNELS} /></F>
         <F label="Customer country *"><Pick value={v.country_code} onChange={set("country_code")} options={countryOpts} /></F>
         <F label="Language"><Pick value={v.language} onChange={set("language")} options={LANGUAGES} /></F>
+        {phoneWarning(v.country_code, v.channel) && <p role="note" className="border-l-4 border-warning bg-muted p-3 text-sm sm:col-span-2">{phoneWarning(v.country_code, v.channel)}</p>}
       </Section>
 
       <Section title="Complainant">

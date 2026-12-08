@@ -26,7 +26,7 @@ describe('acknowledgement content by country', () => {
     expect(ackIssues(noOmbudsman, ctx('IE', { routeOpen: false }))).toEqual([]);
   });
   it('Spain: reference and deadline; France: procedure only', () => {
-    expect(ackIssues('Hola.', ctx('ES')).map(i => i.check)).toEqual(['received', 'deadline']);
+    expect(ackIssues('Hola.', ctx('ES')).map(i => i.check)).toEqual(['reference', 'filed', 'deadline']);
     expect(ackIssues('Bonjour.', ctx('FR')).map(i => i.check)).toEqual(['procedure']);
   });
   it('template editor reads placeholders', () => {

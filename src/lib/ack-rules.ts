@@ -10,13 +10,13 @@
 //       the same information.
 //   FR  ACPR Recommendation 2022-R-01 §3.1.1: written acknowledgement within 10 business days saying how to
 //       reach the firm's complaints information page (or giving that information).
-//   ES  Ley 10/2025: the customer is told the complaint's registration number and the deadline the firm
-//       commits to (one month for financial services).
+//   ES  Ley 44/2002 as amended by Ley 10/2025, art. 29 quater.1: written acknowledgement recording the date
+//       of filing and an identifying key; art. 29 bis.3: one month (payment services: RDL 19/2018 art. 69).
 //   Elsewhere: no country-specific content rule found; the general checks below are good practice only.
 // The database (letters_guard) also enforces the procedure link (GB, IE, FR, when the firm has one set) and
 // the ombudsman name (IE, route open). The client checks are the complete list.
 
-export type AckCheck = 'received' | 'deadline' | 'procedure' | 'ombudsman';
+export type AckCheck = 'received' | 'deadline' | 'procedure' | 'ombudsman' | 'reference' | 'filed';
 export type AckRule = { check: AckCheck; label: string; source: string };
 
 const RECEIVED = (source: string): AckRule => ({ check: 'received', label: 'Confirms you received the complaint (date or reference)', source });
@@ -27,7 +27,7 @@ export const ACK_RULES: Record<string, { regime: string; rules: AckRule[] }> = {
   GB: { regime: 'FCA DISP 1.6.1R and DISP 1.2.1R(3)(b)', rules: [RECEIVED('DISP 1.6.1R(1)(a)'), DEADLINE('DISP 1.6.1R(1)(b)'), PROCEDURE('DISP 1.2.1R(3)(b)')] },
   IE: { regime: 'Consumer Protection Code 2025, Regulation 105(4)', rules: [PROCEDURE('Reg 105(4)(a)(i)'), { check: 'ombudsman', label: 'Says the customer can go to the ombudsman, with its contact details', source: 'Reg 105(4)(a)(ii)–(iii)' }] },
   FR: { regime: 'ACPR Recommendation 2022-R-01', rules: [PROCEDURE('§3.1.1 (accusé de réception)')] },
-  ES: { regime: 'Ley 10/2025', rules: [{ check: 'received', label: 'Gives the complaint’s reference (registration) number', source: 'Ley 10/2025' }, DEADLINE('Ley 10/2025 (one month)')] },
+  ES: { regime: 'Ley 44/2002 as amended by Ley 10/2025', rules: [{ check: 'reference', label: 'Gives the complaint’s identifying key (reference)', source: 'art. 29 quater.1' }, { check: 'filed', label: 'Records the date the complaint was filed', source: 'art. 29 quater.1' }, DEADLINE('art. 29 bis.3')] },
 };
 
 export function ackRegime(country: string | null | undefined) {
@@ -45,6 +45,8 @@ export function ackIssues(body: string, ctx: AckContext): (AckRule & { fix: stri
   const out: (AckRule & { fix: string })[] = [];
   for (const r of regime.rules) {
     if (r.check === 'received' && !(has(body, ctx.reference) || has(body, ctx.dateReceived))) out.push({ ...r, fix: 'Add the complaint reference or the date you received it.' });
+    if (r.check === 'reference' && !has(body, ctx.reference)) out.push({ ...r, fix: 'Add the complaint reference ({reference}).' });
+    if (r.check === 'filed' && !has(body, ctx.dateReceived)) out.push({ ...r, fix: 'Add the date you received it ({date_received}).' });
     if (r.check === 'deadline' && !has(body, ctx.finalDeadline)) out.push({ ...r, fix: 'Add the final response date ({final_deadline}).' });
     if (r.check === 'procedure') {
       if (!ctx.procedureUrl?.trim()) out.push({ ...r, fix: 'Set your complaints procedure link in Settings → Organisation, then use {complaints_procedure_url}.' });
@@ -60,6 +62,8 @@ export function ackTemplateIssues(body: string, countries: readonly string[]) {
   const ph = (f: string) => body.includes(`{${f}}`);
   const pass: Record<AckCheck, boolean> = {
     received: ph('reference') || ph('date_received'),
+    reference: ph('reference'),
+    filed: ph('date_received'),
     deadline: ph('final_deadline'),
     procedure: ph('complaints_procedure_url'),
     ombudsman: ph('adr_referral') || (ph('adr_body_name') && ph('adr_body_contact')),

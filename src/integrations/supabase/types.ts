@@ -371,6 +371,45 @@ export type Database = {
           },
         ]
       }
+      complaint_clock_pauses: {
+        Row: {
+          complaint_id: string
+          credited_business_days: number | null
+          credited_days: number | null
+          ended_at: string | null
+          ended_by: string | null
+          id: string
+          org_id: string
+          reason: string
+          started_at: string
+          started_by: string | null
+        }
+        Insert: {
+          complaint_id: string
+          credited_business_days?: number | null
+          credited_days?: number | null
+          ended_at?: string | null
+          ended_by?: string | null
+          id?: string
+          org_id: string
+          reason: string
+          started_at?: string
+          started_by?: string | null
+        }
+        Update: {
+          complaint_id?: string
+          credited_business_days?: number | null
+          credited_days?: number | null
+          ended_at?: string | null
+          ended_by?: string | null
+          id?: string
+          org_id?: string
+          reason?: string
+          started_at?: string
+          started_by?: string | null
+        }
+        Relationships: []
+      }
       complaint_events: {
         Row: {
           actor: string | null
@@ -2396,6 +2435,14 @@ export type Database = {
         Returns: undefined
       }
       firm_date: { Args: { _at: string; _org: string }; Returns: string }
+      pause_complaint_clock: {
+        Args: { _case: string; _org: string; _reason: string }
+        Returns: undefined
+      }
+      resume_complaint_clock: {
+        Args: { _case: string; _org: string }
+        Returns: undefined
+      }
       progress_update_due: {
         Args: { _case: string; _org: string }
         Returns: string

@@ -30,6 +30,7 @@ import { Route as AuthenticatedAppFormsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAppMyDayRouteImport } from './routes/_authenticated/app.my-day'
 import { Route as AuthenticatedAppNewRouteImport } from './routes/_authenticated/app.new'
 import { Route as AuthenticatedAppNotificationsRouteImport } from './routes/_authenticated/app.notifications'
+import { Route as AuthenticatedAppOmbudsmanRouteImport } from './routes/_authenticated/app.ombudsman'
 import { Route as AuthenticatedAppPrivacyRouteImport } from './routes/_authenticated/app.privacy'
 import { Route as AuthenticatedAppQaRouteImport } from './routes/_authenticated/app.qa'
 import { Route as AuthenticatedAppReportsRouteImport } from './routes/_authenticated/app.reports'
@@ -154,6 +155,12 @@ const AuthenticatedAppNotificationsRoute =
   AuthenticatedAppNotificationsRouteImport.update({
     id: '/notifications',
     path: '/notifications',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppOmbudsmanRoute =
+  AuthenticatedAppOmbudsmanRouteImport.update({
+    id: '/ombudsman',
+    path: '/ombudsman',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
 const AuthenticatedAppPrivacyRoute = AuthenticatedAppPrivacyRouteImport.update({
@@ -290,6 +297,7 @@ export interface FileRoutesByFullPath {
   '/app/my-day': typeof AuthenticatedAppMyDayRoute
   '/app/new': typeof AuthenticatedAppNewRoute
   '/app/notifications': typeof AuthenticatedAppNotificationsRoute
+  '/app/ombudsman': typeof AuthenticatedAppOmbudsmanRoute
   '/app/privacy': typeof AuthenticatedAppPrivacyRoute
   '/app/qa': typeof AuthenticatedAppQaRoute
   '/app/reports': typeof AuthenticatedAppReportsRoute
@@ -331,6 +339,7 @@ export interface FileRoutesByTo {
   '/app/my-day': typeof AuthenticatedAppMyDayRoute
   '/app/new': typeof AuthenticatedAppNewRoute
   '/app/notifications': typeof AuthenticatedAppNotificationsRoute
+  '/app/ombudsman': typeof AuthenticatedAppOmbudsmanRoute
   '/app/privacy': typeof AuthenticatedAppPrivacyRoute
   '/app/qa': typeof AuthenticatedAppQaRoute
   '/app/reports': typeof AuthenticatedAppReportsRoute
@@ -374,6 +383,7 @@ export interface FileRoutesById {
   '/_authenticated/app/my-day': typeof AuthenticatedAppMyDayRoute
   '/_authenticated/app/new': typeof AuthenticatedAppNewRoute
   '/_authenticated/app/notifications': typeof AuthenticatedAppNotificationsRoute
+  '/_authenticated/app/ombudsman': typeof AuthenticatedAppOmbudsmanRoute
   '/_authenticated/app/privacy': typeof AuthenticatedAppPrivacyRoute
   '/_authenticated/app/qa': typeof AuthenticatedAppQaRoute
   '/_authenticated/app/reports': typeof AuthenticatedAppReportsRoute
@@ -418,6 +428,7 @@ export interface FileRouteTypes {
     | '/app/my-day'
     | '/app/new'
     | '/app/notifications'
+    | '/app/ombudsman'
     | '/app/privacy'
     | '/app/qa'
     | '/app/reports'
@@ -459,6 +470,7 @@ export interface FileRouteTypes {
     | '/app/my-day'
     | '/app/new'
     | '/app/notifications'
+    | '/app/ombudsman'
     | '/app/privacy'
     | '/app/qa'
     | '/app/reports'
@@ -501,6 +513,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app/my-day'
     | '/_authenticated/app/new'
     | '/_authenticated/app/notifications'
+    | '/_authenticated/app/ombudsman'
     | '/_authenticated/app/privacy'
     | '/_authenticated/app/qa'
     | '/_authenticated/app/reports'
@@ -690,6 +703,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppNotificationsRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/ombudsman': {
+      id: '/_authenticated/app/ombudsman'
+      path: '/ombudsman'
+      fullPath: '/app/ombudsman'
+      preLoaderRoute: typeof AuthenticatedAppOmbudsmanRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/app/privacy': {
       id: '/_authenticated/app/privacy'
       path: '/privacy'
@@ -869,6 +889,7 @@ interface AuthenticatedAppRouteChildren {
   AuthenticatedAppMyDayRoute: typeof AuthenticatedAppMyDayRoute
   AuthenticatedAppNewRoute: typeof AuthenticatedAppNewRoute
   AuthenticatedAppNotificationsRoute: typeof AuthenticatedAppNotificationsRoute
+  AuthenticatedAppOmbudsmanRoute: typeof AuthenticatedAppOmbudsmanRoute
   AuthenticatedAppPrivacyRoute: typeof AuthenticatedAppPrivacyRoute
   AuthenticatedAppQaRoute: typeof AuthenticatedAppQaRoute
   AuthenticatedAppReportsRoute: typeof AuthenticatedAppReportsRoute
@@ -889,6 +910,7 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppMyDayRoute: AuthenticatedAppMyDayRoute,
   AuthenticatedAppNewRoute: AuthenticatedAppNewRoute,
   AuthenticatedAppNotificationsRoute: AuthenticatedAppNotificationsRoute,
+  AuthenticatedAppOmbudsmanRoute: AuthenticatedAppOmbudsmanRoute,
   AuthenticatedAppPrivacyRoute: AuthenticatedAppPrivacyRoute,
   AuthenticatedAppQaRoute: AuthenticatedAppQaRoute,
   AuthenticatedAppReportsRoute: AuthenticatedAppReportsRoute,

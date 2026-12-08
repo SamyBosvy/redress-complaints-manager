@@ -8,6 +8,7 @@ const NAVIGATION = [
     { label: 'Triage', to: '/app/triage', icon: 'triage', roles: ['org_admin', 'complaints_manager', 'agent', 'qa_reviewer'] },
     { label: 'New complaint', to: '/app/new', icon: 'new', roles: ['org_admin', 'complaints_manager', 'agent', 'qa_reviewer'] },
     { label: 'QA review', to: '/app/qa', icon: 'qa', roles: ['org_admin', 'complaints_manager', 'qa_reviewer', 'read_only', 'agent'] },
+    { label: 'Ombudsman cases', to: '/app/ombudsman', icon: 'ombudsman', roles: ['org_admin', 'complaints_manager', 'agent', 'read_only'] },
   ] },
   { label: 'Insight', links: [
     { label: 'Reports', to: '/app/reports', icon: 'reports', roles: ['org_admin', 'complaints_manager', 'read_only'] },

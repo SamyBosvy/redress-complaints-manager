@@ -86,7 +86,7 @@ function AppLayout() {
     finally {setBusy(false);}
   }
 
-  const icons = { day: CalendarDays, queue: Inbox, workload: BarChart3, triage: ScanText, new: FilePlus, qa: CheckCheck, reports: BarChart3, remediation: Wrench, ai: Bot, audit: History, templates: FileText, forms: Globe, privacy: ShieldCheck, settings: Settings };
+  const icons = { day: CalendarDays, queue: Inbox, workload: BarChart3, triage: ScanText, new: FilePlus, qa: CheckCheck, reports: BarChart3, remediation: Wrench, ai: Bot, ombudsman: Scale, audit: History, templates: FileText, forms: Globe, privacy: ShieldCheck, settings: Settings };
   // Profile name first (Account edits it; demo accounts only have it there), then sign-up metadata, then email.
   const members = useQuery({ ...membersQuery(m?.org?.id ?? ''), enabled: !!m?.org?.id });
   const profileName = members.data?.find(x => x.user_id === m?.user.id)?.name;

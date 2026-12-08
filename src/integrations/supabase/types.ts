@@ -348,6 +348,78 @@ export type Database = {
         }
         Relationships: []
       }
+      ombudsman_cases: {
+        Row: {
+          adr_case_id: string | null
+          body_name: string
+          closed_on: string | null
+          complaint_id: string
+          created_at: string
+          created_by: string | null
+          file_built_at: string | null
+          file_built_by: string | null
+          file_due: string | null
+          file_items: number | null
+          file_sent_on: string | null
+          file_sha256: string | null
+          id: string
+          investigation_on: string | null
+          org_id: string
+          position_summary: string | null
+          received_on: string
+          reference: string
+          referral_type: string
+          stage: string
+          updated_at: string
+        }
+        Insert: {
+          adr_case_id?: string | null
+          body_name: string
+          closed_on?: string | null
+          complaint_id: string
+          created_at?: string
+          created_by?: string | null
+          file_built_at?: string | null
+          file_built_by?: string | null
+          file_due?: string | null
+          file_items?: number | null
+          file_sent_on?: string | null
+          file_sha256?: string | null
+          id?: string
+          investigation_on?: string | null
+          org_id: string
+          position_summary?: string | null
+          received_on: string
+          reference: string
+          referral_type: string
+          stage?: string
+          updated_at?: string
+        }
+        Update: {
+          adr_case_id?: string | null
+          body_name?: string
+          closed_on?: string | null
+          complaint_id?: string
+          created_at?: string
+          created_by?: string | null
+          file_built_at?: string | null
+          file_built_by?: string | null
+          file_due?: string | null
+          file_items?: number | null
+          file_sent_on?: string | null
+          file_sha256?: string | null
+          id?: string
+          investigation_on?: string | null
+          org_id?: string
+          position_summary?: string | null
+          received_on?: string
+          reference?: string
+          referral_type?: string
+          stage?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       case_access: {
         Row: {
           complaint_id: string
@@ -2772,6 +2844,10 @@ export type Database = {
       revoke_portal_links: {
         Args: { _case: string; _org: string }
         Returns: number
+      }
+      ombudsman_record_escalation: {
+        Args: { _case: string; _org: string }
+        Returns: string
       }
       can_view_case: {
         Args: { _case: string; _org: string }

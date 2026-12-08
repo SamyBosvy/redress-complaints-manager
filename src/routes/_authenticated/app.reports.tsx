@@ -1,4 +1,5 @@
 import { acknowledgementSearch, responseMetrics } from '@/lib/response-metrics';
+import { AfmKurReport } from '@/components/afm-kur-report';
 import { ComplaintThemes } from '@/components/ai-insights';
 import { BoardReport } from '@/components/board-report';
 import { boardReader } from '@/lib/board-report';
@@ -69,6 +70,7 @@ function ReportsContent({ membership: m, search, navigate }: { membership: NonNu
   const { data: members } = useSuspenseQuery(membersQuery(orgId));
   const { data: countries = [] } = useQuery(countriesQuery(orgId));
   const servesUk = countries.some(c => c.country_code === 'GB');
+  const servesNl = countries.some(c => c.country_code === 'NL');
   const nameOf = (u: string | null) => (u ? members.find((x) => x.user_id === u)?.name ?? "Former user" : "Unassigned");
 
   const zone=m.org.time_zone;
@@ -166,6 +168,9 @@ function ReportsContent({ membership: m, search, navigate }: { membership: NonNu
           </Group>
           {servesUk && <Group title="Consumer Duty outcomes (UK)" description="Complaints linked to the four Consumer Duty outcomes, and vulnerable customers compared with others (PRIN 2A.9), for the annual board report.">
             <ConsumerDuty orgId={orgId} firm={m.org.legal_name} zone={zone} />
+          </Group>}
+          {servesNl && <Group title="Netherlands AFM complaints report (KUR)" description="The AFM's yearly Klachtenuitvraag Retail as an XML file for the AFM Portaal.">
+            <AfmKurReport orgId={orgId} zone={zone} licenceHint={m.org.regulator_reference} />
           </Group>}
           {servesUk && <Group title="UK complaints return (FCA COM001)" description="Half-yearly from 1 January 2027: payment services and e-money section, due 30 business days after each period.">
             <FcaReturn orgId={orgId} firm={m.org.legal_name} zone={zone} />

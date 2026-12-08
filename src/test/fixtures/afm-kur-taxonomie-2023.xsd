@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>										
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" attributeFormDefault="unqualified" elementFormDefault="qualified">										
+	<xs:annotation>									
+		<xs:documentation xml:lang="en"><![CDATA[Taxonomie Autoriteit Financiële Markten; Description: Klachtenuitvraag Retail]]></xs:documentation>								
+	</xs:annotation>									
+	<!-- Algemene datatypes -->									
+	<xs:simpleType name="BooleanNVT">									
+		<xs:restriction base="xs:string">								
+			<xs:enumeration value="ja"/>							
+			<xs:enumeration value="nee"/>							
+			<xs:enumeration value="nvt"/>							
+		</xs:restriction>								
+	</xs:simpleType>									
+	<xs:simpleType name="BooleanJN">									
+		<xs:restriction base="xs:string">								
+			<xs:enumeration value="ja"/>							
+			<xs:enumeration value="nee"/>							
+		</xs:restriction>								
+	</xs:simpleType>									
+	<xs:simpleType name="Date">									
+		<xs:restriction base="xs:string">								
+			<xs:pattern value="\d{2}-\d{2}-\d{4}"/>							
+			<xs:length value="10"/>							
+		</xs:restriction>								
+	</xs:simpleType>									
+	<!-- Integer met bereik van 0 tm oneindig, en -1 voor "nvt" -->									
+	<xs:simpleType name="NonNegativeIntNVT">									
+		<xs:restriction base="xs:integer">								
+			<xs:minInclusive value="-1"/>							
+		</xs:restriction>								
+	</xs:simpleType>									
+	<!-- Integer met bereik van 1 tm oneindig, en -1 voor "nvt" -->									
+	<xs:simpleType name="PosIntNVT">									
+		<xs:restriction base="xs:integer">								
+			<xs:minInclusive value="-1"/>							
+			<xs:pattern value="-?([1-9][0-9]*)"/>							
+		</xs:restriction>								
+	</xs:simpleType>																			
+	<xs:simpleType name="dag_in">
+	 <xs:restriction base="xs:date">
+         <xs:minInclusive value="2013-01-01" />
+         <xs:maxInclusive value="2023-12-31" />									
+	         <xs:pattern value=".{10}" />									
+	      </xs:restriction>									
+	</xs:simpleType>									
+	<xs:simpleType name="dag_uit">									
+	      <xs:union>									
+	         <xs:simpleType>									
+	            <xs:restriction base="xs:date">									
+               <xs:minInclusive value="2023-01-01" />						
+	               <xs:pattern value=".{10}" />									
+	            </xs:restriction>									
+	         </xs:simpleType>									
+	         <xs:simpleType>									
+	            <xs:restriction base="xs:string">									
+	               <xs:whiteSpace value="collapse" />									
+	               <xs:length value="0" />									
+	            </xs:restriction>									
+	         </xs:simpleType>									
+	      </xs:union>									
+	</xs:simpleType>									
+										
+	<xs:simpleType name="klachtstatusnaam">									
+	      <xs:restriction base="xs:string">									
+	         <xs:enumeration value="Open" />									
+	         <xs:enumeration value="Gesloten" />									
+	      </xs:restriction>									
+	</xs:simpleType>																			
+	<xs:simpleType name="productnaam">									
+	      <xs:restriction base="xs:string">									
+	         <xs:enumeration value="Betalen - Betaalrekening" />									
+	         <xs:enumeration value="Betalen - Betalingsverkeer" />									
+	         <xs:enumeration value="Betalen - Contant geld" />									
+	         <xs:enumeration value="Betalen - Passen" />									
+	         <xs:enumeration value="Betalen - Rekeningafschriften" />									
+	         <xs:enumeration value="Betalen - Limiet op de rekening" />									
+	         <xs:enumeration value="Betalen - Credit card" />									
+	         <xs:enumeration value="Betalen - Overig" />									
+	         <xs:enumeration value="Sparen - Vrij opneembaar" />									
+	         <xs:enumeration value="Sparen - Termijndeposito" />									
+	         <xs:enumeration value="Sparen - Afschriften" />									
+	         <xs:enumeration value="Sparen - Spaarpas" />									
+	         <xs:enumeration value="Sparen - Overig" />									
+	         <xs:enumeration value="Lenen - Limiet op de rekening" />									
+	         <xs:enumeration value="Lenen - Credit card" />									
+	         <xs:enumeration value="Lenen - Overig" />									
+	         <xs:enumeration value="Hypothecair krediet" />									
+	         <xs:enumeration value="Beleggingsproducten en financiële instrumenten" />									
+	         <xs:enumeration value="Verzekeringen" />									
+	         <xs:enumeration value="Pensioenen" />									
+	         <xs:enumeration value="Onbekend" />									
+	      </xs:restriction>									
+	</xs:simpleType>																		
+	<xs:simpleType name="oorzaaknaam">									
+	      <xs:restriction base="xs:string">									
+	         <xs:enumeration value="Kwaliteit of gebrek aan informatieverstrekking" />									
+	         <xs:enumeration value="Product niet passend/geschikt" />									
+	         <xs:enumeration value="Contractvoorwaarden/vergoedingen/kosten" />									
+	         <xs:enumeration value="Algemene administratie/klantenservice" />									
+	         <xs:enumeration value="IT-problemen" />									
+	         <xs:enumeration value="Dienst Online bankieren" />									
+	         <xs:enumeration value="KYC / CDD " />									
+	         <xs:enumeration value="Fraude" />									
+	         <xs:enumeration value="Overig" />									
+	      </xs:restriction>									
+	</xs:simpleType>																		
+	<xs:simpleType name="dienstnaam">									
+	      <xs:restriction base="xs:string">									
+	         <xs:enumeration value="Execution only" />									
+	         <xs:enumeration value="Beleggingsadvies" />									
+	         <xs:enumeration value="Vermogensbeheer" />									
+	         <xs:enumeration value="Onbekend" />									
+	      </xs:restriction>									
+	</xs:simpleType>																		
+	<xs:simpleType name="klagernaam">									
+	      <xs:restriction base="xs:string">									
+	         <xs:enumeration value="Particulier" />									
+	         <xs:enumeration value="Zakelijk" />									
+	      </xs:restriction>									
+	</xs:simpleType>																		
+	<xs:simpleType name="buitenlandnaam">									
+	      <xs:restriction base="xs:string">									
+	         <xs:enumeration value="Ja" />									
+	         <xs:enumeration value="Nee" />									
+	         <xs:enumeration value="Onbekend" />									
+	      </xs:restriction>									
+	</xs:simpleType>																												
+	<!-- Rapportage -->									
+	<xs:element name="KUR">									
+		<xs:complexType>								
+			<xs:sequence>							
+				<!-- 1. Identificatie -->						
+				<xs:element name="Voorblad">						
+					<xs:complexType>					
+						<xs:sequence>				
+							<xs:element name="Vergunningnummer">			
+								<xs:simpleType>		
+									<xs:restriction base="xs:integer">	
+										<xs:pattern value="[0-9]{8}" />
+									</xs:restriction>	
+								</xs:simpleType>		
+							</xs:element>			
+							<xs:element name="Rapportageperiode">			
+								<xs:simpleType>		
+									<xs:restriction base="xs:integer">	
+										         <xs:minInclusive value="2023" />
+										         <xs:maxInclusive value="2023" />
+									</xs:restriction>	
+								</xs:simpleType>		
+							</xs:element>			
+							<xs:element name="Toelichting">			
+								<xs:simpleType>		
+									<xs:restriction base="xs:string">	
+									</xs:restriction>	
+								</xs:simpleType>		
+							</xs:element>
+							<xs:element name="ToelichtingOverig">			
+								<xs:simpleType>		
+									<xs:restriction base="xs:string">	
+									</xs:restriction>	
+								</xs:simpleType>		
+							</xs:element>
+						</xs:sequence>				
+					</xs:complexType>					
+				</xs:element>						
+				<!-- 2. Geaggregeerde Data -->						
+				<xs:element name="Geaggregeerd">						
+					<xs:complexType>					
+						<xs:sequence>				
+							<xs:element name="Doorlooptijd" type="NonNegativeIntNVT"/>			
+							<xs:element name="Klanten_Betalen" type="NonNegativeIntNVT"/>			
+							<xs:element name="Klanten_Sparen" type="NonNegativeIntNVT"/>			
+							<xs:element name="Klanten_Lenen" type="NonNegativeIntNVT"/>			
+							<xs:element name="Klanten_Hypothecair_krediet" type="NonNegativeIntNVT"/>			
+							<xs:element name="Klanten_Beleggingsproducten" type="NonNegativeIntNVT"/>			
+							<xs:element name="Klanten_Verzekeringen" type="NonNegativeIntNVT"/>			
+							<xs:element name="Klanten_Pensioenen" type="NonNegativeIntNVT"/>			
+							<xs:element name="Klanten_Betalen_nieuw" type="NonNegativeIntNVT"/>			
+							<xs:element name="Klanten_Sparen_nieuw" type="NonNegativeIntNVT"/>			
+							<xs:element name="Klanten_Lenen_nieuw" type="NonNegativeIntNVT"/>			
+							<xs:element name="Klanten_Hypothecair_krediet_nieuw" type="NonNegativeIntNVT"/>			
+							<xs:element name="Klanten_Beleggingsproducten_nieuw" type="NonNegativeIntNVT"/>			
+							<xs:element name="Klanten_Verzekeringen_nieuw" type="NonNegativeIntNVT"/>			
+							<xs:element name="Klanten_Pensioenen_nieuw" type="NonNegativeIntNVT"/>			
+							<xs:element name="Kifidklachten" type="NonNegativeIntNVT"/>			
+							<xs:element name="Kifid_schikking_coulance" type="NonNegativeIntNVT"/>			
+						</xs:sequence>				
+					</xs:complexType>					
+				</xs:element>						
+				<!-- 3. Granulaire Data -->						
+				<xs:element name="Granulair" minOccurs="0" maxOccurs="unbounded">						
+					<xs:complexType>					
+						<xs:sequence>				
+							<xs:element name="Startdatum" type="dag_in" nillable="false" />			
+							<xs:element name="Einddatum" type="dag_uit" nillable="true" />			
+							<xs:element name="Status" type="klachtstatusnaam" nillable="false" />			
+							<xs:element name="Product" type="productnaam" nillable="false" />			
+							<xs:element name="Oorzaak" type="oorzaaknaam" nillable="false" />			
+							<xs:element name="Dienst" type="dienstnaam" nillable="false" />			
+							<xs:element name="Klager" type="klagernaam" nillable="false" />			
+							<xs:element name="Buitenland" type="buitenlandnaam" nillable="false" />			
+						</xs:sequence>				
+					</xs:complexType>					
+				</xs:element>																
+				<!-- Structuur einde rapportage -->						
+			</xs:sequence>							
+		</xs:complexType>								
+	</xs:element>									
+</xs:schema>										

@@ -13,3 +13,7 @@ describe('letter dates in the letter language', () => {
     expect(f[0]).toBe("Firme. Siège social : Dublin. Numéro d'immatriculation : 1.");
   });
 });
+import { fileSize } from './ombudsman-file';
+describe('case file sizes', () => {
+  it('never shows 0 KB', () => expect([fileSize(312), fileSize(49_152), fileSize(2_516_582)]).toEqual(['312 bytes', '48 KB', '2.4 MB']));
+});

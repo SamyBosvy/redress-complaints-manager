@@ -18,6 +18,13 @@ export type CaseFileData = {
   attachments: { name: string; category: string; uploadedAt: string; sha256: string | null; bytes: number }[];
 };
 
+/** 312 bytes, 48 KB, 2.4 MB: never "0 KB" for a small file. */
+export function fileSize(bytes: number) {
+  if (bytes < 1024) return `${bytes} bytes`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
 export function caseFilePdf(d: CaseFileData, fonts: PdfFonts) {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   embedPdfFont(doc, fonts);
@@ -54,7 +61,7 @@ export function caseFilePdf(d: CaseFileData, fonts: PdfFonts) {
   if (d.support) { heading(n++, 'Support needs'); if (!d.support.length) write('None recorded.'); for (const x of d.support) write(x); }
   heading(n++, 'Attached documents');
   if (!d.attachments.length) write('No documents attached.');
-  d.attachments.forEach((a, i) => write(`${String(i + 1).padStart(2, '0')} ${a.name} · ${a.category} · uploaded ${formatDay(a.uploadedAt)} · ${(a.bytes / 1024).toFixed(0)} KB${a.sha256 ? ` · SHA-256 ${a.sha256}` : ''}`));
+  d.attachments.forEach((a, i) => write(`${String(i + 1).padStart(2, '0')} ${a.name} · ${a.category} · uploaded ${formatDay(a.uploadedAt)} · ${fileSize(a.bytes)}${a.sha256 ? ` · SHA-256 ${a.sha256}` : ''}`));
   const pages = doc.getNumberOfPages();
   for (let i = 1; i <= pages; i++) { doc.setPage(i); doc.setFont(PDF_FONT, 'normal'); doc.setFontSize(8); doc.text(`${d.ombudsman.reference} · ${d.complaint.reference} · Confidential · ${i} / ${pages}`, 20, 290); }
   return doc;

@@ -16,7 +16,14 @@ export const METHODOLOGY = [
 export function regulatoryPackPdf(firm: RegulatoryFirm, report: RegulatoryReport, fonts: PdfFonts, previous?: RegulatoryReport) {
   const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
   embedPdfFont(doc, fonts);
-  const heading = (title: string) => { doc.setFont(PDF_FONT, 'bold'); doc.setFontSize(16); doc.text(title, 14, 22); doc.setFont(PDF_FONT, 'normal'); };
+  const heading = (title: string, y = 22) => { doc.setFont(PDF_FONT, 'bold'); doc.setFontSize(y === 22 ? 16 : 13); doc.text(title, 14, y); doc.setFont(PDF_FONT, 'normal'); };
+  // Breakdown tables flow one after another; a new page starts only when the heading, table header and a few rows won't fit.
+  const lastY = () => (doc as unknown as { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? 260;
+  const section = (title: string, rows: number) => {
+    const y = lastY() + 14, needed = 18 + Math.min(rows, 4) * 7;
+    if (y + needed > 255) { doc.addPage(); heading(title); return 32; }
+    heading(title, y); return y + 6;
+  };
   const table = (head: string[], body: (string | number)[][], startY = 32) => autoTable(doc, {
     head: [head], body, startY, margin: { top: 16, bottom: 24, left: 14, right: 14 },
     styles: { font: PDF_FONT, fontSize: 8, cellPadding: 2.5, overflow: 'linebreak' },
@@ -29,12 +36,12 @@ export function regulatoryPackPdf(firm: RegulatoryFirm, report: RegulatoryReport
   doc.addPage(); heading('Summary');
   table(['Metric', 'Value', ...(previous ? ['Previous', 'Change', '% change'] : [])], summaryComparison(report, previous).map(s => [s.label, s.value === null ? 'n/a' : `${s.value}${s.unit === '%' ? '%' : s.unit ? ` ${s.unit}` : ''}`, ...(previous ? [s.previous ?? 'n/a', s.absolute ?? 'n/a', s.percent === null ? 'n/a' : `${s.percent.toFixed(1)}%`] : [])]));
   for (const t of report.tables) {
-    doc.addPage(); heading(t.title);
-    if (t.rows.length) table(TABLE_HEADERS, t.rows.map(r => [r.label, r.count, `${r.share}%`, r.upheld === null ? 'n/a' : `${r.upheld}%`, r.within === null ? 'n/a' : `${r.within}%`]));
-    else { doc.setFontSize(10); doc.text('No complaints in this period', 14, 40); }
+    const y = section(t.title, t.rows.length || 1);
+    if (t.rows.length) table(TABLE_HEADERS, t.rows.map(r => [r.label, r.count, `${r.share}%`, r.upheld === null ? 'n/a' : `${r.upheld}%`, r.within === null ? 'n/a' : `${r.within}%`]), y);
+    else table(['Result'], [['No complaints in this period']], y);
   }
-  for(const t of report.responseTables??[]){doc.addPage();heading(t.title);table([...t.headers,...(previous?['Previous values']:[])],t.rows.map(r=>[...r,...(previous?[previous.responseTables?.find(p=>p.title===t.title)?.rows.find(p=>p[0]===r[0])?.slice(1).join(' / ')??'n/a']:[])]));}
-  for(const t of report.qaTables??[]){doc.addPage();heading(t.title);table([...t.headers,...(previous?['Previous values']:[])],t.rows.map(r=>[...r,...(previous?[previous.qaTables?.find(p=>p.title===t.title)?.rows.find(p=>p[0]===r[0])?.slice(1).join(' / ')??'n/a']:[])]));}
+  for(const t of report.responseTables??[]){const y=section(t.title,t.rows.length);table([...t.headers,...(previous?['Previous values']:[])],t.rows.map(r=>[...r,...(previous?[previous.responseTables?.find(p=>p.title===t.title)?.rows.find(p=>p[0]===r[0])?.slice(1).join(' / ')??'n/a']:[])]),y);}
+  for(const t of report.qaTables??[]){const y=section(t.title,t.rows.length);table([...t.headers,...(previous?['Previous values']:[])],t.rows.map(r=>[...r,...(previous?[previous.qaTables?.find(p=>p.title===t.title)?.rows.find(p=>p[0]===r[0])?.slice(1).join(' / ')??'n/a']:[])]),y);}
   doc.addPage(); heading('Methodology');
   table(['Definitions and limitations'], [...METHODOLOGY,...(report.methodology??[])].map(text => [text]));
   const pages = doc.getNumberOfPages();

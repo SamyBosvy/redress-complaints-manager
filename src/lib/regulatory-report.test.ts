@@ -48,7 +48,7 @@ describe('real PDF output', () => {
     const pdf=doc.output();
     // DejaVu encodes text as glyph IDs. Encode expected strings using the actual font cmap.
     const encode=(text:string,style:'normal'|'bold'='normal') => {doc.setFont('RedressSans',style);const font=doc.getFont() as unknown as {metadata:{characterToGlyph:(c:number)=>number}};return [...text].map(c=>font.metadata.characterToGlyph(c.codePointAt(0)??0).toString(16).padStart(4,'0')).join('');};
-    expect(doc.getNumberOfPages()).toBeGreaterThanOrEqual(8);
+    expect(doc.getNumberOfPages()).toBeGreaterThanOrEqual(3);
     for(const text of ['Regulatory reporting pack','Summary',...report.tables.map(t=>t.title),'Methodology'])expect(pdf.toLowerCase()).toContain(encode(text,'bold'));
     for(let i=1;i<=doc.getNumberOfPages();i++)expect(pdf.toLowerCase()).toContain(encode(`Page ${i} of ${doc.getNumberOfPages()}`));
   });

@@ -17,6 +17,7 @@ import { membershipQuery, useMembership } from "@/lib/org";
 import { COUNTRIES } from "@/lib/countries";
 import { CATEGORIES, CHANNELS, LANGUAGES, PRODUCTS, countriesQuery, membersQuery } from "@/lib/complaints";
 import {triagePrefillQuery,decideTriage} from '@/lib/triage-query';
+import { COMPLAINANT_TYPES, UNREGULATED_REASONS, adrRoute } from '@/lib/regulation';
 
 export const Route = createFileRoute("/_authenticated/app/new")({
   validateSearch: (search:Record<string,unknown>):{test?:boolean;triage?:string} => ({...(search['test']===true||search['test']==='true'?{test:true}:{}),...(z.string().uuid().safeParse(search['triage']).success?{triage:String(search['triage'])}:{})}),
@@ -50,7 +51,12 @@ const schema = z.object({
   desired_outcome: z.string().trim().max(5000),
   assigned_to: z.string(),
   priority: z.enum(["standard", "high"]),
-});
+  regulated: z.enum(["yes", "no"]),
+  complainant_type: z.enum(Object.keys(COMPLAINANT_TYPES) as [keyof typeof COMPLAINANT_TYPES]),
+  unregulated_reason: z.string(),
+  unregulated_note: z.string().trim().max(500),
+}).refine(d => d.regulated === "yes" || Object.hasOwn(UNREGULATED_REASONS, d.unregulated_reason), { message: "Choose why the complaint is unregulated" })
+  .refine(d => d.regulated === "yes" || d.unregulated_reason !== "other" || d.unregulated_note.length > 0, { message: "Explain why the complaint is unregulated" });
 
 function nowLocal() {
   const d = new Date();
@@ -74,6 +80,7 @@ function NewComplaint() {
     language: triage?.language??"en", complainant_name: test?TEST_COMPLAINT.complainant_name:"", complainant_email: "", complainant_phone: "", customer_ref: test?TEST_COMPLAINT.customer_ref:"",
     vulnerable: Array.isArray(triage?.vulnerability_signals)&&triage.vulnerability_signals.length>0, product: triage?.suggested_product??"", category: triage?.suggested_category??"", summary: triage?.message_redacted??(test?TEST_COMPLAINT.summary:""), desired_outcome: "",
     assigned_to: m.role === "agent" ? m.user.id : "none", priority: "standard",
+    regulated: "yes", complainant_type: "consumer", unregulated_reason: "", unregulated_note: "",
   });
   const set = (k: keyof typeof v) => (val: string | boolean) => setV((p) => ({ ...p, [k]: val }));
   const duplicateLookup = useDuplicateWarning(orgId, { customerRef: v.customer_ref, email: v.complainant_email });
@@ -96,6 +103,9 @@ function NewComplaint() {
       vulnerable: d.vulnerable,
       product: d.product, category: d.category, summary: d.summary, desired_outcome: d.desired_outcome || null,
       assigned_to: d.assigned_to === "none" ? null : d.assigned_to, priority: d.priority,
+      regulated: d.regulated === "yes", complainant_type: d.complainant_type,
+      unregulated_reason: d.regulated === "yes" ? null : d.unregulated_reason,
+      unregulated_note: d.regulated === "yes" ? null : d.unregulated_note || null,
     }).select("id,reference").single();
     setBusy(false);
     if (error) { toast.error(error.message); return; }
@@ -144,6 +154,16 @@ function NewComplaint() {
         <F label="Category *"><Pick value={v.category} onChange={set("category")} options={CATEGORIES} /></F>
         <div className="sm:col-span-2"><F label="Summary *"><Textarea rows={4} value={v.summary} onChange={(e) => set("summary")(e.target.value)} /></F></div>
         <div className="sm:col-span-2"><F label="Outcome the customer wants"><Textarea rows={2} value={v.desired_outcome} onChange={(e) => set("desired_outcome")(e.target.value)} /></F></div>
+      </Section>
+
+      <Section title="Regulation">
+        <F label="Regulated? *"><Pick value={v.regulated} onChange={set("regulated")} options={{ yes: "Regulated — about a payment or e-money service", no: "Unregulated" }} /></F>
+        <F label="Complainant type *"><Pick value={v.complainant_type} onChange={set("complainant_type")} options={COMPLAINANT_TYPES} /></F>
+        {v.regulated === "no" && <>
+          <F label="Why unregulated *"><Pick value={v.unregulated_reason} onChange={set("unregulated_reason")} options={UNREGULATED_REASONS} /></F>
+          <F label={v.unregulated_reason === "other" ? "Explanation *" : "Explanation"}><Input maxLength={500} value={v.unregulated_note} onChange={(e) => set("unregulated_note")(e.target.value)} placeholder="No customer personal data" /></F>
+        </>}
+        {(() => { const r = adrRoute({ regulated: v.regulated === "yes", complainant_type: v.complainant_type, country_code: v.country_code }, countries.find(c => c.country_code === v.country_code)?.adr_name); return <p role="note" className={`sm:col-span-2 border-l-4 p-3 text-sm ${r.open ? "border-primary bg-primary/5" : "border-warning bg-muted"}`}><span className="font-medium">{r.label}.</span> {r.detail}</p>; })()}
       </Section>
 
       <Section title="Handling">

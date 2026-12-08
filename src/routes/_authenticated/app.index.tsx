@@ -258,6 +258,7 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span>{r.complainant_name}</span>
                       {r.vulnerable && <span className="rounded bg-warning/15 px-1.5 py-0.5 text-xs text-warning">Vulnerable</span>}
+                      {r.regulated === false && <span className="rounded border border-warning/60 px-1.5 py-0.5 text-xs text-warning" title="Unregulated: no ombudsman route">Unregulated</span>}
                     </div>
                     <CountryBadge code={r.country_code} language={r.language} className="mt-1" />
                   </td>

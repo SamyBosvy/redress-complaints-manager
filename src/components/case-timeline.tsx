@@ -14,7 +14,7 @@ const EVENT_ICONS: Record<string, LucideIcon> = {
   deadline: CalendarClock, deadline_recalculated: CalendarClock, reopened: RotateCcw, reopen_requested: RotateCcw,
   reopen_request_approved: RotateCcw, reopen_request_rejected: RotateCcw, attachment: Paperclip, attachment_removed: Paperclip,
   qa_returned: ShieldAlert, adr_escalated: Scale, adr_decision: Gavel, reassigned: UserRound, outcome: CircleCheck,
-  priority: Flag, details_edited: Pencil,
+  priority: Flag, details_edited: Pencil, classification_changed: Scale,
 };
 const TONE_CLASSES: Record<TimelineTone, string> = {
   primary: 'bg-primary/10 text-primary ring-primary/25', success: 'bg-success/10 text-success ring-success/25',

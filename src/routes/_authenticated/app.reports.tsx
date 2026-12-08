@@ -17,7 +17,7 @@ import { ArrowDownRight, ArrowUpRight, ChevronDown, Download, FileText, Minus } 
 import { membershipQuery, useMembership } from "@/lib/org";
 import { membersQuery, CATEGORIES, PRODUCTS, CHANNELS } from "@/lib/complaints";
 import { COUNTRIES } from "@/lib/countries";
-import { regulatoryQuery, regulatoryReport, regulatoryCsvRows, summaryComparison, reportBuckets, PERIOD_PRESETS, parseReportSearch, selectedPeriod, previousPeriod, breakdown, formatCurrencyTotals, type ReportRow } from "@/lib/reports";
+import { inScope, REPORT_SCOPES, type ReportScope, regulatoryQuery, regulatoryReport, regulatoryCsvRows, summaryComparison, reportBuckets, PERIOD_PRESETS, parseReportSearch, selectedPeriod, previousPeriod, breakdown, formatCurrencyTotals, type ReportRow } from "@/lib/reports";
 import { loadPdfFont } from '@/lib/pdf-font';
 import { toast } from 'sonner';
 import { downloadFile, toCsv } from "@/lib/csv";
@@ -74,11 +74,13 @@ function ReportsContent({ membership: m, search, navigate }: { membership: NonNu
   const qaQuery = useQuery(qaReviewsQuery(orgId));
   const isLoading = currentQuery.isLoading || qaQuery.isLoading || (!!search.compare && priorQuery.isLoading);
   const failed = currentQuery.isError || qaQuery.isError || (!!search.compare && priorQuery.isError);
-  const allRows = currentQuery.data?.rows ?? [];
+  const allRows = inScope(currentQuery.data?.rows ?? [], search.scope);
+  const priorRows = inScope(priorQuery.data?.rows ?? [], search.scope);
+  const scopedAdr = <T extends { complaint_id: string }>(adr: T[] | undefined, rs: { id: string }[]) => { const ids = new Set(rs.map(r => r.id)); return (adr ?? []).filter(a => ids.has(a.complaint_id)); };
   const rows = allRows.filter(r => r.received_at.slice(0, 10) >= from && r.received_at.slice(0,10) <= to);
-  const report = regulatoryReport(allRows, range, currentQuery.data?.holidays, currentQuery.data?.adr,currentQuery.data?.reopenings,zone);
-  const previous = regulatoryReport(priorQuery.data?.rows ?? [], priorRange, priorQuery.data?.holidays, priorQuery.data?.adr,priorQuery.data?.reopenings,zone);
-  for(const [pack,period] of [[report,range],[previous,priorRange]] as const){pack.qaTables=qaAnalyticsTables(qaAnalytics(qaQuery.data??[],period,zone,m.role,m.user.id),id=>nameOf(id==='unassigned'?null:id)).filter(t=>['QA summary','QA per criterion','QA by agent'].includes(t.title));pack.methodology=[...pack.methodology??[],...QA_METHODOLOGY];}
+  const report = regulatoryReport(allRows, range, currentQuery.data?.holidays, scopedAdr(currentQuery.data?.adr, allRows),scopedAdr(currentQuery.data?.reopenings, allRows),zone);
+  const previous = regulatoryReport(priorRows, priorRange, priorQuery.data?.holidays, scopedAdr(priorQuery.data?.adr, priorRows),scopedAdr(priorQuery.data?.reopenings, priorRows),zone);
+  for(const [pack,period] of [[report,range],[previous,priorRange]] as const){pack.qaTables=qaAnalyticsTables(qaAnalytics(qaQuery.data??[],period,zone,m.role,m.user.id),id=>nameOf(id==='unassigned'?null:id)).filter(t=>['QA summary','QA per criterion','QA by agent'].includes(t.title));pack.methodology=[...(search.scope?[`Scope: ${REPORT_SCOPES[search.scope as ReportScope]}. Regulated = about a regulated payment or e-money service; unregulated complaints have no ombudsman route.`]:[]),...pack.methodology??[],...QA_METHODOLOGY];}
   
   const updateSearch = (patch: Partial<typeof search>) => { void navigate({ search: prev => ({ ...prev, ...patch }) }); };
   const dimKey = (r: ReportRow) =>
@@ -114,10 +116,11 @@ function ReportsContent({ membership: m, search, navigate }: { membership: NonNu
         <div className="flex flex-wrap items-end gap-3">
           <div className="space-y-1"><Label htmlFor="report-period">Period</Label><Select value={search.period && Object.hasOwn(PERIOD_PRESETS, search.period) ? search.period : 'this_year'} onValueChange={period => updateSearch({ period })}><SelectTrigger id="report-period" className="w-40"><SelectValue /></SelectTrigger><SelectContent>{Object.entries(PERIOD_PRESETS).map(([key, label]) => <SelectItem key={key} value={key}>{label}</SelectItem>)}</SelectContent></Select></div>
           {search.period === 'custom' && <><div className="space-y-1"><Label htmlFor="report-from">From</Label><Input id="report-from" type="date" value={search.from ?? from} onChange={e => updateSearch({ from: e.target.value })} /></div><div className="space-y-1"><Label htmlFor="report-to">To</Label><Input id="report-to" type="date" value={search.to ?? to} onChange={e => updateSearch({ to: e.target.value })} /></div></>}
+          <div className="space-y-1"><Label htmlFor="report-scope">Complaints</Label><Select value={search.scope ?? 'all'} onValueChange={scope => updateSearch({ scope: scope === 'all' ? undefined : scope as ReportScope })}><SelectTrigger id="report-scope" className="w-44"><SelectValue /></SelectTrigger><SelectContent>{Object.entries(REPORT_SCOPES).map(([key, label]) => <SelectItem key={key} value={key}>{label}</SelectItem>)}</SelectContent></Select></div>
           <div className="flex items-center gap-2 pb-2"><Switch id="report-compare" checked={!!search.compare} onCheckedChange={compare => updateSearch({ compare })} /><Label htmlFor="report-compare">Compare with previous period</Label></div>
         </div>
       </div>
-      <p className="text-sm text-muted-foreground">{from} to {to}{search.compare ? ` · Compared with ${priorRange.from} to ${priorRange.to}` : ''}</p>
+      <p className="text-sm text-muted-foreground">{search.scope ? `${REPORT_SCOPES[search.scope as ReportScope]} · ` : ''}{from} to {to}{search.compare ? ` · Compared with ${priorRange.from} to ${priorRange.to}` : ''}</p>
       <div className="flex flex-wrap gap-3"><Button variant="outline" onClick={exportPackCsv} disabled={isLoading || failed}><Download aria-hidden="true" className="h-4 w-4" /> Export CSV</Button><Button variant="outline" onClick={exportPackPdf} disabled={isLoading || failed}><FileText aria-hidden="true" className="h-4 w-4" /> Export PDF</Button><Button variant="outline" asChild><Link to="/app/qa" search={{...search,view:'analytics'}}>QA analytics</Link></Button></div>
       {failed && <p role="alert" className="text-destructive">Could not load the reporting period. Please try again.</p>}
 

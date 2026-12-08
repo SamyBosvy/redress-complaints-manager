@@ -10,6 +10,7 @@ describe('Workflow decisions',()=>{
   it('waiting for QA cannot manually mark sent',()=>expect(transitionRequirement('final_response_sent','pending_qa',[],null)).toBe('Waiting for QA approval'));
   it('legacy text cannot close',()=>expect(closeComplete({...complete,rootCause:'Processing error'})).toBe(false));
   it('complete close checklist',()=>expect(closeComplete(complete)).toBe(true));
+  it('no ombudsman route: ADR rights not required',()=>{expect(closeComplete({...complete,adr:false},false)).toBe(true);expect(closeComplete({...complete,adr:false})).toBe(false);});
   for(const patch of [{rootCause:''},{adr:false},{finalSent:false},{outcome:''},{redressNone:false},{goodwillNone:false},{redress:'1'},{goodwill:'1'}])it(`incomplete ${JSON.stringify(patch)}`,()=>expect(closeComplete({...complete,...patch})).toBe(false));
   it('withdrawal requires reason instead of final',()=>{expect(closeComplete({...complete,outcome:'withdrawn',finalSent:false,withdrawalReason:'Customer withdrew'})).toBe(true);expect(closeComplete({...complete,outcome:'withdrawn',finalSent:false})).toBe(false);});
   it('payments require valid ISO currencies',()=>{expect(closeComplete({...complete,redressNone:false,redress:'20',redressCurrency:'PLN'})).toBe(true);expect(closeComplete({...complete,redressNone:false,redress:'20',redressCurrency:'XXX'})).toBe(false);});

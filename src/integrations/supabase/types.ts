@@ -682,6 +682,10 @@ export type Database = {
       }
       complaints: {
         Row: {
+          complainant_type: string
+          regulated: boolean
+          unregulated_note: string | null
+          unregulated_reason: string | null
           ack_due: string | null
           adr_rights_given: boolean
           anonymised_at: string | null
@@ -732,6 +736,10 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          complainant_type?: string
+          regulated?: boolean
+          unregulated_note?: string | null
+          unregulated_reason?: string | null
           ack_due?: string | null
           adr_rights_given?: boolean
           anonymised_at?: string | null
@@ -781,6 +789,10 @@ export type Database = {
           withdrawal_reason?: string | null
         }
         Update: {
+          complainant_type?: string
+          regulated?: boolean
+          unregulated_note?: string | null
+          unregulated_reason?: string | null
           ack_due?: string | null
           adr_rights_given?: boolean
           anonymised_at?: string | null
@@ -2068,6 +2080,8 @@ export type Database = {
     Views: {
       complaint_queue: {
         Row: {
+          complainant_type: string | null
+          regulated: boolean | null
           ack_due: string | null
           acknowledged_at: string | null
           adr_award_amount: number | null
@@ -2315,11 +2329,28 @@ export type Database = {
         Args: { _at: string; _complaint: string }
         Returns: undefined
       }
+      adr_eligibility: { Args: { _country: string; _type: string }; Returns: string }
+      adr_route_open: {
+        Args: { _country: string; _regulated: boolean; _type: string }
+        Returns: boolean
+      }
       edit_complaint_details: {
         Args: { _case: string; _org: string; _patch: Json; _reason: string }
         Returns: undefined
       }
       firm_date: { Args: { _at: string; _org: string }; Returns: string }
+      set_complaint_classification: {
+        Args: {
+          _case: string
+          _complainant_type: string
+          _org: string
+          _reason: string
+          _regulated: boolean
+          _unregulated_note: string | null
+          _unregulated_reason: string | null
+        }
+        Returns: undefined
+      }
       has_org_role: {
         Args: {
           _org: string

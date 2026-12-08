@@ -125,7 +125,7 @@ export type QueueItem = Pick<
   QueueRow,
   | "id" | "reference" | "complainant_name" | "customer_ref" | "category" | "product" | "country_code" | "language"
   | "status" | "assigned_to" | "vulnerable" | "priority" | "days_left" | "current_due" | "ack_due" | "received_at"
->;
+> & { regulated?: boolean | null };
 
 export interface QueuePage {
   rows: QueueItem[];
@@ -203,7 +203,7 @@ export function clockProgress(receivedAt: string | null, due: string | null, day
 }
 
 const QUEUE_SELECT =
-  "id, reference, complainant_name, customer_ref, category, product, country_code, language, status, assigned_to, vulnerable, priority, days_left, current_due, ack_due, received_at";
+  "id, reference, complainant_name, customer_ref, category, product, country_code, language, status, assigned_to, vulnerable, priority, days_left, current_due, ack_due, received_at, regulated";
 
 interface QueueFilterable {
   neq(c: string, v: string): this;

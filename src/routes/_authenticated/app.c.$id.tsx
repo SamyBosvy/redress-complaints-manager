@@ -12,6 +12,8 @@ import { AuditHistory } from '@/components/audit-history';
 import { CaseReopen } from '@/components/case-reopen';
 import { CaseReopenRequests } from '@/components/case-reopen-requests';
 import { CaseAdr } from '@/components/case-adr';
+import { CaseClassification, ClassificationBadges } from '@/components/case-classification';
+import { adrRoute, NO_ROUTE_TEXT, offersReferral, withoutAdrReferral } from '@/lib/regulation';
 import { EditComplaintDetails } from '@/components/edit-complaint-details';
 import { canEditDetails } from '@/lib/complaint-details';
 import { rootCausesQuery,type RootCause } from '@/lib/root-causes';
@@ -58,7 +60,7 @@ const caseQuery = (id: string) =>
     queryFn: async () => {
       const c = await supabase.from("complaint_queue").select("*").eq("id", id).single();
       if (c.error) throw c.error;
-      const {data:privacy,error:privacyError}=await supabase.from('complaints').select('privacy_processing,withdrawal_reason,redress_none,goodwill_none,adr_rights_given,root_cause_id').eq('org_id',c.data.org_id ?? '').eq('id',id).single();
+      const {data:privacy,error:privacyError}=await supabase.from('complaints').select('privacy_processing,withdrawal_reason,redress_none,goodwill_none,adr_rights_given,root_cause_id,regulated,complainant_type,unregulated_reason,unregulated_note').eq('org_id',c.data.org_id ?? '').eq('id',id).single();
       if(privacyError)throw privacyError;
       let noticeReceipt: {privacy_notice_language: string | null} | null = null;
       if (c.data.channel === 'web_form' && c.data.org_id) {
@@ -148,7 +150,7 @@ function CaseView() {
           <p className="font-mono text-sm text-muted-foreground">{c.reference}</p>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-semibold">{c.complainant_name}</h1>
-            <StatusPill status={status} />{c.vulnerable&&<span className="rounded border px-2 py-1 text-xs text-muted-foreground">Support needs</span>}<CaseReopen orgId={orgId} id={id} role={m.role} mode={m.org?.reopen_deadline_mode??'restart'} c={c} onSaved={refresh}/>
+            <StatusPill status={status} />{c.vulnerable&&<span className="rounded border px-2 py-1 text-xs text-muted-foreground">Support needs</span>}<ClassificationBadges c={c} adrName={configuredCountries.find(x=>x.country_code===c.country_code)?.adr_name}/><CaseReopen orgId={orgId} id={id} role={m.role} mode={m.org?.reopen_deadline_mode??'restart'} c={c} onSaved={refresh}/>
           </div>
           {c.anonymised_at && <p className="mt-1 text-sm text-muted-foreground">Working records anonymised · Historical audit retained</p>}
           {c.legal_hold && <p className="mt-1 text-sm text-warning">Legal hold · Excluded from retention anonymisation</p>}
@@ -211,9 +213,10 @@ function CaseView() {
             </>}
           </Card>
 
+          {c.id&&c.org_id&&<CaseClassification c={{...c,id:c.id,org_id:c.org_id}} adrName={configuredCountries.find(x=>x.country_code===c.country_code)?.adr_name} canChange={!c.anonymised_at&&!c.legal_hold&&!c.privacy_processing&&(m.role==='org_admin'||m.role==='complaints_manager'||(m.role==='agent'&&c.assigned_to===m.user.id))} onSaved={refresh}/>}
           <SupportNeeds org={orgId} id={id} role={m.role} user={m.user.id} assigned={c.assigned_to} locked={Boolean(c.anonymised_at||c.privacy_processing||c.legal_hold||status==='closed')} zone={m.org?.time_zone??'Europe/Dublin'} onSaved={refresh}/>
           <OutcomeCard causes={causes} c={c} baseCurrency={m.org?.base_currency ?? 'EUR'} canEdit={canEdit} onSave={update} />
-          <CaseAdr timeZone={m.org?.time_zone??'Europe/Dublin'} orgId={orgId} id={id} role={m.role} userId={m.user.id} c={c} body={configuredCountries.find(x=>x.country_code===c.country_code)?.adr_name ?? ''} currency={m.org?.base_currency ?? 'EUR'} onSaved={refresh}/>
+          <CaseAdr timeZone={m.org?.time_zone??'Europe/Dublin'} orgId={orgId} id={id} role={m.role} userId={m.user.id} c={c} body={configuredCountries.find(x=>x.country_code===c.country_code)?.adr_name ?? ''} currency={m.org?.base_currency ?? 'EUR'} noRoute={adrRoute(c,configuredCountries.find(x=>x.country_code===c.country_code)?.adr_name).open?undefined:'No ombudsman route for this complaint, so no escalation can be recorded. If the ombudsman has accepted it anyway, change the classification first.'} onSaved={refresh}/>
           </TabsContent>
           <TabsContent forceMount value="letters" className="data-[state=inactive]:hidden print:data-[state=inactive]:block space-y-6 pt-4">
           <CaseLetters letters={letters} loading={lettersResult.isPending} error={lettersResult.isError} anonymised={Boolean(c.anonymised_at)} members={members} reference={c.reference ?? ''} firm={m.org?.legal_name ?? ''} address={m.org?.firm_address} identity={m.org} expanded={expandedLetters} onToggle={toggleLetter} revealId={revealLetter} customTypes={letterTypes} onGenerate={canEdit ? () => setLetterOpen(true) : undefined} />
@@ -255,7 +258,7 @@ function CaseView() {
       </div>
 
       {nextOpen && <Dialog open onOpenChange={setNextOpen}><DialogContent className="max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>Next step</DialogTitle></DialogHeader>{nextStatuses(status,m.role,m.org?.qa_required ?? false,canEdit).map(next=>{const requirement=transitionRequirement(next,status,letters,c.holding_reason);return <div key={next} className="space-y-1"><Button className="w-full whitespace-normal" variant="outline" disabled={transitionBusy || (next!=='closed' && (!!requirement || lettersResult.isPending || lettersResult.isError))} onClick={async()=>{if(next==='closed'){setNextOpen(false);setCloseOpen(true);return;}setTransitionBusy(true);try{if(await update({status:next}))setNextOpen(false);}finally{setTransitionBusy(false);}}}>{STATUSES[next]}</Button>{requirement && <p className="text-sm text-muted-foreground">{requirement}</p>}</div>;})}</DialogContent></Dialog>}
-      {closeOpen && <CloseChecklistDialog causes={causes} c={c} finalSent={['final_response_sent','escalated_to_adr'].includes(status) && letters.some(l=>l.kind.startsWith('final_') && l.status==='sent')} baseCurrency={m.org?.base_currency ?? 'EUR'} onClose={()=>setCloseOpen(false)} onSave={update}/>}
+      {closeOpen && <CloseChecklistDialog causes={causes} c={c} finalSent={['final_response_sent','escalated_to_adr'].includes(status) && letters.some(l=>l.kind.startsWith('final_') && l.status==='sent')} baseCurrency={m.org?.base_currency ?? 'EUR'} adrRequired={adrRoute(c,configuredCountries.find(x=>x.country_code===c.country_code)?.adr_name).open} onClose={()=>setCloseOpen(false)} onSave={update}/>}
       {letterOpen && <LetterDialog c={c} onClose={() => setLetterOpen(false)} onSent={refresh} />}
     </div>
   );
@@ -268,6 +271,7 @@ function EventLine({ e, types, nameOf, letterId, onLetter }: { e: Ev; types: Cus
     case "reopen_requested": case "reopen_request_approved": case "reopen_request_rejected": return <p className="whitespace-pre-wrap break-words">{d.text || e.kind.replaceAll('_',' ')}</p>;
     case "adr_escalated": case "adr_decision": return <p>{d.text || "ADR working record removed"}</p>;
     case "details_edited": return <div><p>Details updated: {d.reason}</p><ul className="mt-1 space-y-1">{Object.entries(d.changes??{}).map(([key,value])=><li key={key} className="break-words">{key.replace(/_/g," ")}: {String(value.old??"—")} → {String(value.new??"—")}</li>)}</ul></div>;
+    case "classification_changed": return <div><p>Classification changed: {d.reason}</p><ul className="mt-1 space-y-1">{Object.entries(d.changes??{}).map(([key,value])=><li key={key} className="break-words">{key.replace(/_/g," ")}: {String(value.old??"—")} → {String(value.new??"—")}</li>)}</ul></div>;
     case "created": return <p>Complaint logged via {CHANNELS[d.channel as keyof typeof CHANNELS] ?? d.channel}</p>;
     case "status": return <p>Status: {STATUSES[d.before as Status]} → <strong>{STATUSES[d.after as Status]}</strong></p>;
     case "reassigned": return <p>Reassigned: {nameOf(d.before)} → <strong>{nameOf(d.after)}</strong></p>;
@@ -356,23 +360,26 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
   const agent = members.find((x) => x.user_id === (c.assigned_to ?? m.user.id));
   const {data:causes=[]}=useQuery(rootCausesQuery(orgId));
 
-  const key = `${choice}:${lang}`;
+  const route = adrRoute(c, adr?.adr_name);
+  const stripReferral = needsAdrBlock(kind, customType) && !route.open;
+  const key = `${choice}:${lang}:${stripReferral}`;
   if (loadedKey !== key) {
     const t = templates.find((x) => sameType(x) && x.language === lang) ?? templates.find((x) => sameType(x) && x.language === "en");
     const values = caseMergeValues(c, { firm: m.org?.legal_name ?? '', address: m.org?.firm_address, firmEmail:m.org?.complaints_email, regulatoryStatement: m.org ? regulatoryStatement(m.org, lang) : '', agent: agent?.name, agentEmail:agent?.email, adrName: adr?.adr_name, adrContact: [adr?.adr_contact, adr?.adr_website].filter(Boolean).join(', '), language:lang, extended:kind==='holding', rootCause:causes.find(x=>x.id===c.root_cause_id)?.name??c.root_cause_category??'' });
     setSubject(mergeTemplate(t?.subject ?? "", values));
     // Keep an already-typed delay reason when the letter type or language is switched.
-    setBody(withDelayReason(mergeTemplate(t?.body ?? "", values), "", reason));
+    setBody(withDelayReason(mergeTemplate(stripReferral ? withoutAdrReferral(t?.body ?? "", lang).text : t?.body ?? "", values), "", reason));
     setLoadedKey(key);
   }
   const tpl = templates.find((x) => sameType(x) && x.language === lang);
-  const adrMissing = needsAdrBlock(kind, customType) && tpl && !hasAdrBlock(tpl.body);
+  const adrMissing = needsAdrBlock(kind, customType) && route.open && tpl && !hasAdrBlock(tpl.body);
 
   const finalBlocked = isFinal(kind) && !["acknowledged","under_investigation","holding_response_sent","reopened"].includes(c.status);
   const draft = isFinal(kind) && m.org?.qa_required;
   async function markSent() {
     if(finalBlocked)return;
     if (kind === "holding" && !reason.trim()) { toast.error("Record the reason for the delay."); return; }
+    if (stripReferral && offersReferral(body, adr?.adr_name)) { toast.error(`This complaint has no ombudsman route: remove the referral to ${adr?.adr_name} before sending.`); return; }
     if (kind === "holding" && body.includes(DELAY_PLACEHOLDER)) { toast.error(`Replace ${DELAY_PLACEHOLDER} in the letter before sending.`); return; }
     const { error } = await supabase.from("letters").insert({ org_id: orgId, complaint_id: c.id, kind, custom_type_id: customTypeId, language: lang, subject, body, sent_by: m.user.id });
     if (error) { toast.error(workflowError(error.message)); return; }
@@ -418,6 +425,7 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
           {kind === "custom" && !tpl && !templates.some(x => sameType(x)) && <p className="text-sm text-warning">No template saved for this letter type yet.</p>}
           {draft && <p className="text-sm text-warning">Draft — pending QA</p>}
           {finalBlocked && <p className="text-sm text-warning">A final response cannot be re-sent while awaiting QA or after it has been sent.</p>}
+          {stripReferral && <p role="note" className="border-l-4 border-warning bg-muted p-3 text-sm"><span className="font-medium">{route.label}.</span> The ombudsman paragraph was replaced with a no-route statement{lang in NO_ROUTE_TEXT ? '' : ' in English'}. Check it before sending.</p>}
           {adrMissing && <p className="text-sm text-warning">This {kind === "custom" ? "letter" : "final response"} template has no ADR referral block.</p>}
           {!adr?.adr_name && isFinal(kind) && <p className="text-sm text-warning">No ADR body is set for this customer's country.</p>}
           {adrScheme(adr?.adr_name) === "fos" && isFinal(kind) && <p className="text-sm text-warning">Enclose the Financial Ombudsman Service consumer leaflet with this final response.</p>}

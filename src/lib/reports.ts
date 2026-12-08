@@ -16,10 +16,10 @@ export type ReportRow = Pick<
   | "assigned_to" | "vulnerable" | "outcome" | "redress_amount" | "redress_currency"
   | "goodwill_amount" | "goodwill_currency" | "root_cause_category" | "received_at" | "closed_at"
   | "final_due" | "extended_due" | "holding_sent_at"
-> & { root_cause_id?: string | null | undefined; ack_due?: string | null; acknowledged_at?: string | null; holding_letters?: string[]; support_adjustments?: string[]|null };
+> & { regulated?: boolean | null | undefined; root_cause_id?: string | null | undefined; ack_due?: string | null; acknowledged_at?: string | null; holding_letters?: string[]; support_adjustments?: string[]|null };
 
 const COLS =
-  "id, reference, status, category, product, country_code, channel, assigned_to, vulnerable, outcome, redress_amount, redress_currency, goodwill_amount, goodwill_currency, root_cause_category, root_cause_id, received_at, closed_at, final_due, extended_due, holding_sent_at, ack_due";
+  "id, reference, status, category, product, country_code, channel, assigned_to, vulnerable, outcome, redress_amount, redress_currency, goodwill_amount, goodwill_currency, root_cause_category, root_cause_id, received_at, closed_at, final_due, extended_due, holding_sent_at, ack_due, regulated";
 
 export const reportQuery = (orgId: string, from: string, to: string) =>
   queryOptions({
@@ -216,9 +216,15 @@ export function comparison(value: number | null, previous: number | null) {
   const absolute = value === null || previous === null ? null : value - previous;
   return { value, previous, absolute, percent: absolute === null || previous === null || previous === 0 ? null : absolute / Math.abs(previous) * 100 };
 }
-export interface ReportSearch { period?: string | undefined; from?: string | undefined; to?: string | undefined; compare?: boolean | undefined }
+export const REPORT_SCOPES = { all: 'All complaints', regulated: 'Regulated only', unregulated: 'Unregulated only' } as const;
+export type ReportScope = keyof typeof REPORT_SCOPES;
+export interface ReportSearch { period?: string | undefined; from?: string | undefined; to?: string | undefined; compare?: boolean | undefined; scope?: ReportScope | undefined }
+/** Keeps the complaints (and their ADR records) in the chosen scope; unknown classification counts as regulated. */
+export function inScope<T extends { regulated?: boolean | null | undefined }>(rows: T[], scope: ReportScope | undefined) {
+  return !scope || scope === 'all' ? rows : rows.filter(r => (r.regulated === false) === (scope === 'unregulated'));
+}
 export function parseReportSearch(s: Record<string, unknown>): ReportSearch {
-  return { period: typeof s['period'] === 'string' ? s['period'] : undefined, from: typeof s['from'] === 'string' ? s['from'] : undefined, to: typeof s['to'] === 'string' ? s['to'] : undefined, compare: s['compare'] === true || s['compare'] === 'true' };
+  return { period: typeof s['period'] === 'string' ? s['period'] : undefined, from: typeof s['from'] === 'string' ? s['from'] : undefined, to: typeof s['to'] === 'string' ? s['to'] : undefined, compare: s['compare'] === true || s['compare'] === 'true', ...(typeof s['scope'] === 'string' && Object.hasOwn(REPORT_SCOPES, s['scope']) && s['scope'] !== 'all' ? { scope: s['scope'] as ReportScope } : {}) };
 }
 export function selectedPeriod(s: ReportSearch, today: string): PeriodRange {
   const preset = Object.hasOwn(PERIOD_PRESETS, s['period'] ?? '') ? s['period'] as PeriodPreset : 'this_year';
@@ -261,9 +267,10 @@ export function regulatoryReport(all: ReportRow[], range: PeriodRange, holidays:
     { label: 'ADR overturn rate', value: adrMetrics(adr, range).overturnRate, unit: '%' },
   ];
   summary.push({label:'Complaints with support needs',value:rows.filter(r=>r.vulnerable).length});
+  summary.push({label:'Regulated complaints',value:rows.filter(r=>r.regulated!==false).length},{label:'Unregulated complaints',value:rows.filter(r=>r.regulated===false).length});
   const payment = (kind: 'redress' | 'goodwill') => paidByCurrency(resolved.map(r => ({ ...r, ...(kind === 'redress' ? { goodwill_amount: null } : { redress_amount: null }) })));
   for (const kind of ['redress', 'goodwill'] as const) for (const [currency, value] of Object.entries(payment(kind))) summary.push({ label: `${kind === 'redress' ? 'Redress' : 'Goodwill'} paid — ${currency}`, value, unit: currency });
-  const grouping: [string, (r: ReportRow) => string][] = [ ['By product', r => PRODUCTS[r.product] ?? r.product], ['By category', r => CATEGORIES[r.category] ?? r.category], ['By country', r => COUNTRIES[r.country_code] ?? r.country_code], ['By root cause', r => r.root_cause_category ?? 'Not recorded'], ['By channel', r => CHANNELS[r.channel] ?? r.channel], ['By support needs', r=>r.vulnerable?'With support needs':'Without support needs'] ];
+  const grouping: [string, (r: ReportRow) => string][] = [ ['By product', r => PRODUCTS[r.product] ?? r.product], ['By category', r => CATEGORIES[r.category] ?? r.category], ['By country', r => COUNTRIES[r.country_code] ?? r.country_code], ['By root cause', r => r.root_cause_category ?? 'Not recorded'], ['By channel', r => CHANNELS[r.channel] ?? r.channel], ['By classification', r => r.regulated === false ? 'Unregulated' : 'Regulated'], ['By support needs', r=>r.vulnerable?'With support needs':'Without support needs'] ];
   const tables = grouping.map(([title, key]) => {
     const groups = new Map<string, ReportRow[]>();
     for (const row of rows) { const k = key(row); groups.set(k, [...(groups.get(k) ?? []), row]); }

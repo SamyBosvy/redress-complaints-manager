@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { AccessibleField } from './accessible-field';
 import { toast } from 'sonner';
 type Adr = Database['public']['Tables']['adr_cases']['Row'];
-type Props = { timeZone?:string; orgId: string; id: string; role: AppRole | null; userId: string; body: string; currency: string; c: { status?: string | null; received_at?: string | null; assigned_to?: string | null; legal_hold?: boolean | null; privacy_processing?: boolean; anonymised_at?: string | null }; onSaved: () => Promise<unknown> };
+type Props = { timeZone?:string; orgId: string; id: string; role: AppRole | null; userId: string; body: string; currency: string; c: { status?: string | null; received_at?: string | null; assigned_to?: string | null; legal_hold?: boolean | null; privacy_processing?: boolean; anonymised_at?: string | null }; onSaved: () => Promise<unknown>; noRoute?: string | undefined };
 export function CaseAdr(props: Props) {
   const q = useQuery({ queryKey: ['adr', props.orgId, props.id], queryFn: async () => { const { data, error } = await supabase.from('adr_cases').select('*').eq('org_id', props.orgId).eq('complaint_id', props.id).maybeSingle(); if (error) throw error; return data; } });
   return <section className="border-t pt-5"><h2 className="mb-4 text-sm font-semibold">ADR</h2>{q.isPending ? <p role="status">Loading ADR…</p> : q.isError ? <p role="alert" className="text-destructive">Could not load ADR records.</p> : <AdrForm key={q.data?.updated_at ?? 'new'} {...props} record={q.data ?? null} />}</section>;
@@ -27,6 +27,7 @@ function AdrForm({ record, ...p }: Props & { record: Adr | null }) {
   const award = ['overturned', 'partially_overturned', 'settled'].includes(v.decision);
   const today = firmDate(new Date(),p.timeZone??'Europe/Dublin');
   const days = record?.firm_response_due ? Math.ceil((Date.parse(record.firm_response_due) - Date.parse(today)) / 86400000) : null;
+  if (!record && p.noRoute) return <p className="text-sm text-muted-foreground">{p.noRoute}</p>;
   if (!open) return <>{editable ? <Button variant="outline" onClick={() => setOpen(true)}>Record ADR escalation</Button> : <p className="text-sm text-muted-foreground">No ADR escalation recorded.</p>}</>;
   async function save() {
     setBusy(true);

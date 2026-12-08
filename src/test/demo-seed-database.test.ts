@@ -44,7 +44,7 @@ describe('demo seed (0047)',()=>{
     expect(await one("SELECT redress_currency c FROM public.complaints WHERE org_id=$1 AND complainant_name='Harry Collins'",[org])).toEqual({c:'GBP'});
     const sql=readFileSync(resolve(__dirname,'../../drizzle/migrations/0067_demo_uk.sql'),'utf8');
     await db.exec(sql);await db.exec(sql);
-    expect((await db.query<{n:number}>("SELECT count(*)::int n FROM regexp_matches(pg_get_functiondef('public.demo_seed()'::regprocedure),'Financial Ombudsman Service','g')")).rows[0]!.n).toBe(3); // 1 from 0067, 2 in the fast-resolution letter (0070)
+    expect((await db.query<{n:number}>("SELECT count(*)::int n FROM regexp_matches(pg_get_functiondef('public.demo_seed()'::regprocedure),'Financial Ombudsman Service','g')")).rows[0]!.n).toBe(5); // 1 from 0067, 4 in the fast-resolution letter (0070, fuller DISP 1.5.4R wording from 0089)
   });
   it('records complaints about how the firm handled vulnerability, only through Edit details (0068)',async()=>{
     expect((await db.query<{n:string}>("SELECT complainant_name n FROM public.complaints WHERE org_id=$1 AND vulnerability_failure",[org])).rows).toEqual([{n:'Lotte Bakker'}]);

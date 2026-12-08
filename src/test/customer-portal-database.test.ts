@@ -44,7 +44,8 @@ describe('Customer portal (0079)',()=>{
       expect((await one<{n:number}>('SELECT count(*)::int n FROM public.portal_links WHERE token_hash=$1',[tok])).n).toBe(0);
       await anon();
       const v=(await one<{v:Record<string,unknown>}>('SELECT public.portal_view($1) v',[tok])).v;
-      expect(Object.keys(v).sort()).toEqual(['demo','due','firm','firm_email','letters','messages','open','procedure_url','received','reference','status'].sort());
+      expect(Object.keys(v).sort()).toEqual(['demo','due','firm','firm_email','language','letters','messages','open','procedure_url','received','reference','status'].sort());
+      expect(v['language']).toBe('en'); // 0090: the page opens in the complaint's language
       expect(v['status']).toBe('investigating');
       expect(v['demo']).toBe(true);
       expect((v['letters'] as {kind:string}[]).map(l=>l.kind)).toEqual(['acknowledgement']);
@@ -91,5 +92,8 @@ describe('Customer portal (0079)',()=>{
     const sql=readFileSync(resolve(__dirname,'../../drizzle/migrations/0079_customer_portal.sql'),'utf8');
     await db.exec(sql);await db.exec(sql);
     expect((await one<{n:number}>(`SELECT count(*)::int n FROM regexp_matches(pg_get_functiondef('public.demo_seed()'::regprocedure),'Customer portal: a link','g')`)).n).toBe(1);
+    const lang=readFileSync(resolve(__dirname,'../../drizzle/migrations/0090_portal_language.sql'),'utf8');
+    await db.exec(lang);await db.exec(lang);
+    expect((await one<{n:number}>(`SELECT count(*)::int n FROM regexp_matches(pg_get_functiondef('public.portal_view(text)'::regprocedure),'''language''','g')`)).n).toBe(1);
   });
 });

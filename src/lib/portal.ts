@@ -6,7 +6,7 @@ export const PORTAL_TOKEN = /^[0-9a-f]{64}$/;
 export const portalViewSchema = z.object({
   reference: z.string(), firm: z.string(), firm_email: z.string().nullable(), procedure_url: z.string().nullable(),
   status: z.enum(['received', 'investigating', 'answered', 'closed', 'ombudsman']), open: z.boolean(),
-  received: z.string(), due: z.string().nullable(), demo: z.boolean(),
+  received: z.string(), due: z.string().nullable(), demo: z.boolean(), language: z.string().nullable().optional(),
   letters: z.array(z.object({ kind: z.string(), subject: z.string(), body: z.string(), sent_at: z.string() })),
   messages: z.array(z.object({ body: z.string(), sent_at: z.string() })),
 });
@@ -20,11 +20,11 @@ export const PORTAL_STEPS = [
 ] as const;
 export function portalStatus(v: Pick<PortalView, 'status'>) {
   switch (v.status) {
-    case 'received': return { step: 0, label: 'Received', text: 'We have your complaint and will start looking into it shortly.' };
-    case 'investigating': return { step: 1, label: 'Looking into it', text: 'We are investigating your complaint.' };
-    case 'answered': return { step: 2, label: 'Answered', text: 'We have sent you our final response. If you are not happy with it, the letter explains what you can do next.' };
-    case 'closed': return { step: 2, label: 'Closed', text: 'Your complaint is closed.' };
-    case 'ombudsman': return { step: 2, label: 'With the ombudsman', text: 'Your complaint has been referred to the ombudsman. They will contact you about the next steps.' };
+    case 'received': return { key: 'received' as const, step: 0, label: 'Received', text: 'We have your complaint and will start looking into it shortly.' };
+    case 'investigating': return { key: 'investigating' as const, step: 1, label: 'Looking into it', text: 'We are investigating your complaint.' };
+    case 'answered': return { key: 'answered' as const, step: 2, label: 'Answered', text: 'We have sent you our final response. If you are not happy with it, the letter explains what you can do next.' };
+    case 'closed': return { key: 'closed' as const, step: 2, label: 'Closed', text: 'Your complaint is closed.' };
+    case 'ombudsman': return { key: 'ombudsman' as const, step: 2, label: 'With the ombudsman', text: 'Your complaint has been referred to the ombudsman. They will contact you about the next steps.' };
   }
 }
 export const PORTAL_LETTER_NAMES: Record<string, string> = {

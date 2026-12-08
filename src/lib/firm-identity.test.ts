@@ -11,7 +11,7 @@ describe('firm identity footer', () => {
     ]);
   });
   it('uses the letter language', () => {
-    expect(regulatoryStatement(firm, 'fr')).toBe('Établissement réglementé par Central Bank of Ireland (référence C12345).');
+    expect(regulatoryStatement(firm, 'fr')).toBe('Établissement agréé et contrôlé par Central Bank of Ireland (référence C12345).');
     expect(letterFooter(firm, 'nl')[0]).toContain('Statutaire zetel: 2 Example Quay');
     expect(regulatoryStatement(firm, 'xx')).toBe('Regulated by Central Bank of Ireland (reference C12345).');
   });

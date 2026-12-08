@@ -96,7 +96,7 @@ Org Admin, Team Lead, Complaints Manager, QA Reviewer and Read-only (Compliance/
 
 ## Status
 
-Redress is a portfolio project, not a commercial product, and it does not take customers. Not built yet: a sending domain for email (invitations, daily digest, sign-in emails), Stripe billing, an API and webhooks, final privacy policy and DPA wording, and native-speaker review of the translations. The EU is replacing PSD2 with a new Payment Services Regulation (PSR) and PSD3; the deadline rule sets are configurable so they can follow it.
+Redress is a portfolio project, not a commercial product, and it does not take customers. Not built yet: a sending domain for email (invitations, daily digest, sign-in emails), Stripe billing, an API and webhooks, final privacy policy and DPA wording, and native-speaker review of the translations. The EU is replacing PSD2 with a new Payment Services Regulation (PSR) and PSD3: the Council adopted its position in October 2026, Parliament's committee approved it on 1 December 2026 and the plenary vote is scheduled for 14 December 2026; the PSR then applies 21 months after it enters into force. Deadline rules are data (rule sets with a legal basis), not code, so they can follow the new text when it applies.
 
 ## Development
 

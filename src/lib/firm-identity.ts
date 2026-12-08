@@ -11,11 +11,13 @@ export type FirmIdentity = {
 type Words = { office: string; number: string; regulated: (regulator: string) => string; reference: (ref: string) => string };
 const WORDS: Record<string, Words> = {
   en: { office: 'Registered office', number: 'Company number', regulated: r => `Regulated by ${r}`, reference: x => `reference ${x}` },
-  fr: { office: 'Siège social', number: "Numéro d'immatriculation", regulated: r => `Établissement réglementé par ${r}`, reference: x => `référence ${x}` },
+  fr: { office: 'Siège social', number: "Numéro d'immatriculation", regulated: r => `Établissement agréé et contrôlé par ${r}`, reference: x => `référence ${x}` },
   es: { office: 'Domicilio social', number: 'Número de registro', regulated: r => `Entidad regulada por ${r}`, reference: x => `referencia ${x}` },
   pt: { office: 'Sede social', number: 'Número de registo', regulated: r => `Entidade regulada por ${r}`, reference: x => `referência ${x}` },
   pl: { office: 'Siedziba', number: 'Numer rejestrowy', regulated: r => `Podmiot nadzorowany przez ${r}`, reference: x => `numer referencyjny ${x}` },
   nl: { office: 'Statutaire zetel', number: 'Registratienummer', regulated: r => `Onder toezicht van ${r}`, reference: x => `referentie ${x}` },
+  de: { office: 'Sitz der Gesellschaft', number: 'Registernummer', regulated: r => `Beaufsichtigt durch ${r}`, reference: x => `Referenznummer ${x}` },
+  it: { office: 'Sede legale', number: 'Numero di iscrizione', regulated: r => `Soggetto vigilato da ${r}`, reference: x => `numero di riferimento ${x}` },
 };
 const words = (language?: string | null) => WORDS[language ?? 'en'] ?? WORDS['en']!;
 const clean = (v?: string | null) => (v ?? '').replace(/\s*\n\s*/g, ', ').trim();

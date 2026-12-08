@@ -10,6 +10,6 @@ describe('letter dates in the letter language', () => {
   it('never shifts a date-only value', () => expect(letterDate('2026-01-01', 'es')).toBe('1 de enero de 2026'));
   it('French footer uses a space before the colon', () => {
     const f = letterFooter({ legal_name: 'Firme', registered_office: 'Dublin', company_number: '1', regulator: null, regulator_reference: null } as never, 'fr');
-    expect(f[0]).toBe('Firme. Siège social : Dublin. Numéro d'immatriculation : 1.');
+    expect(f[0]).toBe("Firme. Siège social : Dublin. Numéro d'immatriculation : 1.");
   });
 });

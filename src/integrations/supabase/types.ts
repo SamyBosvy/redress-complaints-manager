@@ -1923,6 +1923,7 @@ export type Database = {
           legal_basis: string | null
           name: string
           org_id: string
+          update_days: number | null
         }
         ComputedFields: never
         Insert: {
@@ -1937,6 +1938,7 @@ export type Database = {
           legal_basis?: string | null
           name: string
           org_id: string
+          update_days?: number | null
         }
         Update: {
           ack_days?: number
@@ -1950,6 +1952,7 @@ export type Database = {
           legal_basis?: string | null
           name?: string
           org_id?: string
+          update_days?: number | null
         }
         Relationships: [
           {
@@ -2393,6 +2396,10 @@ export type Database = {
         Returns: undefined
       }
       firm_date: { Args: { _at: string; _org: string }; Returns: string }
+      progress_update_due: {
+        Args: { _case: string; _org: string }
+        Returns: string
+      }
       quick_resolution_deadline: {
         Args: { _country: string; _org: string; _received: string }
         Returns: string
@@ -2741,6 +2748,7 @@ export type Database = {
         | "final_not_upheld"
         | "information_request"
         | "summary_resolution"
+        | "progress_update"
         | "closure"
         | "custom"
     }
@@ -2945,6 +2953,7 @@ export const Constants = {
         "final_not_upheld",
         "information_request",
         "summary_resolution",
+        "progress_update",
         "closure",
         "custom",
       ],

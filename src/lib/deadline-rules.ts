@@ -30,7 +30,7 @@ export function extendedRuleProblem(final: number, extended: number, unit: Deadl
   return ruleProblem(unit === 'calendar_months' ? 1 : final, unit === 'calendar_months' ? 'calendar_months' : 'business_days', extended, unit);
 }
 
-export type RulePreset = { country: string; scope: 'payment_services' | 'other'; name: string; ack_days: number; final_days: number; final_unit: DeadlineUnit; extended_days: number; extended_unit: DeadlineUnit; legal_basis: string };
+export type RulePreset = { country: string; scope: 'payment_services' | 'other'; name: string; ack_days: number; final_days: number; final_unit: DeadlineUnit; extended_days: number; extended_unit: DeadlineUnit; legal_basis: string; update_days?: number };
 const PSD = (country: string, name: string): RulePreset => ({ country, scope: 'payment_services', name, ack_days: 1, final_days: 15, final_unit: 'business_days', extended_days: 35, extended_unit: 'business_days', legal_basis: 'PSD2 art. 101: 15 business days, 35 after a holding response' });
 /** Deadline regimes per country (checked 8 Dec 2026). Payment services and e-money complaints follow PSD2
  *  everywhere (Spain: one month after a holding response); other complaints follow the national rule and are
@@ -39,7 +39,7 @@ export const RULE_PRESETS: RulePreset[] = [
   { ...PSD('GB', 'UK – payment services and e-money (15/35 business days)'), legal_basis: 'FCA DISP 1.6.2AR: 15 business days, 35 after a holding response' },
   { country: 'GB', scope: 'other', name: 'UK – other complaints (8 weeks)', ack_days: 1, final_days: 8, final_unit: 'calendar_weeks', extended_days: 8, extended_unit: 'calendar_weeks', legal_basis: 'FCA DISP 1.6.2R: final response within 8 weeks' },
   PSD('IE', 'Ireland – payment services (15/35 business days)'),
-  { country: 'IE', scope: 'other', name: 'Ireland – other complaints (40 working days)', ack_days: 1, final_days: 40, final_unit: 'business_days', extended_days: 40, extended_unit: 'business_days', legal_basis: 'CPC 2025 Reg 105(4)(e): resolve within 40 working days' },
+  { country: 'IE', scope: 'other', name: 'Ireland – other complaints (40 working days)', ack_days: 1, final_days: 40, final_unit: 'business_days', extended_days: 40, extended_unit: 'business_days', legal_basis: 'CPC 2025 Reg 105(4)(e): resolve within 40 working days', update_days: 20 },
   { ...PSD('FR', 'France – payment services (15/35 business days)'), ack_days: 10 },
   { country: 'FR', scope: 'other', name: 'France – other complaints (2 months)', ack_days: 10, final_days: 2, final_unit: 'calendar_months', extended_days: 2, extended_unit: 'calendar_months', legal_basis: 'ACPR 2022-R-01: acknowledge within 10 business days, answer within 2 months' },
   { country: 'ES', scope: 'payment_services', name: 'Spain – RDL 19/2018 (one month)', ack_days: 1, final_days: 15, final_unit: 'business_days', extended_days: 1, extended_unit: 'calendar_months', legal_basis: 'RDL 19/2018 art. 69: 15 business days, one month after a holding response' },

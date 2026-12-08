@@ -22,6 +22,7 @@ import { CloseChecklistDialog } from '@/components/close-checklist';
 import { CaseQuickResolution } from '@/components/case-quick-resolution';
 import { quickClose } from '@/lib/quick-resolution';
 import { ackIssues, ackRegime } from '@/lib/ack-rules';
+import { fortyDayIssues, updateState } from '@/lib/ireland';
 import { nextStatuses, transitionRequirement, workflowError } from '@/lib/workflow';
 import { AccessibleField } from '@/components/accessible-field';
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -56,6 +57,11 @@ import { templatesQuery } from "./app.templates";
 import type { Database } from "@/integrations/supabase/types";
 import { CURRENCIES } from '@/lib/currencies';
 import { loadPdfFont } from '@/lib/pdf-font';
+
+const ruleSetQuery = (org: string, rule: string | null | undefined) => queryOptions({
+  queryKey: ['rule-set', org, rule], enabled: !!rule,
+  queryFn: async () => { const { data, error } = await supabase.from('rule_sets').select('name,legal_basis,update_days').eq('org_id', org).eq('id', rule!).maybeSingle(); if (error) throw error; return data; },
+});
 
 const caseQuery = (id: string) =>
   queryOptions({
@@ -107,7 +113,7 @@ function CaseView() {
   const { data: members } = useSuspenseQuery(membersQuery(orgId));
   const {data:causes=[]}=useQuery(rootCausesQuery(orgId));
   const {data:configuredCountries=[]}=useQuery(countriesQuery(orgId));
-  const {data:deadlineRule=null}=useQuery({queryKey:['rule-set',orgId,c.rule_set_id],enabled:!!c.rule_set_id,queryFn:async()=>{const {data,error}=await supabase.from('rule_sets').select('name,legal_basis').eq('org_id',orgId).eq('id',c.rule_set_id!).maybeSingle();if(error)throw error;return data;}});
+  const {data:deadlineRule=null}=useQuery(ruleSetQuery(orgId,c.rule_set_id));
   const nameOf = (u: string | null | undefined) => (u ? members.find((x) => x.user_id === u)?.name ?? "Unknown user" : "Unassigned");
   const canEdit = !c.anonymised_at && !c.privacy_processing && m.role !== "read_only" && (m.role !== "agent" || !c.assigned_to || c.assigned_to === m.user.id);
   const [closeOpen,setCloseOpen] = useState(false);
@@ -120,6 +126,8 @@ function CaseView() {
   const lettersResult = useQuery(caseLettersQuery(orgId, id, Boolean(c.anonymised_at)));
   const { data: letterTypes = [] } = useQuery(customLetterTypesQuery(orgId));
   const letters = c.anonymised_at ? [] : lettersResult.data ?? [];
+  const {data:updateDue=null}=useQuery({queryKey:['progress-update-due',orgId,id,c.status,letters.length],enabled:!!deadlineRule?.update_days,queryFn:async()=>{const {data,error}=await supabase.rpc('progress_update_due',{_org:orgId,_case:id});if(error)throw error;return (data as string|null)??null;}});
+  const updateInfo=updateState(updateDue,new Date().toISOString().slice(0,10));
   const toggleLetter = (letterId: string) => setExpandedLetters(current => {
     const next = new Set(current);
     if (next.has(letterId)) next.delete(letterId); else next.add(letterId);
@@ -246,6 +254,7 @@ function CaseView() {
               {deadlineRule && <Row k="Deadline rule" v={deadlineRule.legal_basis ? `${deadlineRule.name} — ${deadlineRule.legal_basis}` : deadlineRule.name} />}
               <Row k="Received" v={formatDate(c.received_at)} />
               <Row k="Acknowledgement due" v={formatDate(c.ack_due)} />
+              {updateInfo && updateDue && <div className="flex justify-between gap-4"><dt className={updateInfo.tone==='muted'?'text-muted-foreground':updateInfo.tone==='warning'?'font-medium text-warning':'font-medium text-destructive'}>{updateInfo.label}</dt><dd className="text-right">{formatDate(updateDue)}</dd></div>}
               <Row k="Final response due" v={formatDate(c.final_due)} strike={!!c.holding_sent_at} />
               <Row k="Extended deadline" v={c.holding_sent_at ? formatDate(c.extended_due) : `${formatDate(c.extended_due)} if holding sent`} />
               {c.holding_reason && <Row k="Reason for delay" v={c.holding_reason} />}
@@ -355,6 +364,7 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
   const { data: templates } = useSuspenseQuery(templatesQuery(orgId));
   const { data: countries } = useSuspenseQuery(countriesQuery(orgId));
   const { data: members } = useSuspenseQuery(membersQuery(orgId));
+  const { data: letterRule = null } = useQuery(ruleSetQuery(orgId, c.rule_set_id));
   const { data: types = [] } = useQuery(customLetterTypesQuery(orgId));
   const [choice, setChoice] = useState<string>(c.status === "received" ? "acknowledgement" : "holding");
   const { kind, customTypeId } = parseChoice(choice);
@@ -384,12 +394,14 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
   const tpl = templates.find((x) => sameType(x) && x.language === lang);
   const adrMissing = needsAdrBlock(kind, customType) && route.open && tpl && !hasAdrBlock(tpl.body);
 
+  const fortyDay = kind === "holding" && !!letterRule?.update_days ? fortyDayIssues(body, { adrName: adr?.adr_name, adrContact: values.adr_body_contact, routeOpen: route.open }) : [];
   const ackProblems = kind === "acknowledgement" ? ackIssues(body, { country: c.country_code, reference: c.reference, dateReceived: values.date_received, finalDeadline: values.final_deadline, procedureUrl: m.org?.complaints_procedure_url, adrName: adr?.adr_name, adrContact: values.adr_body_contact, routeOpen: route.open }) : [];
   const finalBlocked = isFinal(kind) && !["acknowledged","under_investigation","holding_response_sent","reopened"].includes(c.status);
   const draft = isFinal(kind) && m.org?.qa_required;
   async function markSent() {
     if(finalBlocked)return;
     if (kind === "holding" && !reason.trim()) { toast.error("Record the reason for the delay."); return; }
+    if (fortyDay.length) { toast.error(`This letter is missing: ${fortyDay.map(p => p.label.toLowerCase()).join('; ')} (CPC 2025 Reg 105(4)(f)).`); return; }
     if (ackProblems.length) { toast.error(`This acknowledgement is missing: ${ackProblems.map(p => p.label.toLowerCase()).join('; ')}.`); return; }
     if ((stripReferral || stripAckReferral) && offersReferral(body, adr?.adr_name)) { toast.error(`This complaint has no ombudsman route: remove the referral to ${adr?.adr_name} before sending.`); return; }
     if (kind === "holding" && body.includes(DELAY_PLACEHOLDER)) { toast.error(`Replace ${DELAY_PLACEHOLDER} in the letter before sending.`); return; }
@@ -425,7 +437,7 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
           <div className="grid gap-3 sm:grid-cols-2">
             <Select value={choice} onValueChange={setChoice}>
               <SelectTrigger aria-label="Letter type"><SelectValue /></SelectTrigger>
-              <SelectContent>{composerGroups(types, c.country_code).map(g => <SelectGroup key={g.label}><SelectLabel>{g.label}</SelectLabel>{g.options.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectGroup>)}</SelectContent>
+              <SelectContent>{composerGroups(types, c.country_code, !!letterRule?.update_days).map(g => <SelectGroup key={g.label}><SelectLabel>{g.label}</SelectLabel>{g.options.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectGroup>)}</SelectContent>
             </Select>
             <Select value={lang} onValueChange={setLang}>
               <SelectTrigger aria-label="Letter language"><SelectValue /></SelectTrigger>
@@ -436,6 +448,10 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
           {kind === "custom" && <p className="text-sm text-muted-foreground">{CUSTOM_LETTER_NOTE}</p>}
           {kind === "custom" && !tpl && !templates.some(x => sameType(x)) && <p className="text-sm text-warning">No template saved for this letter type yet.</p>}
           {draft && <p className="text-sm text-warning">Draft — pending QA</p>}
+          {kind === "holding" && !!letterRule?.update_days && <div role="note" className={`border-l-4 p-3 text-sm ${fortyDay.length ? 'border-warning bg-muted' : 'border-success bg-success/10'}`}>
+            <p className="font-medium">{fortyDay.length ? 'Missing for CPC 2025 Reg 105(4)(f) (not resolved in 40 working days):' : 'Meets CPC 2025 Reg 105(4)(f).'}</p>
+            {fortyDay.length > 0 && <ul className="mt-1 list-disc space-y-0.5 pl-5">{fortyDay.map(p => <li key={p.label}>{p.label} — {p.fix}</li>)}</ul>}
+          </div>}
           {kind === "acknowledgement" && ackRegime(c.country_code) && <div role="note" className={`border-l-4 p-3 text-sm ${ackProblems.length ? 'border-warning bg-muted' : 'border-success bg-success/10'}`}>
             <p className="font-medium">{ackProblems.length ? `Missing for ${ackRegime(c.country_code)!.regime}:` : `Meets ${ackRegime(c.country_code)!.regime}.`}</p>
             {ackProblems.length > 0 && <ul className="mt-1 list-disc space-y-0.5 pl-5">{ackProblems.map(p => <li key={p.check}>{p.label} <span className="text-muted-foreground">({p.source})</span> — {p.fix}</li>)}</ul>}

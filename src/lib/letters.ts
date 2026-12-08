@@ -13,6 +13,7 @@ export const TEMPLATE_KINDS: Record<TemplateKind, string> = {
   information_request: "Information request",
   closure: "Closure",
   summary_resolution: "Summary resolution (UK, resolved quickly)",
+  progress_update: "Progress update",
   custom: "Custom letter",
 };
 export type BuiltInKind = Exclude<TemplateKind, "custom">;
@@ -29,9 +30,10 @@ export function parseChoice(value: string): LetterChoice {
   return { kind: value as TemplateKind, customTypeId: null };
 }
 /** Built-in types first (fixed order), then active custom types alphabetically under "Custom".
- *  The summary resolution communication is offered only for UK complaints (FCA DISP 1.5). */
-export function composerGroups(types: readonly CustomLetterType[], country?: string | null) {
-  const builtIn = BUILT_IN_KINDS.filter(k => k !== "summary_resolution" || country === undefined || country === "GB");
+ *  The summary resolution communication is offered only for UK complaints (FCA DISP 1.5); progress updates only
+ *  where the complaint's rule requires them (Ireland CPC 2025 Reg 105(4)(d)). */
+export function composerGroups(types: readonly CustomLetterType[], country?: string | null, progressUpdates?: boolean) {
+  const builtIn = BUILT_IN_KINDS.filter(k => (k !== "summary_resolution" || country === undefined || country === "GB") && (k !== "progress_update" || country === undefined || progressUpdates === true));
   const custom = types.filter(t => !t.archived_at).slice().sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
   return [
     { label: "Built-in", options: builtIn.map(k => ({ value: k as string, label: TEMPLATE_KINDS[k] })) },

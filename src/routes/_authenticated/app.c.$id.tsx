@@ -1,4 +1,4 @@
-import { formatDateTime } from '@/lib/dates';
+import { formatDateTime, formatDay } from '@/lib/dates';
 import { CountryBadge } from '@/components/country-flag';
 import { DeadlineTrack } from '@/components/deadline-track';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -92,7 +92,7 @@ export const Route = createFileRoute("/_authenticated/app/c/$id")({
 });
 
 type Patch = Database["public"]["Tables"]["complaints"]["Update"];
-type Detail = { changes?: Record<string,{old:unknown;new:unknown}>; channel?: string; before?: any; after?: any; reason?: string; template?: string; custom_type_id?: string; custom_type_name?: string; text?: string; comment?: string; path?: string; name?: string };
+type Detail = { accepted_at?: string; note?: string; window_ends?: string; changes?: Record<string,{old:unknown;new:unknown}>; channel?: string; before?: any; after?: any; reason?: string; template?: string; custom_type_id?: string; custom_type_name?: string; text?: string; comment?: string; path?: string; name?: string };
 
 const OUTCOMES = { upheld: "Upheld", partially_upheld: "Partially upheld", not_upheld: "Not upheld", withdrawn: "Withdrawn" } as const;
 
@@ -275,6 +275,8 @@ function EventLine({ e, types, nameOf, letterId, onLetter }: { e: Ev; types: Cus
     case "reopen_requested": case "reopen_request_approved": case "reopen_request_rejected": return <p className="whitespace-pre-wrap break-words">{d.text || e.kind.replaceAll('_',' ')}</p>;
     case "adr_escalated": case "adr_decision": return <p>{d.text || "ADR working record removed"}</p>;
     case "details_edited": return <div><p>Details updated: {d.reason}</p><ul className="mt-1 space-y-1">{Object.entries(d.changes??{}).map(([key,value])=><li key={key} className="break-words">{key.replace(/_/g," ")}: {String(value.old??"—")} → {String(value.new??"—")}</li>)}</ul></div>;
+    case "quick_resolution_recorded": return <p>Resolved quickly: customer accepted on {formatDateTime(d.accepted_at)}{d.note ? ` — ${d.note}` : ''}{d.window_ends ? ` (window ended ${formatDay(d.window_ends)})` : ''}</p>;
+    case "quick_resolution_cleared": return <p>Fast resolution removed: back to the full process</p>;
     case "classification_changed": return <div><p>Classification changed: {d.reason}</p><ul className="mt-1 space-y-1">{Object.entries(d.changes??{}).map(([key,value])=><li key={key} className="break-words">{{regulated:"Regulation",complainant_type:"Complainant type",unregulated_reason:"Why unregulated",unregulated_note:"Explanation"}[key]??key}: {classificationValue(key,value.old)} → {classificationValue(key,value.new)}</li>)}</ul></div>;
     case "created": return <p>Complaint logged via {CHANNELS[d.channel as keyof typeof CHANNELS] ?? d.channel}</p>;
     case "status": return <p>Status: {STATUSES[d.before as Status]} → <strong>{STATUSES[d.after as Status]}</strong></p>;

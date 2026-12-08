@@ -2,7 +2,7 @@ export const TIMELINE_GROUPS = { notes: 'Notes', letters: 'Letters', status: 'St
 export type TimelineGroup = keyof typeof TIMELINE_GROUPS;
 export const EVENT_GROUPS: Record<string, TimelineGroup> = {
   reopen_requested: 'status', reopen_request_approved: 'status', reopen_request_rejected: 'status',
-  note: 'notes', letter_sent: 'letters', letter_drafted: 'letters', status: 'status', deadline: 'status', deadline_recalculated: 'status', reopened: 'status', attachment: 'attachments', attachment_removed: 'attachments', qa_returned: 'qa', adr_escalated: 'adr', adr_decision: 'adr', created: 'system', reassigned: 'system', outcome: 'system', priority: 'system', details_edited: 'system', classification_changed: 'system',
+  note: 'notes', letter_sent: 'letters', letter_drafted: 'letters', status: 'status', deadline: 'status', deadline_recalculated: 'status', reopened: 'status', attachment: 'attachments', attachment_removed: 'attachments', qa_returned: 'qa', adr_escalated: 'adr', adr_decision: 'adr', created: 'system', reassigned: 'system', outcome: 'system', priority: 'system', details_edited: 'system', quick_resolution_recorded: 'status', quick_resolution_cleared: 'status', classification_changed: 'system',
 };
 export const eventGroup = (kind: string): TimelineGroup => EVENT_GROUPS[kind] ?? 'system';
 export function eventGroups(kind: string, detail: unknown = null): TimelineGroup[] {
@@ -33,7 +33,7 @@ const EVENT_TONES: Record<string, TimelineTone> = {
   deadline: 'warning', deadline_recalculated: 'warning', reopened: 'warning', reopen_requested: 'warning',
   reopen_request_approved: 'warning', reopen_request_rejected: 'muted', attachment: 'muted', attachment_removed: 'muted',
   qa_returned: 'danger', adr_escalated: 'danger', adr_decision: 'primary', reassigned: 'muted', outcome: 'success',
-  priority: 'warning', details_edited: 'muted', classification_changed: 'warning',
+  priority: 'warning', details_edited: 'muted', classification_changed: 'warning', quick_resolution_recorded: 'success', quick_resolution_cleared: 'muted',
 };
 const DONE_STATUSES = new Set(['closed', 'final_response_sent']);
 /** Colour of a timeline marker: closing moves read as success; unknown kinds stay neutral. */

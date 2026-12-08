@@ -11,6 +11,7 @@ const NAVIGATION = [
   ] },
   { label: 'Insight', links: [
     { label: 'Reports', to: '/app/reports', icon: 'reports', roles: ['org_admin', 'complaints_manager', 'read_only'] },
+    { label: 'Remediation', to: '/app/remediation', icon: 'remediation', roles: ['org_admin', 'complaints_manager', 'read_only'] },
     { label: 'Audit log', to: '/app/audit', icon: 'audit', roles: ['org_admin', 'complaints_manager', 'read_only'] },
   ] },
   { label: 'Admin', links: [

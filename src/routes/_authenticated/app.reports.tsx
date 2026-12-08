@@ -137,7 +137,7 @@ function ReportsContent({ membership: m, search, navigate }: { membership: NonNu
           </div>
           {!rows.length && <EmptyState icon={FileText} title="No complaints in this period" description="No complaints were received between the selected dates." />}
           {canSeeSystemic(m.role) && <Group id="systemic" title="Possible systemic issues" description="Clusters of complaints with the same cause, and what the team decided (DISP 1.3.3R).">
-            <SystemicIssues orgId={orgId} role={m.role} />
+            <SystemicIssues orgId={orgId} role={m.role} currency={m.org.base_currency} />
           </Group>}
           <Group title="All metrics" description="Every figure in the reporting pack for this period." >
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">

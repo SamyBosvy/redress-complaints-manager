@@ -1888,6 +1888,119 @@ export type Database = {
         }
         Relationships: []
       }
+      remediation_customers: {
+        Row: {
+          amount_owed: number
+          amount_paid: number | null
+          complained: boolean
+          complaint_id: string | null
+          contact_attempts: number
+          currency: string
+          customer_name: string
+          customer_ref: string | null
+          id: string
+          note: string | null
+          org_id: string
+          paid_at: string | null
+          programme_id: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_owed?: number
+          amount_paid?: number | null
+          complained?: boolean
+          complaint_id?: string | null
+          contact_attempts?: number
+          currency: string
+          customer_name: string
+          customer_ref?: string | null
+          id?: string
+          note?: string | null
+          org_id: string
+          paid_at?: string | null
+          programme_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount_owed?: number
+          amount_paid?: number | null
+          complained?: boolean
+          complaint_id?: string | null
+          contact_attempts?: number
+          currency?: string
+          customer_name?: string
+          customer_ref?: string | null
+          id?: string
+          note?: string | null
+          org_id?: string
+          paid_at?: string | null
+          programme_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      remediation_programmes: {
+        Row: {
+          approach: string
+          approval_note: string | null
+          approved_at: string | null
+          approved_by: string | null
+          cause: string
+          completed_at: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          org_id: string
+          regulator_note: string | null
+          regulator_notice: string
+          scope: string | null
+          status: string
+          systemic_alert_id: string | null
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          approach?: string
+          approval_note?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
+          cause: string
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          org_id: string
+          regulator_note?: string | null
+          regulator_notice?: string
+          scope?: string | null
+          status?: string
+          systemic_alert_id?: string | null
+          title: string
+        }
+        Update: {
+          approach?: string
+          approval_note?: string | null
+          approved_at?: string | null
+          approved_by?: string | null
+          cause?: string
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          org_id?: string
+          regulator_note?: string | null
+          regulator_notice?: string
+          scope?: string | null
+          status?: string
+          systemic_alert_id?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
       reopen_requests: {
         Row: {
           category: string
@@ -2467,6 +2580,10 @@ export type Database = {
       }
     }
     Functions: {
+      remediation_from_alert: {
+        Args: { _alert: string; _cause: string; _currency: string; _org: string; _title: string }
+        Returns: string
+      }
       create_portal_link: {
         Args: { _case: string; _org: string }
         Returns: string

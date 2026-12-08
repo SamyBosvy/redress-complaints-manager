@@ -37,6 +37,8 @@ import { Route as AuthenticatedAppTemplatesRouteImport } from './routes/_authent
 import { Route as AuthenticatedAppTriageRouteImport } from './routes/_authenticated/app.triage'
 import { Route as AuthenticatedAppWorkloadRouteImport } from './routes/_authenticated/app.workload'
 import { Route as AuthenticatedAppCIdRouteImport } from './routes/_authenticated/app.c.$id'
+import { Route as AuthenticatedAppRemediationIndexRouteImport } from './routes/_authenticated/app.remediation.index'
+import { Route as AuthenticatedAppRemediationIdRouteImport } from './routes/_authenticated/app.remediation.$id'
 import { Route as AuthenticatedAppSettingsIndexRouteImport } from './routes/_authenticated/app.settings.index'
 import { Route as AuthenticatedAppSettingsCalendarsRouteImport } from './routes/_authenticated/app.settings.calendars'
 import { Route as AuthenticatedAppSettingsCountriesRouteImport } from './routes/_authenticated/app.settings.countries'
@@ -191,6 +193,18 @@ const AuthenticatedAppCIdRoute = AuthenticatedAppCIdRouteImport.update({
   path: '/c/$id',
   getParentRoute: () => AuthenticatedAppRoute,
 } as any)
+const AuthenticatedAppRemediationIndexRoute =
+  AuthenticatedAppRemediationIndexRouteImport.update({
+    id: '/remediation/',
+    path: '/remediation/',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppRemediationIdRoute =
+  AuthenticatedAppRemediationIdRouteImport.update({
+    id: '/remediation/$id',
+    path: '/remediation/$id',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 const AuthenticatedAppSettingsIndexRoute =
   AuthenticatedAppSettingsIndexRouteImport.update({
     id: '/',
@@ -278,6 +292,7 @@ export interface FileRoutesByFullPath {
   '/app/workload': typeof AuthenticatedAppWorkloadRoute
   '/app/': typeof AuthenticatedAppIndexRoute
   '/app/c/$id': typeof AuthenticatedAppCIdRoute
+  '/app/remediation/$id': typeof AuthenticatedAppRemediationIdRoute
   '/app/settings/calendars': typeof AuthenticatedAppSettingsCalendarsRoute
   '/app/settings/countries': typeof AuthenticatedAppSettingsCountriesRoute
   '/app/settings/import': typeof AuthenticatedAppSettingsImportRoute
@@ -287,6 +302,7 @@ export interface FileRoutesByFullPath {
   '/api/public/jobs/notifications': typeof ApiPublicJobsNotificationsRoute
   '/api/public/jobs/privacy': typeof ApiPublicJobsPrivacyRoute
   '/api/public/jobs/sessions': typeof ApiPublicJobsSessionsRoute
+  '/app/remediation/': typeof AuthenticatedAppRemediationIndexRoute
   '/app/settings/': typeof AuthenticatedAppSettingsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -315,6 +331,7 @@ export interface FileRoutesByTo {
   '/app/workload': typeof AuthenticatedAppWorkloadRoute
   '/app': typeof AuthenticatedAppIndexRoute
   '/app/c/$id': typeof AuthenticatedAppCIdRoute
+  '/app/remediation/$id': typeof AuthenticatedAppRemediationIdRoute
   '/app/settings/calendars': typeof AuthenticatedAppSettingsCalendarsRoute
   '/app/settings/countries': typeof AuthenticatedAppSettingsCountriesRoute
   '/app/settings/import': typeof AuthenticatedAppSettingsImportRoute
@@ -324,6 +341,7 @@ export interface FileRoutesByTo {
   '/api/public/jobs/notifications': typeof ApiPublicJobsNotificationsRoute
   '/api/public/jobs/privacy': typeof ApiPublicJobsPrivacyRoute
   '/api/public/jobs/sessions': typeof ApiPublicJobsSessionsRoute
+  '/app/remediation': typeof AuthenticatedAppRemediationIndexRoute
   '/app/settings': typeof AuthenticatedAppSettingsIndexRoute
 }
 export interface FileRoutesById {
@@ -356,6 +374,7 @@ export interface FileRoutesById {
   '/_authenticated/app/workload': typeof AuthenticatedAppWorkloadRoute
   '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
   '/_authenticated/app/c/$id': typeof AuthenticatedAppCIdRoute
+  '/_authenticated/app/remediation/$id': typeof AuthenticatedAppRemediationIdRoute
   '/_authenticated/app/settings/calendars': typeof AuthenticatedAppSettingsCalendarsRoute
   '/_authenticated/app/settings/countries': typeof AuthenticatedAppSettingsCountriesRoute
   '/_authenticated/app/settings/import': typeof AuthenticatedAppSettingsImportRoute
@@ -365,6 +384,7 @@ export interface FileRoutesById {
   '/api/public/jobs/notifications': typeof ApiPublicJobsNotificationsRoute
   '/api/public/jobs/privacy': typeof ApiPublicJobsPrivacyRoute
   '/api/public/jobs/sessions': typeof ApiPublicJobsSessionsRoute
+  '/_authenticated/app/remediation/': typeof AuthenticatedAppRemediationIndexRoute
   '/_authenticated/app/settings/': typeof AuthenticatedAppSettingsIndexRoute
 }
 export interface FileRouteTypes {
@@ -397,6 +417,7 @@ export interface FileRouteTypes {
     | '/app/workload'
     | '/app/'
     | '/app/c/$id'
+    | '/app/remediation/$id'
     | '/app/settings/calendars'
     | '/app/settings/countries'
     | '/app/settings/import'
@@ -406,6 +427,7 @@ export interface FileRouteTypes {
     | '/api/public/jobs/notifications'
     | '/api/public/jobs/privacy'
     | '/api/public/jobs/sessions'
+    | '/app/remediation/'
     | '/app/settings/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -434,6 +456,7 @@ export interface FileRouteTypes {
     | '/app/workload'
     | '/app'
     | '/app/c/$id'
+    | '/app/remediation/$id'
     | '/app/settings/calendars'
     | '/app/settings/countries'
     | '/app/settings/import'
@@ -443,6 +466,7 @@ export interface FileRouteTypes {
     | '/api/public/jobs/notifications'
     | '/api/public/jobs/privacy'
     | '/api/public/jobs/sessions'
+    | '/app/remediation'
     | '/app/settings'
   id:
     | '__root__'
@@ -474,6 +498,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app/workload'
     | '/_authenticated/app/'
     | '/_authenticated/app/c/$id'
+    | '/_authenticated/app/remediation/$id'
     | '/_authenticated/app/settings/calendars'
     | '/_authenticated/app/settings/countries'
     | '/_authenticated/app/settings/import'
@@ -483,6 +508,7 @@ export interface FileRouteTypes {
     | '/api/public/jobs/notifications'
     | '/api/public/jobs/privacy'
     | '/api/public/jobs/sessions'
+    | '/_authenticated/app/remediation/'
     | '/_authenticated/app/settings/'
   fileRoutesById: FileRoutesById
 }
@@ -701,6 +727,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppCIdRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/remediation/': {
+      id: '/_authenticated/app/remediation/'
+      path: '/remediation'
+      fullPath: '/app/remediation/'
+      preLoaderRoute: typeof AuthenticatedAppRemediationIndexRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/remediation/$id': {
+      id: '/_authenticated/app/remediation/$id'
+      path: '/remediation/$id'
+      fullPath: '/app/remediation/$id'
+      preLoaderRoute: typeof AuthenticatedAppRemediationIdRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/app/settings/': {
       id: '/_authenticated/app/settings/'
       path: '/'
@@ -818,6 +858,8 @@ interface AuthenticatedAppRouteChildren {
   AuthenticatedAppWorkloadRoute: typeof AuthenticatedAppWorkloadRoute
   AuthenticatedAppIndexRoute: typeof AuthenticatedAppIndexRoute
   AuthenticatedAppCIdRoute: typeof AuthenticatedAppCIdRoute
+  AuthenticatedAppRemediationIdRoute: typeof AuthenticatedAppRemediationIdRoute
+  AuthenticatedAppRemediationIndexRoute: typeof AuthenticatedAppRemediationIndexRoute
 }
 
 const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
@@ -835,6 +877,8 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppWorkloadRoute: AuthenticatedAppWorkloadRoute,
   AuthenticatedAppIndexRoute: AuthenticatedAppIndexRoute,
   AuthenticatedAppCIdRoute: AuthenticatedAppCIdRoute,
+  AuthenticatedAppRemediationIdRoute: AuthenticatedAppRemediationIdRoute,
+  AuthenticatedAppRemediationIndexRoute: AuthenticatedAppRemediationIndexRoute,
 }
 
 const AuthenticatedAppRouteWithChildren =

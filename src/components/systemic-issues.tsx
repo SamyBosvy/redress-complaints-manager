@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { supabase } from '@/integrations/supabase/client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
@@ -25,7 +26,13 @@ export function SystemicBanner({ orgId, role }: { orgId: string; role: string | 
 }
 
 /** Reports panel: open alerts with Review, then the reviewed history (the DISP 1.3.3R evidence). */
-export function SystemicIssues({ orgId, role }: { orgId: string; role: string | null | undefined }) {
+export function SystemicIssues({ orgId, role, currency }: { orgId: string; role: string | null | undefined; currency: string }) {
+  const navigate = useNavigate();
+  async function startRemediation(a: SystemicAlert) {
+    const { data, error } = await supabase.rpc('remediation_from_alert', { _org: orgId, _alert: a.id, _title: `Remediation: ${alertSubject(a)}`.slice(0, 200), _cause: a.review_note ?? alertSubject(a), _currency: currency });
+    if (error) { toast.error(error.message); return; }
+    void navigate({ to: '/app/remediation/$id', params: { id: data } });
+  }
   const q = useQuery(systemicAlertsQuery(orgId, canRunSystemic(role)));
   const { data: causes = [] } = useQuery(rootCausesQuery(orgId));
   const [reviewing, setReviewing] = useState<SystemicAlert | null>(null);
@@ -45,6 +52,7 @@ export function SystemicIssues({ orgId, role }: { orgId: string; role: string | 
     {done.length > 0 && <section><h3 className="mb-2 text-sm font-semibold">Reviewed</h3><ul className="divide-y rounded-md border text-sm">{done.map(a => <li key={a.id} className="p-3">
       <p><span className="font-medium">{alertSubject(a)}</span> — {alertFigures(a)}, {formatDay(a.window_from)} – {formatDay(a.window_to)}.</p>
       <p className="mt-1"><span className="font-medium">{DECISIONS[a.decision as Decision] ?? a.decision}</span> ({formatDay(a.reviewed_at!)}): {a.review_note}</p>
+      {a.decision === 'remedy' && canRunSystemic(role) && <Button size="sm" variant="outline" className="mt-2" onClick={() => void startRemediation(a)}>Start remediation</Button>}
     </li>)}</ul></section>}
     <p className="text-xs text-muted-foreground">Flagged when, in the period set in Settings → Organisation, enough complaints share a category and product (by date received) or a root cause (by date closed), and that is at least twice the usual number for the previous four periods. The check runs when a Team Lead or Org Admin opens the queue or Reports. DISP 1.3.3R: identify recurring or systemic problems, consider whether they affect other products, and correct them.</p>
     {reviewing && <ReviewDialog orgId={orgId} alert={reviewing} onClose={() => setReviewing(null)} />}

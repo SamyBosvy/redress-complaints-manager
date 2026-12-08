@@ -134,7 +134,7 @@ export const fcaReturnQuery = (orgId: string) => queryOptions({
     const rows = await page<FcaRow>(o => supabase.from('complaints').select('id,reference,received_at,closed_at,status,product,category,outcome,vulnerable,regulated,redress_amount,redress_currency,goodwill_amount,goodwill_currency').eq('org_id', orgId).eq('country_code', 'GB').order('id').range(o, o + 499) as never);
     const ids = rows.map(r => r.id);
     const [finals, adr, holidays] = await Promise.all([
-      ids.length ? page<{ complaint_id: string; sent_at: string }>(o => supabase.from('letters').select('complaint_id,sent_at').eq('org_id', orgId).eq('status', 'sent').like('kind', 'final_%').in('complaint_id', ids).order('id').range(o, o + 499) as never) : [],
+      ids.length ? page<{ complaint_id: string; sent_at: string }>(o => supabase.from('letters').select('complaint_id,sent_at').eq('org_id', orgId).eq('status', 'sent').in('kind', ['final_upheld', 'final_partially_upheld', 'final_not_upheld']).in('complaint_id', ids).order('id').range(o, o + 499) as never) : [],
       ids.length ? page<{ complaint_id: string; escalated_on: string }>(o => supabase.from('adr_cases').select('complaint_id,escalated_on').eq('org_id', orgId).in('complaint_id', ids).order('id').range(o, o + 499) as never) : [],
       page<{ holiday_date: string }>(o => supabase.from('holidays').select('holiday_date').eq('org_id', orgId).eq('country_code', 'GB').order('id').range(o, o + 499) as never),
     ]);

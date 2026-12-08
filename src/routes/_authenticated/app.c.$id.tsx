@@ -13,7 +13,7 @@ import { CaseReopen } from '@/components/case-reopen';
 import { CaseReopenRequests } from '@/components/case-reopen-requests';
 import { CaseAdr } from '@/components/case-adr';
 import { CaseClassification, ClassificationBadges } from '@/components/case-classification';
-import { adrRoute, NO_ROUTE_TEXT, offersReferral, withoutAdrReferral } from '@/lib/regulation';
+import { adrRoute, classificationValue, NO_ROUTE_TEXT, offersReferral, withoutAdrReferral } from '@/lib/regulation';
 import { EditComplaintDetails } from '@/components/edit-complaint-details';
 import { canEditDetails } from '@/lib/complaint-details';
 import { rootCausesQuery,type RootCause } from '@/lib/root-causes';
@@ -271,7 +271,7 @@ function EventLine({ e, types, nameOf, letterId, onLetter }: { e: Ev; types: Cus
     case "reopen_requested": case "reopen_request_approved": case "reopen_request_rejected": return <p className="whitespace-pre-wrap break-words">{d.text || e.kind.replaceAll('_',' ')}</p>;
     case "adr_escalated": case "adr_decision": return <p>{d.text || "ADR working record removed"}</p>;
     case "details_edited": return <div><p>Details updated: {d.reason}</p><ul className="mt-1 space-y-1">{Object.entries(d.changes??{}).map(([key,value])=><li key={key} className="break-words">{key.replace(/_/g," ")}: {String(value.old??"—")} → {String(value.new??"—")}</li>)}</ul></div>;
-    case "classification_changed": return <div><p>Classification changed: {d.reason}</p><ul className="mt-1 space-y-1">{Object.entries(d.changes??{}).map(([key,value])=><li key={key} className="break-words">{key.replace(/_/g," ")}: {String(value.old??"—")} → {String(value.new??"—")}</li>)}</ul></div>;
+    case "classification_changed": return <div><p>Classification changed: {d.reason}</p><ul className="mt-1 space-y-1">{Object.entries(d.changes??{}).map(([key,value])=><li key={key} className="break-words">{{regulated:"Regulation",complainant_type:"Complainant type",unregulated_reason:"Why unregulated",unregulated_note:"Explanation"}[key]??key}: {classificationValue(key,value.old)} → {classificationValue(key,value.new)}</li>)}</ul></div>;
     case "created": return <p>Complaint logged via {CHANNELS[d.channel as keyof typeof CHANNELS] ?? d.channel}</p>;
     case "status": return <p>Status: {STATUSES[d.before as Status]} → <strong>{STATUSES[d.after as Status]}</strong></p>;
     case "reassigned": return <p>Reassigned: {nameOf(d.before)} → <strong>{nameOf(d.after)}</strong></p>;

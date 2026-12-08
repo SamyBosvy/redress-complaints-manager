@@ -53,7 +53,7 @@ export type AdrRoute = { open: boolean; eligibility: Eligibility; label: string;
 /** Whether this complaint can go to the ombudsman / ADR body, with the wording shown on the case. */
 export function adrRoute(c: Classification, body?: string | null | undefined): AdrRoute {
   const type = asComplainantType(c.complainant_type);
-  const name = body?.trim() || 'the ombudsman';
+  const name = body?.trim() ? `the ombudsman (${body.trim()})` : 'the ombudsman';
   if (c.regulated === false) return { open: false, eligibility: 'no', label: 'No ombudsman route', detail: `Unregulated complaints cannot be referred to ${name}. The final response must not offer a referral.` };
   const eligibility = adrEligibility(c.country_code, type);
   if (eligibility === 'no') return { open: false, eligibility, label: 'No ombudsman route', detail: `${COMPLAINANT_TYPES[type]} complainants cannot go to ${name}. ${eligibilityNote(c.country_code)}` };
@@ -95,6 +95,15 @@ export function withoutAdrReferral(template: string, language: string) {
 export function offersReferral(body: string, adrName?: string | null) {
   const n = adrName?.trim();
   return !!n && body.toLowerCase().includes(n.toLowerCase());
+}
+
+/** Readable value for a classification field in the timeline. */
+export function classificationValue(field: string, value: unknown) {
+  if (value === null || value === undefined || value === '') return '—';
+  if (field === 'regulated') return value === false ? 'Unregulated' : 'Regulated';
+  if (field === 'complainant_type') return COMPLAINANT_TYPES[asComplainantType(String(value))];
+  if (field === 'unregulated_reason') return (UNREGULATED_REASONS as Record<string, string>)[String(value)] ?? String(value);
+  return String(value);
 }
 
 export function classificationLabel(c: Classification) {

@@ -28,6 +28,13 @@ describe('ombudsman route', () => {
   });
 });
 
+it('timeline shows readable values', async () => {
+  const { classificationValue } = await import('./regulation');
+  expect(classificationValue('regulated', false)).toBe('Unregulated');
+  expect(classificationValue('unregulated_reason', 'not_a_customer')).toBe('Complainant is not a customer or payment service user');
+  expect(classificationValue('unregulated_note', null)).toBe('—');
+});
+
 describe('final letters without a route', () => {
   const tpl = 'Dear {customer_name},\n\nWe have not upheld your complaint.\n\nIf you are not satisfied you can go to {adr_body_name}.\nContact: {adr_body_contact}\n\n{adr_referral}\n\nYours sincerely,\n{agent_name}';
   it('replaces every ombudsman paragraph with one no-route paragraph in the letter language', () => {

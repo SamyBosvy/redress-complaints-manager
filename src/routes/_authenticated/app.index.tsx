@@ -241,7 +241,7 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
               }}/></th>
               <SortTh label="Reference" sortKey="reference" search={search} update={update} className="w-[10.5rem]" />
               <SortTh label="Customer" sortKey="customer" search={search} update={update} className="w-auto" />
-              <th scope="col" className="hidden w-[12%] px-3 py-2 font-medium md:table-cell">Category</th>
+              <th scope="col" className="hidden w-[13%] px-3 py-2 font-medium md:table-cell">Category</th>
               <SortTh label="Status" sortKey="status" search={search} update={update} className="w-[9.5rem]" />
               <SortTh label="Handler" sortKey="agent" search={search} update={update} className="hidden w-[11%] lg:table-cell" />
               <SortTh label="Time left" sortKey="time_left" search={search} update={update} className="w-[12rem]" />
@@ -279,7 +279,7 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
                       {ack && <AckBadge state={ack} />}
                     </div>
                   </td>
-                  <td className="hidden overflow-hidden whitespace-nowrap px-3 py-2 lg:table-cell"><span className="inline-flex min-w-0 max-w-full items-center gap-2"><UserAvatar name={nameOf(r.assigned_to)} seed={r.assigned_to} /><span className={`truncate ${r.assigned_to ? '' : 'text-muted-foreground'}`} title={nameOf(r.assigned_to)}>{nameOf(r.assigned_to)}</span></span></td>
+                  <td className="hidden overflow-hidden whitespace-nowrap px-3 py-2 lg:table-cell"><span className="inline-flex min-w-0 max-w-full items-center gap-2"><UserAvatar name={nameOf(r.assigned_to)} seed={r.assigned_to} /><span className={`truncate ${r.assigned_to ? '' : 'text-muted-foreground'}`} title={nameOf(r.assigned_to)}>{r.assigned_to ? nameOf(r.assigned_to).split(' ')[0] : nameOf(r.assigned_to)}</span></span></td>
                   <td className="whitespace-nowrap px-3 py-2"><DeadlineClock daysLeft={r.days_left} status={r.status as Status} due={r.current_due} receivedAt={r.received_at} /></td>
                 </tr>
               );

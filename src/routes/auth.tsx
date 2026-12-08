@@ -133,7 +133,7 @@ function AuthPage() {
         {!signup && <Button variant="link" className="mt-2 px-0" onClick={()=>{setResetEmail(form.email);setResetOpen(!resetOpen);}}>Forgot password?</Button>}
         {resetOpen && !signup && <form onSubmit={requestReset} className="mt-3 space-y-3 border-t pt-4"><Label htmlFor="reset-email">Work email</Label><Input id="reset-email" required type="email" autoComplete="email" value={resetEmail} onChange={e=>setResetEmail(e.target.value)}/><Button className="min-h-12 w-full" disabled={busy}>Send reset email</Button></form>}
         {(signup || SIGNUPS_OPEN) && <Button variant="link" className="mt-6 h-auto whitespace-normal px-0 text-left" onClick={() => {setSignup(!signup);setResetOpen(false);}}>
-          {signup ? "Already have an account? Sign in" : "New to Redress? Start a free trial"}
+          {signup ? "Already have an account? Sign in" : "New to Redress? Create an account"}
         </Button>}
         <div className="mt-6 flex flex-wrap gap-4 text-xs text-muted-foreground"><Link to="/privacy" className="hover:text-primary">Privacy policy</Link><Link to="/dpa" className="hover:text-primary">Data processing agreement</Link></div>
         <p className="mt-3 text-xs text-muted-foreground">{COPYRIGHT_NOTICE}</p>

@@ -89,7 +89,7 @@
   --ink: oklch(0.255 0.06 265);
   --ink-foreground: oklch(0.96 0.006 85);
   --border: oklch(0.9 0.008 85);
-  --input: oklch(0.88 0.01 85);
+  --input: oklch(0.64 0.01 85);           /* 3.3:1 on cards: form fields need a visible edge (WCAG 1.4.11) */
   --ring: oklch(0.51 0.09 186);
   --chart-1: oklch(0.51 0.09 186);
   --chart-2: oklch(0.255 0.06 265);
@@ -121,11 +121,11 @@
   --muted-foreground: oklch(0.72 0.02 265);
   --accent: oklch(0.3 0.05 186);
   --accent-foreground: oklch(0.9 0.05 186);
-  --destructive: oklch(0.68 0.19 25);
+  --destructive: oklch(0.75 0.16 25);
   --destructive-foreground: oklch(0.18 0.03 25);
-  --success: oklch(0.7 0.15 150);
+  --success: oklch(0.78 0.15 150);
   --success-foreground: oklch(0.18 0.03 150);
-  --warning: oklch(0.76 0.15 65);
+  --warning: oklch(0.82 0.14 70);
   --warning-foreground: oklch(0.2 0.03 60);
   --ink: oklch(0.94 0.008 85);
   --ink-foreground: oklch(0.19 0.035 265);
@@ -174,6 +174,9 @@ html[data-density="compact"] table :is(th, td) :is(a, button, input, select) { f
 /* Long tables (.table-scroll on the wrapper): from tablet width the wrapper scrolls inside the viewport so the header row stays visible. Phones keep plain page scrolling. */
 .table-scroll thead th { position: sticky; top: 0; z-index: 2; background-color: color-mix(in oklab, var(--muted) 55%, var(--card)); box-shadow: inset 0 -1px var(--border); }
 @media (width >= 48rem) { .table-scroll { max-height: calc(100dvh - 9rem); overflow: auto; overscroll-behavior: contain; } }
+/* WCAG 2.4.11: a focused row is scrolled clear of the sticky header (and the sticky bulk-action bar below). */
+.table-scroll tbody :focus-visible { scroll-margin-top: 3rem; scroll-margin-bottom: 5rem; }
+main :focus-visible { scroll-margin-top: 1rem; scroll-margin-bottom: 1rem; }
 /* Keyboard focus remains visible even on controls with outline-none utilities. */
 :is(a, button, input, textarea, select, summary, [tabindex], [role="tab"], [role^="menuitem"], [role="option"]):focus-visible {
   outline: 2px solid var(--ring);

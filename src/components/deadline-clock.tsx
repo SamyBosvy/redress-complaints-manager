@@ -9,8 +9,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 
 const tones = {
   ok: "bg-success/10 text-success",
-  risk: "bg-warning/15 text-warning",
-  overdue: "bg-destructive/10 text-destructive",
+  risk: "bg-warning/10 text-warning",
+  overdue: "bg-destructive/8 text-destructive",
   stopped: "bg-muted text-muted-foreground",
 };
 
@@ -50,7 +50,7 @@ export function DeadlineClock({
       className={cn("relative inline-flex items-center gap-1 overflow-hidden whitespace-nowrap rounded px-2 pb-1.5 pt-1 text-xs font-medium tabular", tones[tone])}
     >
       <Clock aria-hidden="true" className="h-3 w-3 shrink-0" /> {label}
-      {view.target && <span className={cn("ml-1 text-[10px] font-normal", view.targetMissed ? "text-warning" : "opacity-80")}>· {view.target}</span>}
+      {view.target && <span className={cn("ml-1 text-[10px] font-normal", view.targetMissed ? "text-warning" : undefined)}>· {view.target}</span>}
       {progress !== null && (
         <span className="absolute inset-x-0 bottom-0 h-0.5 bg-background/60" aria-hidden="true">
           <span className={cn("block h-full", bars[tone])} style={{ width: `${Math.round(progress * 100)}%` }} />

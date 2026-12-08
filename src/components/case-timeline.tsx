@@ -18,7 +18,7 @@ const EVENT_ICONS: Record<string, LucideIcon> = {
 };
 const TONE_CLASSES: Record<TimelineTone, string> = {
   primary: 'bg-primary/10 text-primary ring-primary/25', success: 'bg-success/10 text-success ring-success/25',
-  warning: 'bg-warning/15 text-warning ring-warning/30', danger: 'bg-destructive/10 text-destructive ring-destructive/25',
+  warning: 'bg-warning/10 text-warning ring-warning/30', danger: 'bg-destructive/8 text-destructive ring-destructive/25',
   muted: 'bg-muted text-muted-foreground ring-border',
 };
 function EventMarker({ kind, detail }: { kind: string; detail: unknown }) {

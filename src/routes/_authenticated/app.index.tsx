@@ -117,12 +117,12 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
       if (event.key === 'Escape' && !busy && !selecting) {setSelected([]); anchor.current = -1; return;}
       const key = event.key.toLowerCase();
       if (key !== 'j' && key !== 'k') return;
-      const rows = Array.from(tableRef.current?.querySelectorAll<HTMLTableRowElement>('tbody tr[role="link"]') ?? []);
+      const rows = Array.from(tableRef.current?.querySelectorAll<HTMLTableRowElement>('tbody tr[data-row]') ?? []);
       if (!rows.length) return;
       const index = rows.findIndex(row => row === document.activeElement || row.contains(document.activeElement));
       const next = index < 0 ? (key === 'j' ? 0 : rows.length - 1) : Math.max(0, Math.min(rows.length - 1, index + (key === 'j' ? 1 : -1)));
       event.preventDefault();
-      rows[next]?.focus();
+      rows[next]?.querySelector<HTMLAnchorElement>('a[href]')?.focus();
       rows[next]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     };
     window.addEventListener('keydown', onKey);
@@ -216,7 +216,7 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
             <span key={c.key} className="inline-flex max-w-full items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground">
               <span className="truncate">{c.label}</span>
               <button type="button" aria-label={`Remove filter ${c.label}`} onClick={() => update({ [c.key]: c.key === "q" ? "" : undefined })}
-                className="shrink-0 rounded-full p-0.5 hover:bg-muted">
+                className="-my-1 shrink-0 rounded-full p-1.5 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <X aria-hidden="true" className="h-3 w-3" />
               </button>
             </span>
@@ -253,22 +253,23 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
               const id = r.id;
               const ack = ackState(r.status as Status, r.ack_due, today);
               return (
-                <tr key={r.id} tabIndex={0} role="link" aria-label={`Open complaint ${r.reference}`}
+                // The whole row opens the case with a mouse; keyboard users reach the reference link (J/K move between rows).
+                // No role on the row: it contains a checkbox and a link, and interactive content must not be nested.
+                <tr key={r.id} data-row
                   onClick={() => openCase(id)}
-                  onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) { e.preventDefault(); openCase(id); } }}
-                  className="cursor-pointer border-b last:border-0 hover:bg-muted/40 focus:bg-accent focus:outline-none focus:ring-2 focus:ring-inset focus:ring-ring">
+                  className="cursor-pointer border-b last:border-0 hover:bg-muted/40 focus-within:bg-accent">
                   <td className="px-3 py-2" onClick={e => e.stopPropagation()}><TableSelectCell aria-label={`Select complaint ${r.reference}`} checked={selectedIds.has(id)} disabled={busy || selecting} onClick={e => {e.stopPropagation(); toggleRow(index, !selectedIds.has(id), e.shiftKey);}} /></td>
                   <td className="whitespace-nowrap px-3 py-2 font-mono text-xs">
-                    <Link to="/app/c/$id" params={{ id }} onClick={(e) => e.stopPropagation()} className="text-primary hover:underline">
+                    <Link to="/app/c/$id" params={{ id }} onClick={(e) => e.stopPropagation()} aria-label={`Open complaint ${r.reference}, ${r.complainant_name ?? ''}`} className="rounded-sm text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                       {r.reference}
                     </Link>
-                    {r.priority === "high" && <span className="ml-1.5 rounded bg-destructive/10 px-1 py-px font-sans text-[10px] font-medium text-destructive">High</span>}
+                    {r.priority === "high" && <span className="ml-1.5 rounded bg-destructive/8 px-1 py-px font-sans text-[10px] font-medium text-destructive">High</span>}
                   </td>
                   <td className="overflow-hidden px-3 py-2">
                     <div className="flex min-w-0 items-center gap-2 whitespace-nowrap">
                       <span className="truncate" title={r.complainant_name ?? undefined}>{r.complainant_name}</span>
                       <CountryBadge code={r.country_code} language={r.language} showLanguage={false} className="shrink-0" />
-                      {r.vulnerable && <span className="shrink-0 rounded bg-warning/15 px-1 py-px text-[10px] font-medium text-warning" title="Vulnerable customer">Vuln.</span>}
+                      {r.vulnerable && <span className="shrink-0 rounded bg-warning/10 px-1 py-px text-[10px] font-medium text-warning" title="Vulnerable customer">Vuln.</span>}
                       {r.regulated === false && <span className="shrink-0 rounded border border-warning/60 px-1 py-px text-[10px] font-medium text-warning" title="Unregulated: no ombudsman route">Unreg.</span>}
                     </div>
                   </td>

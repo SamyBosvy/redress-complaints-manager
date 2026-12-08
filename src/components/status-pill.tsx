@@ -7,11 +7,11 @@ const toneClasses: Record<StatusTone, string> = {
   neutral: "bg-secondary text-secondary-foreground",
   teal: "bg-accent text-accent-foreground",
   progress: "bg-primary/10 text-primary",
-  wait: "bg-warning/15 text-warning",
+  wait: "bg-warning/10 text-warning",
   review: "bg-ink/10 text-ink",
   done: "bg-success/10 text-success",
   closed: "bg-muted text-muted-foreground",
-  alert: "bg-destructive/10 text-destructive",
+  alert: "bg-destructive/8 text-destructive",
 };
 
 export function StatusPill({ status, className }: { status: Status; className?: string }) {
@@ -30,7 +30,7 @@ export function StatusPill({ status, className }: { status: Status; className?: 
 
 export function AckBadge({ state }: { state: Exclude<AckState, null> }) {
   return state === "overdue" ? (
-    <span className="inline-flex w-fit items-center rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive">
+    <span className="inline-flex w-fit items-center rounded-full bg-destructive/8 px-2 py-0.5 text-xs font-medium text-destructive">
       Ack overdue
     </span>
   ) : (

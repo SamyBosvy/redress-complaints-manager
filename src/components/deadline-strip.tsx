@@ -25,7 +25,7 @@ export function DeadlineStrip({ c, receivedAt, today = new Date().toISOString().
         <p className="text-sm text-muted-foreground tabular">{s.detail}</p>
       </div>
     </div>
-    {s.ack && s.ackDue && <span className={cn('rounded px-2 py-1 text-xs font-medium tabular', s.ack === 'overdue' ? 'bg-destructive/10 text-destructive' : 'bg-warning/15 text-warning')}>Acknowledgement {s.ack === 'overdue' ? 'overdue' : 'due'} {formatDay(s.ackDue)}</span>}
+    {s.ack && s.ackDue && <span className={cn('rounded px-2 py-1 text-xs font-medium tabular', s.ack === 'overdue' ? 'bg-destructive/8 text-destructive' : 'bg-warning/10 text-warning')}>Acknowledgement {s.ack === 'overdue' ? 'overdue' : 'due'} {formatDay(s.ackDue)}</span>}
     {progress !== null && <div className="ml-auto w-full min-w-40 sm:w-56">
       <div className="mb-1 flex justify-between text-xs text-muted-foreground tabular"><span>Time used</span><span>{Math.round(progress * 100)}%</span></div>
       <div role="progressbar" aria-label="Share of the deadline used" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} className="h-1.5 overflow-hidden rounded-full bg-background">

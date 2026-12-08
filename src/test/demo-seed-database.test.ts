@@ -35,6 +35,17 @@ describe('demo seed (0047)',()=>{
     expect(Object.values(by).reduce((a,b)=>a+b,0)).toBe(40);
     for(const s of ['received','acknowledged','under_investigation','holding_response_sent','pending_qa','final_response_sent','closed','escalated_to_adr'])expect(by[s]??0).toBeGreaterThan(0);
   });
+  it('serves the UK too: FOS, England & Wales holidays, five UK customers (0067)',async()=>{
+    expect(await one("SELECT adr_name FROM public.org_countries WHERE org_id=$1 AND country_code='GB'",[org])).toEqual({adr_name:'Financial Ombudsman Service'});
+    const want=[...await publicHolidays('GB',2026),...await publicHolidays('GB',2027)].filter(h=>h.date>='2026-12-01'&&h.date<='2027-12-31').map(h=>h.date);
+    expect((await db.query<{d:string}>("SELECT holiday_date::text d FROM public.holidays WHERE org_id=$1 AND country_code='GB' ORDER BY 1",[org])).rows.map(r=>r.d)).toEqual(want);
+    expect((await db.query<{n:string}>("SELECT complainant_name n FROM public.complaints WHERE org_id=$1 AND country_code='GB' ORDER BY 1",[org])).rows.map(r=>r.n)).toEqual(['Charlotte Evans','Emily Carter','Harry Collins','James Whitfield','Oliver Bennett']);
+    expect((await one<{n:number}>("SELECT count(*)::int n FROM public.complaints WHERE org_id=$1",[org])).n).toBe(40);
+    expect(await one("SELECT redress_currency c FROM public.complaints WHERE org_id=$1 AND complainant_name='Harry Collins'",[org])).toEqual({c:'GBP'});
+    const sql=readFileSync(resolve(__dirname,'../../drizzle/migrations/0067_demo_uk.sql'),'utf8');
+    await db.exec(sql);await db.exec(sql);
+    expect((await db.query<{n:number}>("SELECT count(*)::int n FROM regexp_matches(pg_get_functiondef('public.demo_seed()'::regprocedure),'Financial Ombudsman Service','g')")).rows[0]!.n).toBe(1);
+  });
   it('always has two overdue acknowledgements, whatever the weekday (0055)',async()=>{
     expect((await one<{n:number}>("SELECT count(*)::int n FROM public.complaints WHERE org_id=$1 AND status='received' AND ack_due<public.firm_date(org_id,now())",[org])).n).toBe(2);
   });

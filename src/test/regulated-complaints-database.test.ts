@@ -43,7 +43,7 @@ describe('regulated vs unregulated (0065)',()=>{
     expect((await one<{r:boolean;t:string}>("SELECT regulated r,complainant_type t FROM public.complaint_queue WHERE org_id=$1 AND complainant_name='Gráinne Nolan'",[org]))).toEqual({r:false,t:'consumer'});
   });
   it('changes only through the action, with a reason, by the handler or a Team Lead',async()=>{
-    const c=await caseOf('Seán Murphy');
+    const c=await caseOf('Élodie Bernard');
     const [agent,lead,qa,ro]=await Promise.all(['agent@demo.test','manager@demo.test','qa@demo.test','readonly@demo.test'].map(uid));
     await tx(async()=>{
       await db.exec('GRANT USAGE ON SCHEMA auth TO authenticated; GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA auth TO authenticated');

@@ -42,6 +42,9 @@ export function workflowError(message: string) {
   if (/Acknowledgement requires/i.test(message)) return 'Send the acknowledgement letter first.';
   if (/Final response requires QA|must go through QA/i.test(message)) return 'Waiting for QA approval.';
   if (/Invalid status change/i.test(message)) return 'This next step is no longer available. Refresh the complaint and try again.';
+  if (/summary resolution communication needs/i.test(message)) return "Record the customer's acceptance under Resolved quickly before sending a summary resolution communication.";
+  if (/Send the summary resolution communication/i.test(message)) return 'Send the summary resolution communication before closing.';
+  if (/fast resolution window/i.test(message)) return "Record the customer's acceptance inside the fast resolution window before closing.";
   if (/closing|before closing|ADR referral/i.test(message)) return 'Complete the close checklist, including the final response or withdrawal reason, payments and ADR rights.';
   if (/currency|amount|confirmed none/i.test(message)) return 'Enter a valid payment amount and ISO currency, or confirm no payment.';
   if (/review|pending final letter/i.test(message)) return 'This review is no longer available. Refresh and check the pending final response.';

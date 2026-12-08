@@ -29,22 +29,22 @@ describe('demo seed (0047)',()=>{
     expect(m.sort()).toEqual(['agent','complaints_manager','qa_reviewer','read_only']);
     expect((await one<{q:number;c:boolean}>('SELECT qa_sample_pct q,copilot_enabled c FROM public.organisations WHERE id=$1',[org]))).toEqual({q:10,c:true});
   });
-  it('seeds 40 complaints across every state',async()=>{
+  it('seeds 41 complaints across every state (40 + the fast-resolution example, 0070)',async()=>{
     const rows=(await db.query<{status:string;n:number}>('SELECT status::text,count(*)::int n FROM public.complaints WHERE org_id=$1 GROUP BY 1',[org])).rows;
     const by=Object.fromEntries(rows.map(r=>[r.status,r.n]));
-    expect(Object.values(by).reduce((a,b)=>a+b,0)).toBe(40);
+    expect(Object.values(by).reduce((a,b)=>a+b,0)).toBe(41);
     for(const s of ['received','acknowledged','under_investigation','holding_response_sent','pending_qa','final_response_sent','closed','escalated_to_adr'])expect(by[s]??0).toBeGreaterThan(0);
   });
   it('serves the UK too: FOS, England & Wales holidays, five UK customers (0067)',async()=>{
     expect(await one("SELECT adr_name FROM public.org_countries WHERE org_id=$1 AND country_code='GB'",[org])).toEqual({adr_name:'Financial Ombudsman Service'});
     const want=[...await publicHolidays('GB',2026),...await publicHolidays('GB',2027)].filter(h=>h.date>='2026-12-01'&&h.date<='2027-12-31').map(h=>h.date);
     expect((await db.query<{d:string}>("SELECT holiday_date::text d FROM public.holidays WHERE org_id=$1 AND country_code='GB' ORDER BY 1",[org])).rows.map(r=>r.d)).toEqual(want);
-    expect((await db.query<{n:string}>("SELECT complainant_name n FROM public.complaints WHERE org_id=$1 AND country_code='GB' ORDER BY 1",[org])).rows.map(r=>r.n)).toEqual(['Charlotte Evans','Emily Carter','Harry Collins','James Whitfield','Oliver Bennett']);
-    expect((await one<{n:number}>("SELECT count(*)::int n FROM public.complaints WHERE org_id=$1",[org])).n).toBe(40);
+    expect((await db.query<{n:string}>("SELECT complainant_name n FROM public.complaints WHERE org_id=$1 AND country_code='GB' ORDER BY 1",[org])).rows.map(r=>r.n)).toEqual(['Charlotte Evans','Emily Carter','Harry Collins','James Whitfield','Lucy Hammond','Oliver Bennett']);
+    expect((await one<{n:number}>("SELECT count(*)::int n FROM public.complaints WHERE org_id=$1",[org])).n).toBe(41);
     expect(await one("SELECT redress_currency c FROM public.complaints WHERE org_id=$1 AND complainant_name='Harry Collins'",[org])).toEqual({c:'GBP'});
     const sql=readFileSync(resolve(__dirname,'../../drizzle/migrations/0067_demo_uk.sql'),'utf8');
     await db.exec(sql);await db.exec(sql);
-    expect((await db.query<{n:number}>("SELECT count(*)::int n FROM regexp_matches(pg_get_functiondef('public.demo_seed()'::regprocedure),'Financial Ombudsman Service','g')")).rows[0]!.n).toBe(1);
+    expect((await db.query<{n:number}>("SELECT count(*)::int n FROM regexp_matches(pg_get_functiondef('public.demo_seed()'::regprocedure),'Financial Ombudsman Service','g')")).rows[0]!.n).toBe(3); // 1 from 0067, 2 in the fast-resolution letter (0070)
   });
   it('records complaints about how the firm handled vulnerability, only through Edit details (0068)',async()=>{
     expect((await db.query<{n:string}>("SELECT complainant_name n FROM public.complaints WHERE org_id=$1 AND vulnerability_failure",[org])).rows).toEqual([{n:'Lotte Bakker'}]);

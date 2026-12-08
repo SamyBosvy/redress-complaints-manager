@@ -12,6 +12,7 @@ export const TEMPLATE_KINDS: Record<TemplateKind, string> = {
   final_not_upheld: "Final response — Not upheld",
   information_request: "Information request",
   closure: "Closure",
+  summary_resolution: "Summary resolution (UK, resolved quickly)",
   custom: "Custom letter",
 };
 export type BuiltInKind = Exclude<TemplateKind, "custom">;
@@ -27,11 +28,13 @@ export function parseChoice(value: string): LetterChoice {
   if (value.startsWith("custom:")) return { kind: "custom", customTypeId: value.slice(7) };
   return { kind: value as TemplateKind, customTypeId: null };
 }
-/** Built-in types first (fixed order), then active custom types alphabetically under "Custom". */
-export function composerGroups(types: readonly CustomLetterType[]) {
+/** Built-in types first (fixed order), then active custom types alphabetically under "Custom".
+ *  The summary resolution communication is offered only for UK complaints (FCA DISP 1.5). */
+export function composerGroups(types: readonly CustomLetterType[], country?: string | null) {
+  const builtIn = BUILT_IN_KINDS.filter(k => k !== "summary_resolution" || country === undefined || country === "GB");
   const custom = types.filter(t => !t.archived_at).slice().sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
   return [
-    { label: "Built-in", options: BUILT_IN_KINDS.map(k => ({ value: k as string, label: TEMPLATE_KINDS[k] })) },
+    { label: "Built-in", options: builtIn.map(k => ({ value: k as string, label: TEMPLATE_KINDS[k] })) },
     ...(custom.length ? [{ label: "Custom", options: custom.map(t => ({ value: choiceValue("custom", t.id), label: t.name })) }] : []),
   ];
 }
@@ -42,7 +45,7 @@ export function letterTypeLabel(kind: TemplateKind | string, customTypeId: strin
 }
 /** Whether a template of this type must contain the ADR referral block. */
 export function needsAdrBlock(kind: TemplateKind, type?: Pick<CustomLetterType, "requires_adr_block"> | null) {
-  return kind === "custom" ? Boolean(type?.requires_adr_block) : isFinal(kind);
+  return kind === "custom" ? Boolean(type?.requires_adr_block) : isFinal(kind) || kind === "summary_resolution";
 }
 export function validateLetterTypeName(name: string, others: readonly { id: string; name: string }[], selfId?: string) {
   const n = name.trim();

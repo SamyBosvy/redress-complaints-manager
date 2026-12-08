@@ -58,7 +58,7 @@ describe('custom letter types', () => {
   it('lists built-in types first, then active custom types alphabetically under Custom', () => {
     const groups = composerGroups(types);
     expect(groups.map(g => g.label)).toEqual(['Built-in', 'Custom']);
-    expect(groups[0]!.options.map(o => o.value)).toEqual(['acknowledgement', 'holding', 'final_upheld', 'final_partially_upheld', 'final_not_upheld', 'information_request', 'closure']);
+    expect(groups[0]!.options.map(o => o.value)).toEqual(['acknowledgement', 'holding', 'final_upheld', 'final_partially_upheld', 'final_not_upheld', 'information_request', 'closure', 'summary_resolution']);
     expect(groups[1]!.options).toEqual([{ value: 'custom:a', label: 'Account statement' }, { value: 'custom:b', label: 'zeta notice' }]);
     expect(composerGroups([]).map(g => g.label)).toEqual(['Built-in']);
   });

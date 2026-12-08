@@ -19,6 +19,8 @@ import { canEditDetails } from '@/lib/complaint-details';
 import { rootCausesQuery,type RootCause } from '@/lib/root-causes';
 import { RootCauseSelect } from '@/components/root-cause-select';
 import { CloseChecklistDialog } from '@/components/close-checklist';
+import { CaseQuickResolution } from '@/components/case-quick-resolution';
+import { quickClose } from '@/lib/quick-resolution';
 import { nextStatuses, transitionRequirement, workflowError } from '@/lib/workflow';
 import { AccessibleField } from '@/components/accessible-field';
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -60,7 +62,7 @@ const caseQuery = (id: string) =>
     queryFn: async () => {
       const c = await supabase.from("complaint_queue").select("*").eq("id", id).single();
       if (c.error) throw c.error;
-      const {data:privacy,error:privacyError}=await supabase.from('complaints').select('privacy_processing,withdrawal_reason,redress_none,goodwill_none,adr_rights_given,root_cause_id,regulated,complainant_type,unregulated_reason,unregulated_note,vulnerability_failure').eq('org_id',c.data.org_id ?? '').eq('id',id).single();
+      const {data:privacy,error:privacyError}=await supabase.from('complaints').select('privacy_processing,withdrawal_reason,redress_none,goodwill_none,adr_rights_given,root_cause_id,regulated,complainant_type,unregulated_reason,unregulated_note,vulnerability_failure,quick_resolution,quick_accepted_at,quick_acceptance_note').eq('org_id',c.data.org_id ?? '').eq('id',id).single();
       if(privacyError)throw privacyError;
       let noticeReceipt: {privacy_notice_language: string | null} | null = null;
       if (c.data.channel === 'web_form' && c.data.org_id) {
@@ -215,6 +217,7 @@ function CaseView() {
           </Card>
 
           {c.id&&c.org_id&&<CaseClassification c={{...c,id:c.id,org_id:c.org_id}} adrName={configuredCountries.find(x=>x.country_code===c.country_code)?.adr_name} canChange={!c.anonymised_at&&!c.legal_hold&&!c.privacy_processing&&(m.role==='org_admin'||m.role==='complaints_manager'||(m.role==='agent'&&c.assigned_to===m.user.id))} onSaved={refresh}/>}
+          {c.id&&c.org_id&&<CaseQuickResolution c={{...c,id:c.id,org_id:c.org_id}} letters={letters} canChange={!c.anonymised_at&&!c.legal_hold&&!c.privacy_processing&&(m.role==='org_admin'||m.role==='complaints_manager'||(m.role==='agent'&&c.assigned_to===m.user.id))} onSaved={refresh}/>}
           <SupportNeeds org={orgId} id={id} role={m.role} user={m.user.id} assigned={c.assigned_to} locked={Boolean(c.anonymised_at||c.privacy_processing||c.legal_hold||status==='closed')} zone={m.org?.time_zone??'Europe/Dublin'} onSaved={refresh}/>
           <OutcomeCard causes={causes} c={c} baseCurrency={m.org?.base_currency ?? 'EUR'} canEdit={canEdit} onSave={update} />
           <CaseAdr timeZone={m.org?.time_zone??'Europe/Dublin'} orgId={orgId} id={id} role={m.role} userId={m.user.id} c={c} body={configuredCountries.find(x=>x.country_code===c.country_code)?.adr_name ?? ''} currency={m.org?.base_currency ?? 'EUR'} noRoute={adrRoute(c,configuredCountries.find(x=>x.country_code===c.country_code)?.adr_name).open?undefined:'No ombudsman route for this complaint, so no escalation can be recorded. If the ombudsman has accepted it anyway, change the classification first.'} onSaved={refresh}/>
@@ -259,7 +262,7 @@ function CaseView() {
       </div>
 
       {nextOpen && <Dialog open onOpenChange={setNextOpen}><DialogContent className="max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>Next step</DialogTitle></DialogHeader>{nextStatuses(status,m.role,m.org?.qa_required ?? false,canEdit).map(next=>{const requirement=transitionRequirement(next,status,letters,c.holding_reason);return <div key={next} className="space-y-1"><Button className="w-full whitespace-normal" variant="outline" disabled={transitionBusy || (next!=='closed' && (!!requirement || lettersResult.isPending || lettersResult.isError))} onClick={async()=>{if(next==='closed'){setNextOpen(false);setCloseOpen(true);return;}setTransitionBusy(true);try{if(await update({status:next}))setNextOpen(false);}finally{setTransitionBusy(false);}}}>{STATUSES[next]}</Button>{requirement && <p className="text-sm text-muted-foreground">{requirement}</p>}</div>;})}</DialogContent></Dialog>}
-      {closeOpen && <CloseChecklistDialog causes={causes} c={c} finalSent={['final_response_sent','escalated_to_adr'].includes(status) && letters.some(l=>l.kind.startsWith('final_') && l.status==='sent')} baseCurrency={m.org?.base_currency ?? 'EUR'} adrRequired={adrRoute(c,configuredCountries.find(x=>x.country_code===c.country_code)?.adr_name).open} onClose={()=>setCloseOpen(false)} onSave={update}/>}
+      {closeOpen && <CloseChecklistDialog causes={causes} c={c} finalSent={quickClose(c,letters)?.evidenceSent ?? (['final_response_sent','escalated_to_adr'].includes(status) && letters.some(l=>l.kind.startsWith('final_') && l.status==='sent'))} quickNote={quickClose(c,letters)?.note} baseCurrency={m.org?.base_currency ?? 'EUR'} adrRequired={quickClose(c,letters)?.adrRequired ?? adrRoute(c,configuredCountries.find(x=>x.country_code===c.country_code)?.adr_name).open} onClose={()=>setCloseOpen(false)} onSave={update}/>}
       {letterOpen && <LetterDialog c={c} onClose={() => setLetterOpen(false)} onSent={refresh} />}
     </div>
   );
@@ -414,7 +417,7 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
           <div className="grid gap-3 sm:grid-cols-2">
             <Select value={choice} onValueChange={setChoice}>
               <SelectTrigger aria-label="Letter type"><SelectValue /></SelectTrigger>
-              <SelectContent>{composerGroups(types).map(g => <SelectGroup key={g.label}><SelectLabel>{g.label}</SelectLabel>{g.options.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectGroup>)}</SelectContent>
+              <SelectContent>{composerGroups(types, c.country_code).map(g => <SelectGroup key={g.label}><SelectLabel>{g.label}</SelectLabel>{g.options.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectGroup>)}</SelectContent>
             </Select>
             <Select value={lang} onValueChange={setLang}>
               <SelectTrigger aria-label="Letter language"><SelectValue /></SelectTrigger>

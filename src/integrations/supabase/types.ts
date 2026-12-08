@@ -732,6 +732,9 @@ export type Database = {
           updated_at: string
           vulnerable: boolean
           vulnerability_failure: boolean
+          quick_accepted_at: string | null
+          quick_acceptance_note: string | null
+          quick_resolution: boolean
           vulnerable_note: string | null
           withdrawal_reason: string | null
         }
@@ -787,6 +790,9 @@ export type Database = {
           updated_at?: string
           vulnerable?: boolean
           vulnerability_failure?: boolean
+          quick_accepted_at?: string | null
+          quick_acceptance_note?: string | null
+          quick_resolution?: boolean
           vulnerable_note?: string | null
           withdrawal_reason?: string | null
         }
@@ -841,6 +847,9 @@ export type Database = {
           updated_at?: string
           vulnerable?: boolean
           vulnerability_failure?: boolean
+          quick_accepted_at?: string | null
+          quick_acceptance_note?: string | null
+          quick_resolution?: boolean
           vulnerable_note?: string | null
           withdrawal_reason?: string | null
         }
@@ -2375,6 +2384,19 @@ export type Database = {
         Returns: undefined
       }
       firm_date: { Args: { _at: string; _org: string }; Returns: string }
+      quick_resolution_deadline: {
+        Args: { _country: string; _org: string; _received: string }
+        Returns: string
+      }
+      record_quick_resolution: {
+        Args: {
+          _accepted_at: string | null
+          _case: string
+          _note: string | null
+          _org: string
+        }
+        Returns: undefined
+      }
       set_complaint_classification: {
         Args: {
           _case: string
@@ -2709,6 +2731,7 @@ export type Database = {
         | "final_partially_upheld"
         | "final_not_upheld"
         | "information_request"
+        | "summary_resolution"
         | "closure"
         | "custom"
     }
@@ -2912,6 +2935,7 @@ export const Constants = {
         "final_partially_upheld",
         "final_not_upheld",
         "information_request",
+        "summary_resolution",
         "closure",
         "custom",
       ],

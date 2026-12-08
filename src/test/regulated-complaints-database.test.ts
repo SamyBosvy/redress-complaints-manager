@@ -108,6 +108,6 @@ describe('regulated vs unregulated (0065)',()=>{
     const sql=readFileSync(resolve(__dirname,'../../drizzle/migrations/0065_regulated_complaints.sql'),'utf8');
     await db.exec(sql);await db.exec(sql);
     for(const [fn,text] of [['complaints_status_guard()','adr_route_open'],['adr_guard()','adr_route_open'],['demo_seed()','Regulated vs unregulated examples']] as const)
-      expect((await one<{n:number}>(`SELECT count(*)::int n FROM regexp_matches(pg_get_functiondef('public.${fn}'::regprocedure),$1,'g')`,[text])).n).toBe(fn==='complaints_status_guard()'?2:1);
+      expect((await one<{n:number}>(`SELECT count(*)::int n FROM regexp_matches(pg_get_functiondef('public.${fn}'::regprocedure),$1,'g')`,[text])).n).toBe(fn==='complaints_status_guard()'?3:1); // 3 = two from 0065, one in the fast lane (0070)
   });
 });

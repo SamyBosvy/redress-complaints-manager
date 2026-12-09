@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate, useRouter } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CheckCircle2, Circle, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -34,6 +34,8 @@ function Portal() {
   // The customer's language: ?lang=, else the complaint's correspondence language, else English.
   const lang = portalLanguage(urlLang, view?.language);
   const t = PORTAL_TEXT[lang];
+  // The tab title and page language follow the customer's language, not just the visible text.
+  useEffect(() => { document.title = `${t.pageTitle} — Redress`; document.documentElement.lang = lang; return () => { document.documentElement.lang = 'en'; }; }, [lang, t.pageTitle]);
   const switcher = <div className="flex items-center gap-2 text-sm">
     <label htmlFor="portal-language" className="text-muted-foreground">{t.languageLabel}</label>
     <select id="portal-language" lang={lang} className="rounded-md border bg-background px-2 py-1" value={lang} onChange={e => void navigate({ search: { lang: e.target.value }, replace: true })}>

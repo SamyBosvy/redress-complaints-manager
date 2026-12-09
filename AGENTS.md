@@ -138,3 +138,4 @@
 - Letters: dates in letter text and PDFs use letterDate() in the letter's language (en keeps 'dd Mon yyyy'); French footer puts a space before colons.
 - Regulatory pack: breakdown tables flow on the same page (section() in regulatory-pdf.ts); a new page only when a heading plus a few rows won't fit.
 - CSV: numeric cells are never prefixed (negatives stay numbers); text starting = + - @ tab CR is. Board and regulatory PDFs flow short tables via section().
+- Demo seed (0091): Antoine Dubois dispute EUR 2,300; adr_escalated event text quotes the linked ombudsman reference. Portal sets document.title/lang from the portal language. Paused clocks hide the internal target so the queue chip fits.

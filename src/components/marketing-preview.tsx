@@ -1,9 +1,9 @@
-// Real screenshots of the live demo firm (Northwind Payments EMI, fictional data), taken 7 Dec 2026.
+// Real screenshots of the live demo firm (Northwind Payments EMI, fictional data), taken 9 Dec 2026.
 // Retake them if the queue, case page or MI dashboard changes visibly.
 const shots = {
-  queue: { src: '/screenshots/queue.webp', width: 1384, height: 918, alt: 'Complaint queue in the demo: eleven complaints with status, assigned handler and business days left, one overdue in red, high-priority and vulnerable customers flagged.' },
-  case: { src: '/screenshots/case.webp', width: 1380, height: 815, alt: 'A demo complaint one business day overdue: deadline strip, handling, complaint details, deadlines panel and case timeline.' },
-  mi: { src: '/screenshots/mi.webp', width: 1379, height: 585, alt: 'Management information in the demo: uphold rate 57.1%, breach rate 6.3%, results by month and root causes of closed complaints.' },
+  queue: { src: '/screenshots/queue.webp', width: 1370, height: 756, alt: 'Complaint queue in the demo: complaints from five countries with flags, status, handler and business days left, one overdue in red, a paused Spanish clock, high-priority and vulnerable customers flagged.' },
+  case: { src: '/screenshots/case.webp', width: 1370, height: 850, alt: 'A demo complaint three business days overdue: deadline strip, case journey, handling, complaint details, AI summary and customer link panels.' },
+  mi: { src: '/screenshots/mi.webp', width: 1370, height: 712, alt: 'Reports in the demo: 44 complaints received, 60% upheld or partly upheld, 100% resolved within deadline, 88.6% acknowledged on time, with possible systemic issues, AI complaint themes and unauthorised payments sections.' },
 } as const;
 
 function Shot({ shot, caption }: { shot: (typeof shots)[keyof typeof shots]; caption: string }) {
@@ -25,7 +25,7 @@ export function MarketingPreview() {
       <Shot shot={shots.queue} caption="The queue: every clock counts business days on the customer's country calendar." />
       <div className="mt-8 grid items-start gap-8 lg:grid-cols-[1.1fr_1fr]">
         <Shot shot={shots.case} caption="A case: deadline in force, who has it, and every step on the timeline." />
-        <Shot shot={shots.mi} caption="Management information, calculated in the database from SQL views." />
+        <Shot shot={shots.mi} caption="Reports: volumes, outcomes and deadline performance, with systemic issues and AI themes." />
       </div>
     </div>
   </section>;

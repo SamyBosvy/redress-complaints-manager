@@ -51,7 +51,7 @@ export function CaseTimeline({ org, id, user, search, onSearch, nameOf, renderEv
       <ol className="space-y-4">{rows.map(event => { const detail = event.detail as { text?: string; mentions?: string[] }; return <li key={event.id} className="relative min-w-0 break-words pl-10 pt-1 text-sm [overflow-wrap:anywhere] before:absolute before:left-[13.5px] before:top-8 before:-bottom-4 before:w-px before:bg-border last:before:hidden">
         <EventMarker kind={event.kind} detail={event.detail} />
         {event.kind === 'note' ? <p className="whitespace-pre-wrap rounded bg-muted px-2 py-1">{mentionSegments(detail.text ?? '', detail.mentions ?? [], members.data ?? []).map((part, i) => part.highlighted ? <strong key={i} className="text-primary">{part.text}</strong> : <span key={i}>{part.text}</span>)}</p> : renderEvent(event)}
-        <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground tabular">{event.actor && <UserAvatar size="xs" name={nameOf(event.actor)} seed={event.actor} />}<span>{nameOf(event.actor)} · {formatDateTime(event.created_at)}</span></p>
+        <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground tabular">{event.actor && <UserAvatar size="xs" name={nameOf(event.actor)} seed={event.actor} />}<span>{event.actor ? nameOf(event.actor) : 'System'} · {formatDateTime(event.created_at)}</span></p>
       </li>; })}</ol>
       {query.isFetchNextPageError && <p role="status" className="mt-3 text-sm text-destructive">Couldn't load more events. Try again.</p>}
       {query.hasNextPage && <Button className="mt-4" variant="outline" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>{query.isFetchingNextPage ? 'Loading…' : 'Load more'}</Button>}

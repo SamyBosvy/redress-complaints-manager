@@ -13,7 +13,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { AccessibleField } from './accessible-field';
 
 const TONE = { success: 'text-success', warning: 'text-warning', destructive: 'text-destructive', muted: 'text-muted-foreground' } as const;
-const money = (d: Pick<PaymentDispute, 'amount' | 'currency'>) => d.amount == null ? '' : `${d.currency ?? ''} ${Number(d.amount).toFixed(2)}`.trim();
+// "EUR 2,300.00": thousands separators so large amounts read at a glance.
+const money = (d: Pick<PaymentDispute, 'amount' | 'currency'>) => d.amount == null ? '' : `${d.currency ?? ''} ${Number(d.amount).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`.trim();
 
 /** Case page: the unauthorised-payment refund (end of next business day) and any chargebacks. */
 export function PaymentDisputes({ orgId, caseId, today, currency, canEdit, suggestUnauthorised }: { orgId: string; caseId: string; today: string; currency: string; canEdit: boolean; suggestUnauthorised: boolean }) {
@@ -27,7 +28,7 @@ export function PaymentDisputes({ orgId, caseId, today, currency, canEdit, sugge
       <dl className="mt-2 grid grid-cols-2 gap-1 tabular">
         <dt className="text-muted-foreground">Noted or told on</dt><dd>{formatDay(unauth.notified_on!)}</dd>
         <dt className="text-muted-foreground">Refund due by</dt><dd>{unauth.refund_due ? formatDay(unauth.refund_due) : '–'}</dd>
-        {unauth.refunded_on && <><dt className="text-muted-foreground">Refunded</dt><dd>{formatDay(unauth.refunded_on)}{unauth.refund_amount != null ? ` · ${Number(unauth.refund_amount).toFixed(2)}` : ''}</dd></>}
+        {unauth.refunded_on && <><dt className="text-muted-foreground">Refunded</dt><dd>{formatDay(unauth.refunded_on)}{unauth.refund_amount != null ? ` · ${Number(unauth.refund_amount).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : ''}</dd></>}
         {unauth.withheld && <><dt className="text-muted-foreground">Reported to</dt><dd>{unauth.reported_to} · {unauth.reported_on ? formatDay(unauth.reported_on) : ''}</dd></>}
       </dl>
       {unauth.withheld && <p className="mt-1 text-xs">Grounds: {unauth.withheld_grounds}</p>}

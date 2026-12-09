@@ -197,8 +197,7 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
         <QueueViews orgId={orgId} user={m.user.id} role={m.role} search={search} onOpen={(s) => navigate({ search: s })} />
         <div className="relative w-full sm:w-56">
           <Search aria-hidden="true" className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input className="pl-8" placeholder="Reference, name or customer ID" value={search.q ?? ""}
-            onChange={(e) => update({ q: e.target.value })} />
+          <QueueSearchBox value={search.q ?? ""} onSearch={(q) => update({ q })} />
         </div>
         <Filter label="Status" value={search.status ?? ALL} onChange={(v) => update({ status: v === ALL ? undefined : v })} options={STATUSES} />
         <Filter label="Category" value={search.category ?? ALL} onChange={(v) => update({ category: v === ALL ? undefined : v })} options={CATEGORIES} />
@@ -348,4 +347,25 @@ function Filter({ label, value, onChange, options }: { label: string; value: str
       </SelectContent>
     </Select>
   );
+}
+
+
+/** The queue search waits until typing pauses (350 ms) before it filters, so each letter doesn't reload the list.
+ *  Enter searches straight away; Clear all and saved views still reset the box. */
+function QueueSearchBox({ value, onSearch }: { value: string; onSearch: (q: string) => void }) {
+  const [text, setText] = useState(value);
+  const latest = useRef(onSearch);
+  latest.current = onSearch;
+  // What we last sent: when the URL catches up with it, keep what the person has typed since.
+  const sent = useRef(value);
+  const send = (q: string) => { sent.current = q; latest.current(q); };
+  useEffect(() => { if (value !== sent.current) { sent.current = value; setText(value); } }, [value]);
+  useEffect(() => {
+    if (text === sent.current) return;
+    const t = setTimeout(() => send(text), 350);
+    return () => clearTimeout(t);
+  }, [text]);
+  return <Input className="pl-8" aria-label="Search the queue" placeholder="Reference, name or customer ID" value={text}
+    onChange={(e) => setText(e.target.value)}
+    onKeyDown={(e) => { if (e.key === 'Enter' && text !== sent.current) send(text); }} />;
 }

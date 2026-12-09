@@ -128,7 +128,7 @@ function Index() {
         </section>
         <section id="about" aria-labelledby="about-heading" className="mx-auto max-w-6xl scroll-mt-6 px-4 py-16 sm:px-6 md:py-20">
           <div className="max-w-3xl"><p className="text-sm font-medium text-primary">Why I built this</p><h2 id="about-heading" className="mt-3 font-display text-3xl font-semibold tracking-normal">Built by someone who handled the complaints.</h2>
-            <p className="mt-6 text-lg leading-relaxed text-muted-foreground">I'm {PORTFOLIO.author}. I ran EU/UK complaints at a global fintech, and I have a law degree. Redress is the tool I wished my team had: a deadline clock per country, letters that always carry the ombudsman referral, a second pair of eyes on every final response, and a record nobody can edit after the fact.</p>
+            <p className="mt-6 text-lg leading-relaxed text-muted-foreground">I'm {PORTFOLIO.author}. I ran EU/UK complaints at Square/Block, and I have a law degree. Redress is the tool I wished my team had: a deadline clock per country, letters that always carry the ombudsman referral, a second pair of eyes on every final response, and a record nobody can edit after the fact.</p>
             <p className="mt-4 text-lg leading-relaxed text-muted-foreground">I designed the workflow from real PSD2 and ombudsman rules, and enforced it in the database rather than the screen, so the app cannot cut corners even when someone tries.</p>
             <div className="mt-8"><ProjectLinks /></div>
           </div>

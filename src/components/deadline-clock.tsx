@@ -60,8 +60,8 @@ export function DeadlineClock({
       tabIndex={due ? 0 : undefined}
       className={cn("relative inline-flex max-w-full items-center gap-1 overflow-hidden whitespace-nowrap rounded px-2 pb-1.5 pt-1 text-xs font-medium tabular", tones[tone])}
     >
-      {isPaused ? <PauseCircle aria-hidden="true" className="h-3 w-3 shrink-0" /> : <Clock aria-hidden="true" className="h-3 w-3 shrink-0" />} <span className="truncate">{label}</span>
-      {view.target && !isPaused && <span className={cn("ml-1 text-[10px] font-normal", view.targetMissed ? "text-warning" : undefined)}>· {view.target}</span>}
+      {isPaused ? <PauseCircle aria-hidden="true" className="h-3 w-3 shrink-0" /> : <Clock aria-hidden="true" className="h-3 w-3 shrink-0" />} <span className="shrink-0">{label}</span>
+      {view.target && !isPaused && <span className={cn("ml-1 min-w-0 truncate text-[10px] font-normal", view.targetMissed ? "text-warning" : undefined)}>· {view.target}</span>}
       {progress !== null && (
         <span className="absolute inset-x-0 bottom-0 h-0.5 bg-background/60" aria-hidden="true">
           <span className={cn("block h-full", bars[tone])} style={{ width: `${Math.round(progress * 100)}%` }} />

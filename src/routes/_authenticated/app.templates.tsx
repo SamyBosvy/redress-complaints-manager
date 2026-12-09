@@ -131,7 +131,7 @@ function Templates() {
           <p className="px-3 pb-1 text-xs font-semibold uppercase text-muted-foreground">Built-in</p>
           {BUILT_IN_KINDS.map((k) => (
             <Button variant="ghost" key={k} onClick={() => changeTemplate(()=>setChoice(k))}
-              className={cn("block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-muted", k === choice && "bg-accent text-accent-foreground font-medium")}>
+              className={cn("block h-auto w-full whitespace-normal rounded-md px-3 py-2 text-left text-sm leading-snug hover:bg-muted", k === choice && "bg-accent text-accent-foreground font-medium")}>
               {TEMPLATE_KINDS[k]}
             </Button>
           ))}

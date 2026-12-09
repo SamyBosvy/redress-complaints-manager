@@ -101,11 +101,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 // Inline, pre-paint: applies the stored theme before first render to avoid a flash.
 const themeInitScript = `(function(){try{var t=localStorage.getItem('redress-theme');if(t!=='light'&&t!=='dark'&&t!=='system')t='system';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);}catch(e){}var c='comfortable';try{if(localStorage.getItem('redress-density')==='compact')c='compact';}catch(e){}document.documentElement.setAttribute('data-density',c);})();`;
 
+// The skip link appears only for someone moving with the Tab key: some browsers mark focus as keyboard focus after a
+// click-driven page change or a screenshot shortcut, which showed the link to mouse users.
+const tabbingScript = `(function(){var h=document.documentElement;addEventListener('keydown',function(e){if(e.key==='Tab')h.setAttribute('data-tabbing','')},true);addEventListener('pointerdown',function(){h.removeAttribute('data-tabbing')},true)})()`;
+
 function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: tabbingScript }} />
         <HeadContent />
       </head>
       <body>

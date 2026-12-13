@@ -187,6 +187,61 @@ export type Database = {
           },
         ]
       }
+      ai_activity: {
+        Row: {
+          complaint_id: string | null
+          duration_ms: number | null
+          feature: string
+          id: string
+          input_chars: number | null
+          input_sha256: string | null
+          model: string | null
+          occurred_at: string
+          org_id: string
+          prompt_sha256: string | null
+          redactions: number | null
+          result: NonNullable<Json>
+          status: string
+          triage_id: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          complaint_id?: string | null
+          duration_ms?: number | null
+          feature: string
+          id?: string
+          input_chars?: number | null
+          input_sha256?: string | null
+          model?: string | null
+          occurred_at?: string
+          org_id: string
+          prompt_sha256?: string | null
+          redactions?: number | null
+          result?: NonNullable<Json>
+          status: string
+          triage_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          complaint_id?: string | null
+          duration_ms?: number | null
+          feature?: string
+          id?: string
+          input_chars?: number | null
+          input_sha256?: string | null
+          model?: string | null
+          occurred_at?: string
+          org_id?: string
+          prompt_sha256?: string | null
+          redactions?: number | null
+          result?: NonNullable<Json>
+          status?: string
+          triage_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       audit_log: {
         Row: {
           action: string
@@ -294,132 +349,6 @@ export type Database = {
           },
         ]
       }
-      ai_activity: {
-        Row: {
-          complaint_id: string | null
-          duration_ms: number | null
-          feature: string
-          id: string
-          input_chars: number | null
-          input_sha256: string | null
-          model: string | null
-          occurred_at: string
-          org_id: string
-          prompt_sha256: string | null
-          redactions: number | null
-          result: Json
-          status: string
-          triage_id: string | null
-          user_id: string | null
-        }
-        Insert: {
-          complaint_id?: string | null
-          duration_ms?: number | null
-          feature: string
-          id?: string
-          input_chars?: number | null
-          input_sha256?: string | null
-          model?: string | null
-          occurred_at?: string
-          org_id: string
-          prompt_sha256?: string | null
-          redactions?: number | null
-          result?: Json
-          status: string
-          triage_id?: string | null
-          user_id?: string | null
-        }
-        Update: {
-          complaint_id?: string | null
-          duration_ms?: number | null
-          feature?: string
-          id?: string
-          input_chars?: number | null
-          input_sha256?: string | null
-          model?: string | null
-          occurred_at?: string
-          org_id?: string
-          prompt_sha256?: string | null
-          redactions?: number | null
-          result?: Json
-          status?: string
-          triage_id?: string | null
-          user_id?: string | null
-        }
-        Relationships: []
-      }
-      ombudsman_cases: {
-        Row: {
-          adr_case_id: string | null
-          body_name: string
-          closed_on: string | null
-          complaint_id: string
-          created_at: string
-          created_by: string | null
-          file_built_at: string | null
-          file_built_by: string | null
-          file_due: string | null
-          file_items: number | null
-          file_sent_on: string | null
-          file_sha256: string | null
-          id: string
-          investigation_on: string | null
-          org_id: string
-          position_summary: string | null
-          received_on: string
-          reference: string
-          referral_type: string
-          stage: string
-          updated_at: string
-        }
-        Insert: {
-          adr_case_id?: string | null
-          body_name: string
-          closed_on?: string | null
-          complaint_id: string
-          created_at?: string
-          created_by?: string | null
-          file_built_at?: string | null
-          file_built_by?: string | null
-          file_due?: string | null
-          file_items?: number | null
-          file_sent_on?: string | null
-          file_sha256?: string | null
-          id?: string
-          investigation_on?: string | null
-          org_id: string
-          position_summary?: string | null
-          received_on: string
-          reference: string
-          referral_type: string
-          stage?: string
-          updated_at?: string
-        }
-        Update: {
-          adr_case_id?: string | null
-          body_name?: string
-          closed_on?: string | null
-          complaint_id?: string
-          created_at?: string
-          created_by?: string | null
-          file_built_at?: string | null
-          file_built_by?: string | null
-          file_due?: string | null
-          file_items?: number | null
-          file_sent_on?: string | null
-          file_sha256?: string | null
-          id?: string
-          investigation_on?: string | null
-          org_id?: string
-          position_summary?: string | null
-          received_on?: string
-          reference?: string
-          referral_type?: string
-          stage?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       case_access: {
         Row: {
           complaint_id: string
@@ -429,6 +358,7 @@ export type Database = {
           reason: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           complaint_id: string
           granted_at?: string
@@ -445,7 +375,29 @@ export type Database = {
           reason?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "case_access_complaint_id_fkey"
+            columns: ["complaint_id"]
+            isOneToOne: false
+            referencedRelation: "complaint_queue"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "case_access_complaint_id_fkey"
+            columns: ["complaint_id"]
+            isOneToOne: false
+            referencedRelation: "complaints"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "case_access_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       complaint_attachments: {
         Row: {
@@ -537,6 +489,7 @@ export type Database = {
           started_at: string
           started_by: string | null
         }
+        ComputedFields: never
         Insert: {
           complaint_id: string
           credited_business_days?: number | null
@@ -561,7 +514,29 @@ export type Database = {
           started_at?: string
           started_by?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "complaint_clock_pauses_complaint_id_fkey"
+            columns: ["complaint_id"]
+            isOneToOne: false
+            referencedRelation: "complaint_queue"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "complaint_clock_pauses_complaint_id_fkey"
+            columns: ["complaint_id"]
+            isOneToOne: false
+            referencedRelation: "complaints"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "complaint_clock_pauses_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       complaint_events: {
         Row: {
@@ -874,10 +849,6 @@ export type Database = {
       }
       complaints: {
         Row: {
-          complainant_type: string
-          regulated: boolean
-          unregulated_note: string | null
-          unregulated_reason: string | null
           ack_due: string | null
           adr_rights_given: boolean
           anonymised_at: string | null
@@ -889,6 +860,7 @@ export type Database = {
           complainant_email: string | null
           complainant_name: string
           complainant_phone: string | null
+          complainant_type: string
           country_code: string
           created_at: string
           created_by: string | null
@@ -896,10 +868,6 @@ export type Database = {
           customer_sent_on: string | null
           desired_outcome: string | null
           duty_outcome: string | null
-          restricted: boolean
-          restricted_at: string | null
-          restricted_by: string | null
-          restricted_reason: string | null
           extended_due: string | null
           final_due: string | null
           goodwill_amount: number | null
@@ -915,11 +883,19 @@ export type Database = {
           priority: Database["public"]["Enums"]["complaint_priority"]
           privacy_processing: boolean
           product: Database["public"]["Enums"]["complaint_product"]
+          quick_acceptance_note: string | null
+          quick_accepted_at: string | null
+          quick_resolution: boolean
           received_at: string
           redress_amount: number | null
           redress_currency: string | null
           redress_none: boolean
           reference: string
+          regulated: boolean
+          restricted: boolean
+          restricted_at: string | null
+          restricted_by: string | null
+          restricted_reason: string | null
           root_cause_category: string | null
           root_cause_id: string | null
           root_cause_note: string | null
@@ -927,21 +903,16 @@ export type Database = {
           seq: number
           status: Database["public"]["Enums"]["complaint_status"]
           summary: string
+          unregulated_note: string | null
+          unregulated_reason: string | null
           updated_at: string
-          vulnerable: boolean
           vulnerability_failure: boolean
-          quick_accepted_at: string | null
-          quick_acceptance_note: string | null
-          quick_resolution: boolean
+          vulnerable: boolean
           vulnerable_note: string | null
           withdrawal_reason: string | null
         }
         ComputedFields: never
         Insert: {
-          complainant_type?: string
-          regulated?: boolean
-          unregulated_note?: string | null
-          unregulated_reason?: string | null
           ack_due?: string | null
           adr_rights_given?: boolean
           anonymised_at?: string | null
@@ -953,6 +924,7 @@ export type Database = {
           complainant_email?: string | null
           complainant_name: string
           complainant_phone?: string | null
+          complainant_type?: string
           country_code: string
           created_at?: string
           created_by?: string | null
@@ -960,10 +932,6 @@ export type Database = {
           customer_sent_on?: string | null
           desired_outcome?: string | null
           duty_outcome?: string | null
-          restricted?: boolean
-          restricted_at?: string | null
-          restricted_by?: string | null
-          restricted_reason?: string | null
           extended_due?: string | null
           final_due?: string | null
           goodwill_amount?: number | null
@@ -979,11 +947,19 @@ export type Database = {
           priority?: Database["public"]["Enums"]["complaint_priority"]
           privacy_processing?: boolean
           product: Database["public"]["Enums"]["complaint_product"]
+          quick_acceptance_note?: string | null
+          quick_accepted_at?: string | null
+          quick_resolution?: boolean
           received_at?: string
           redress_amount?: number | null
           redress_currency?: string | null
           redress_none?: boolean
           reference?: string
+          regulated?: boolean
+          restricted?: boolean
+          restricted_at?: string | null
+          restricted_by?: string | null
+          restricted_reason?: string | null
           root_cause_category?: string | null
           root_cause_id?: string | null
           root_cause_note?: string | null
@@ -991,20 +967,15 @@ export type Database = {
           seq?: number
           status?: Database["public"]["Enums"]["complaint_status"]
           summary: string
+          unregulated_note?: string | null
+          unregulated_reason?: string | null
           updated_at?: string
-          vulnerable?: boolean
           vulnerability_failure?: boolean
-          quick_accepted_at?: string | null
-          quick_acceptance_note?: string | null
-          quick_resolution?: boolean
+          vulnerable?: boolean
           vulnerable_note?: string | null
           withdrawal_reason?: string | null
         }
         Update: {
-          complainant_type?: string
-          regulated?: boolean
-          unregulated_note?: string | null
-          unregulated_reason?: string | null
           ack_due?: string | null
           adr_rights_given?: boolean
           anonymised_at?: string | null
@@ -1016,6 +987,7 @@ export type Database = {
           complainant_email?: string | null
           complainant_name?: string
           complainant_phone?: string | null
+          complainant_type?: string
           country_code?: string
           created_at?: string
           created_by?: string | null
@@ -1023,10 +995,6 @@ export type Database = {
           customer_sent_on?: string | null
           desired_outcome?: string | null
           duty_outcome?: string | null
-          restricted?: boolean
-          restricted_at?: string | null
-          restricted_by?: string | null
-          restricted_reason?: string | null
           extended_due?: string | null
           final_due?: string | null
           goodwill_amount?: number | null
@@ -1042,11 +1010,19 @@ export type Database = {
           priority?: Database["public"]["Enums"]["complaint_priority"]
           privacy_processing?: boolean
           product?: Database["public"]["Enums"]["complaint_product"]
+          quick_acceptance_note?: string | null
+          quick_accepted_at?: string | null
+          quick_resolution?: boolean
           received_at?: string
           redress_amount?: number | null
           redress_currency?: string | null
           redress_none?: boolean
           reference?: string
+          regulated?: boolean
+          restricted?: boolean
+          restricted_at?: string | null
+          restricted_by?: string | null
+          restricted_reason?: string | null
           root_cause_category?: string | null
           root_cause_id?: string | null
           root_cause_note?: string | null
@@ -1054,12 +1030,11 @@ export type Database = {
           seq?: number
           status?: Database["public"]["Enums"]["complaint_status"]
           summary?: string
+          unregulated_note?: string | null
+          unregulated_reason?: string | null
           updated_at?: string
-          vulnerable?: boolean
           vulnerability_failure?: boolean
-          quick_accepted_at?: string | null
-          quick_acceptance_note?: string | null
-          quick_resolution?: boolean
+          vulnerable?: boolean
           vulnerable_note?: string | null
           withdrawal_reason?: string | null
         }
@@ -1436,6 +1411,108 @@ export type Database = {
           },
         ]
       }
+      ombudsman_cases: {
+        Row: {
+          adr_case_id: string | null
+          body_name: string
+          closed_on: string | null
+          complaint_id: string
+          created_at: string
+          created_by: string | null
+          file_built_at: string | null
+          file_built_by: string | null
+          file_due: string | null
+          file_items: number | null
+          file_sent_on: string | null
+          file_sha256: string | null
+          id: string
+          investigation_on: string | null
+          org_id: string
+          position_summary: string | null
+          received_on: string
+          reference: string
+          referral_type: string
+          stage: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          adr_case_id?: string | null
+          body_name: string
+          closed_on?: string | null
+          complaint_id: string
+          created_at?: string
+          created_by?: string | null
+          file_built_at?: string | null
+          file_built_by?: string | null
+          file_due?: string | null
+          file_items?: number | null
+          file_sent_on?: string | null
+          file_sha256?: string | null
+          id?: string
+          investigation_on?: string | null
+          org_id: string
+          position_summary?: string | null
+          received_on: string
+          reference: string
+          referral_type: string
+          stage?: string
+          updated_at?: string
+        }
+        Update: {
+          adr_case_id?: string | null
+          body_name?: string
+          closed_on?: string | null
+          complaint_id?: string
+          created_at?: string
+          created_by?: string | null
+          file_built_at?: string | null
+          file_built_by?: string | null
+          file_due?: string | null
+          file_items?: number | null
+          file_sent_on?: string | null
+          file_sha256?: string | null
+          id?: string
+          investigation_on?: string | null
+          org_id?: string
+          position_summary?: string | null
+          received_on?: string
+          reference?: string
+          referral_type?: string
+          stage?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ombudsman_cases_adr_case_id_fkey"
+            columns: ["adr_case_id"]
+            isOneToOne: true
+            referencedRelation: "adr_cases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ombudsman_cases_complaint_id_fkey"
+            columns: ["complaint_id"]
+            isOneToOne: false
+            referencedRelation: "complaint_queue"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ombudsman_cases_complaint_id_fkey"
+            columns: ["complaint_id"]
+            isOneToOne: false
+            referencedRelation: "complaints"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ombudsman_cases_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       org_countries: {
         Row: {
           adr_contact: string | null
@@ -1599,30 +1676,30 @@ export type Database = {
           auto_assign_sources: string[]
           base_currency: string
           company_number: string | null
-          complaints_procedure_url: string | null
           complaints_email: string | null
+          complaints_procedure_url: string | null
           copilot_enabled: boolean
           created_at: string
           created_by: string
           firm_address: string
           home_country: string | null
           id: string
-          internal_target_days: number
           idle_timeout_minutes: number
+          internal_target_days: number
           legal_name: string
           licence_type: Database["public"]["Enums"]["licence_type"]
           max_session_hours: number
           qa_required: boolean
           qa_sample_pct: number
+          registered_office: string
           regulator: string | null
           regulator_reference: string | null
-          registered_office: string
           reopen_deadline_mode: string
           require_2fa: boolean
-          systemic_min_count: number
-          systemic_window_days: number
           retention_years: number
           setup_complete: boolean
+          systemic_min_count: number
+          systemic_window_days: number
           time_zone: string
           trial_ends_at: string
         }
@@ -1633,30 +1710,30 @@ export type Database = {
           auto_assign_sources?: string[]
           base_currency?: string
           company_number?: string | null
-          complaints_procedure_url?: string | null
           complaints_email?: string | null
+          complaints_procedure_url?: string | null
           copilot_enabled?: boolean
           created_at?: string
           created_by: string
           firm_address?: string
           home_country?: string | null
           id?: string
-          internal_target_days?: number
           idle_timeout_minutes?: number
+          internal_target_days?: number
           legal_name: string
           licence_type?: Database["public"]["Enums"]["licence_type"]
           max_session_hours?: number
           qa_required?: boolean
           qa_sample_pct?: number
+          registered_office?: string
           regulator?: string | null
           regulator_reference?: string | null
-          registered_office?: string
           reopen_deadline_mode?: string
           require_2fa?: boolean
-          systemic_min_count?: number
-          systemic_window_days?: number
           retention_years?: number
           setup_complete?: boolean
+          systemic_min_count?: number
+          systemic_window_days?: number
           time_zone?: string
           trial_ends_at?: string
         }
@@ -1666,30 +1743,30 @@ export type Database = {
           auto_assign_sources?: string[]
           base_currency?: string
           company_number?: string | null
-          complaints_procedure_url?: string | null
           complaints_email?: string | null
+          complaints_procedure_url?: string | null
           copilot_enabled?: boolean
           created_at?: string
           created_by?: string
           firm_address?: string
           home_country?: string | null
           id?: string
-          internal_target_days?: number
           idle_timeout_minutes?: number
+          internal_target_days?: number
           legal_name?: string
           licence_type?: Database["public"]["Enums"]["licence_type"]
           max_session_hours?: number
           qa_required?: boolean
           qa_sample_pct?: number
+          registered_office?: string
           regulator?: string | null
           regulator_reference?: string | null
-          registered_office?: string
           reopen_deadline_mode?: string
           require_2fa?: boolean
-          systemic_min_count?: number
-          systemic_window_days?: number
           retention_years?: number
           setup_complete?: boolean
+          systemic_min_count?: number
+          systemic_window_days?: number
           time_zone?: string
           trial_ends_at?: string
         }
@@ -1781,7 +1858,29 @@ export type Database = {
           withheld?: boolean
           withheld_grounds?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "payment_disputes_complaint_id_fkey"
+            columns: ["complaint_id"]
+            isOneToOne: false
+            referencedRelation: "complaint_queue"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_disputes_complaint_id_fkey"
+            columns: ["complaint_id"]
+            isOneToOne: false
+            referencedRelation: "complaints"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_disputes_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       portal_links: {
         Row: {
@@ -1818,7 +1917,29 @@ export type Database = {
           revoked_at?: string | null
           token_hash?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "portal_links_complaint_id_fkey"
+            columns: ["complaint_id"]
+            isOneToOne: false
+            referencedRelation: "complaint_queue"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "portal_links_complaint_id_fkey"
+            columns: ["complaint_id"]
+            isOneToOne: false
+            referencedRelation: "complaints"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "portal_links_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       portal_messages: {
         Row: {
@@ -1846,7 +1967,36 @@ export type Database = {
           link_id?: string
           org_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "portal_messages_complaint_id_fkey"
+            columns: ["complaint_id"]
+            isOneToOne: false
+            referencedRelation: "complaint_queue"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "portal_messages_complaint_id_fkey"
+            columns: ["complaint_id"]
+            isOneToOne: false
+            referencedRelation: "complaints"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "portal_messages_link_id_fkey"
+            columns: ["link_id"]
+            isOneToOne: false
+            referencedRelation: "portal_links"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "portal_messages_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       privacy_operations: {
         Row: {
@@ -2115,17 +2265,18 @@ export type Database = {
           name: string
           org_id: string
           owner: string
-          search: Json
+          search: NonNullable<Json>
           shared: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           name: string
           org_id: string
           owner?: string
-          search?: Json
+          search?: NonNullable<Json>
           shared?: boolean
           updated_at?: string
         }
@@ -2135,11 +2286,19 @@ export type Database = {
           name?: string
           org_id?: string
           owner?: string
-          search?: Json
+          search?: NonNullable<Json>
           shared?: boolean
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "queue_views_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       remediation_customers: {
         Row: {
@@ -2194,7 +2353,36 @@ export type Database = {
           status?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "remediation_customers_complaint_id_fkey"
+            columns: ["complaint_id"]
+            isOneToOne: false
+            referencedRelation: "complaint_queue"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "remediation_customers_complaint_id_fkey"
+            columns: ["complaint_id"]
+            isOneToOne: false
+            referencedRelation: "complaints"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "remediation_customers_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "remediation_customers_programme_id_fkey"
+            columns: ["programme_id"]
+            isOneToOne: false
+            referencedRelation: "remediation_programmes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       remediation_programmes: {
         Row: {
@@ -2252,7 +2440,22 @@ export type Database = {
           systemic_alert_id?: string | null
           title?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "remediation_programmes_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "remediation_programmes_systemic_alert_id_fkey"
+            columns: ["systemic_alert_id"]
+            isOneToOne: false
+            referencedRelation: "systemic_alerts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       reopen_requests: {
         Row: {
@@ -2563,7 +2766,15 @@ export type Database = {
           window_from?: string
           window_to?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "systemic_alerts_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       template_versions: {
         Row: {
@@ -2680,8 +2891,6 @@ export type Database = {
     Views: {
       complaint_queue: {
         Row: {
-          complainant_type: string | null
-          regulated: boolean | null
           ack_due: string | null
           acknowledged_at: string | null
           adr_award_amount: number | null
@@ -2697,6 +2906,7 @@ export type Database = {
           complainant_email: string | null
           complainant_name: string | null
           complainant_phone: string | null
+          complainant_type: string | null
           country_code: string | null
           created_at: string | null
           created_by: string | null
@@ -2722,6 +2932,7 @@ export type Database = {
           redress_amount: number | null
           redress_currency: string | null
           reference: string | null
+          regulated: boolean | null
           resolved_within_deadline: boolean | null
           root_cause_category: string | null
           root_cause_id: string | null
@@ -2833,67 +3044,6 @@ export type Database = {
       }
     }
     Functions: {
-      remediation_from_alert: {
-        Args: { _alert: string; _cause: string; _currency: string; _org: string; _title: string }
-        Returns: string
-      }
-      create_portal_link: {
-        Args: { _case: string; _org: string }
-        Returns: string
-      }
-      send_letter: {
-        Args: {
-          _body: string
-          _case: string
-          _custom_type_id: string | null
-          _holding_reason?: string | null
-          _kind: string
-          _language: string
-          _org: string
-          _subject: string
-        }
-        Returns: string
-      }
-      revoke_portal_links: {
-        Args: { _case: string; _org: string }
-        Returns: number
-      }
-      ombudsman_record_escalation: {
-        Args: { _case: string; _org: string }
-        Returns: string
-      }
-      can_view_case: {
-        Args: { _case: string; _org: string }
-        Returns: boolean
-      }
-      set_case_restriction: {
-        Args: { _case: string; _org: string; _reason: string; _restricted: boolean }
-        Returns: undefined
-      }
-      grant_case_access: {
-        Args: { _case: string; _org: string; _reason: string; _user: string }
-        Returns: undefined
-      }
-      revoke_case_access: {
-        Args: { _case: string; _org: string; _user: string }
-        Returns: undefined
-      }
-      portal_view: {
-        Args: { _token: string }
-        Returns: Json
-      }
-      portal_send_message: {
-        Args: { _body: string; _token: string }
-        Returns: undefined
-      }
-      refresh_systemic_alerts: {
-        Args: { _org: string }
-        Returns: number
-      }
-      review_systemic_alert: {
-        Args: { _decision: string; _id: string; _note: string; _org: string }
-        Returns: undefined
-      }
       accept_org_invite: { Args: { _hash: string }; Returns: string }
       acknowledgement_on_time: {
         Args: { "": Database["public"]["Views"]["complaint_queue"]["Row"] }
@@ -2909,6 +3059,14 @@ export type Database = {
         Args: { _complaint_id: string; _mentions?: string[]; _text: string }
         Returns: string
       }
+      adr_eligibility: {
+        Args: { _country: string; _type: string }
+        Returns: string
+      }
+      adr_route_open: {
+        Args: { _country: string; _regulated: boolean; _type: string }
+        Returns: boolean
+      }
       audit_minimise: { Args: { _row: Json; _table: string }; Returns: Json }
       business_days_between: {
         Args: { _country: string; _from: string; _org: string; _to: string }
@@ -2922,6 +3080,7 @@ export type Database = {
         Args: { _case: string; _org: string }
         Returns: boolean
       }
+      can_view_case: { Args: { _case: string; _org: string }; Returns: boolean }
       case_mention_members: {
         Args: { _complaint_id: string }
         Returns: {
@@ -2955,12 +3114,94 @@ export type Database = {
         }
         Returns: undefined
       }
+      clock_pause_guard: {
+        Args: { _case: string; _org: string }
+        Returns: {
+          ack_due: string | null
+          adr_rights_given: boolean
+          anonymised_at: string | null
+          assigned_to: string | null
+          assignment_source: string
+          category: Database["public"]["Enums"]["complaint_category"]
+          channel: Database["public"]["Enums"]["complaint_channel"]
+          closed_at: string | null
+          complainant_email: string | null
+          complainant_name: string
+          complainant_phone: string | null
+          complainant_type: string
+          country_code: string
+          created_at: string
+          created_by: string | null
+          customer_ref: string | null
+          customer_sent_on: string | null
+          desired_outcome: string | null
+          duty_outcome: string | null
+          extended_due: string | null
+          final_due: string | null
+          goodwill_amount: number | null
+          goodwill_currency: string | null
+          goodwill_none: boolean
+          holding_reason: string | null
+          holding_sent_at: string | null
+          id: string
+          language: string
+          legal_hold: boolean
+          org_id: string
+          outcome: Database["public"]["Enums"]["complaint_outcome"] | null
+          priority: Database["public"]["Enums"]["complaint_priority"]
+          privacy_processing: boolean
+          product: Database["public"]["Enums"]["complaint_product"]
+          quick_acceptance_note: string | null
+          quick_accepted_at: string | null
+          quick_resolution: boolean
+          received_at: string
+          redress_amount: number | null
+          redress_currency: string | null
+          redress_none: boolean
+          reference: string
+          regulated: boolean
+          restricted: boolean
+          restricted_at: string | null
+          restricted_by: string | null
+          restricted_reason: string | null
+          root_cause_category: string | null
+          root_cause_id: string | null
+          root_cause_note: string | null
+          rule_set_id: string | null
+          seq: number
+          status: Database["public"]["Enums"]["complaint_status"]
+          summary: string
+          unregulated_note: string | null
+          unregulated_reason: string | null
+          updated_at: string
+          vulnerability_failure: boolean
+          vulnerable: boolean
+          vulnerable_note: string | null
+          withdrawal_reason: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "complaints"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       complaint_deadlines: {
         Args: {
           _country: string
           _org: string
           _product: string
           _received: string
+        }
+        Returns: Json
+      }
+      complaint_deadlines_from: {
+        Args: {
+          _country: string
+          _org: string
+          _product: string
+          _received: string
+          _sent: string
         }
         Returns: Json
       }
@@ -2974,6 +3215,10 @@ export type Database = {
         Returns: string
       }
       create_organisation: { Args: { _legal_name: string }; Returns: string }
+      create_portal_link: {
+        Args: { _case: string; _org: string }
+        Returns: string
+      }
       decide_reopen_request: {
         Args: {
           _decision: string
@@ -2990,51 +3235,24 @@ export type Database = {
         Args: { _at: string; _complaint: string }
         Returns: undefined
       }
-      adr_eligibility: { Args: { _country: string; _type: string }; Returns: string }
-      adr_route_open: {
-        Args: { _country: string; _regulated: boolean; _type: string }
-        Returns: boolean
-      }
+      duty_outcome_default: { Args: { _category: string }; Returns: string }
       edit_complaint_details: {
         Args: { _case: string; _org: string; _patch: Json; _reason: string }
         Returns: undefined
       }
+      extended_due_date: {
+        Args: {
+          _country: string
+          _n: number
+          _org: string
+          _start: string
+          _unit: string
+        }
+        Returns: string
+      }
       firm_date: { Args: { _at: string; _org: string }; Returns: string }
-      pause_complaint_clock: {
-        Args: { _case: string; _org: string; _reason: string }
-        Returns: undefined
-      }
-      resume_complaint_clock: {
-        Args: { _case: string; _org: string }
-        Returns: undefined
-      }
-      progress_update_due: {
-        Args: { _case: string; _org: string }
-        Returns: string
-      }
-      quick_resolution_deadline: {
-        Args: { _country: string; _org: string; _received: string }
-        Returns: string
-      }
-      record_quick_resolution: {
-        Args: {
-          _accepted_at: string | null
-          _case: string
-          _note: string | null
-          _org: string
-        }
-        Returns: undefined
-      }
-      set_complaint_classification: {
-        Args: {
-          _case: string
-          _complainant_type: string
-          _org: string
-          _reason: string
-          _regulated: boolean
-          _unregulated_note: string | null
-          _unregulated_reason: string | null
-        }
+      grant_case_access: {
+        Args: { _case: string; _org: string; _reason: string; _user: string }
         Returns: undefined
       }
       has_org_role: {
@@ -3055,10 +3273,6 @@ export type Database = {
       is_public_firm_logo: { Args: { _path: string }; Returns: boolean }
       mask_session_ip: { Args: { _ip: unknown }; Returns: string }
       my_organisations: { Args: Record<PropertyKey, never>; Returns: Json }
-      extended_due_date: {
-        Args: { _country: string; _n: number; _org: string; _start: string; _unit: string }
-        Returns: string
-      }
       my_pending_invites: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -3091,6 +3305,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      ombudsman_record_escalation: {
+        Args: { _case: string; _org: string }
+        Returns: string
+      }
       org_member_directory: {
         Args: { _org: string }
         Returns: {
@@ -3111,10 +3329,50 @@ export type Database = {
           user_id: string
         }[]
       }
+      pause_complaint_clock: {
+        Args: { _case: string; _org: string; _reason: string }
+        Returns: undefined
+      }
+      pause_shift: {
+        Args: {
+          _bdays: number
+          _country: string
+          _date: string
+          _days: number
+          _org: string
+          _unit: string
+        }
+        Returns: string
+      }
       pick_assignee: {
         Args: { _complaint: string; _org: string }
         Returns: string
       }
+      portal_link_for: {
+        Args: { _token: string }
+        Returns: {
+          complaint_id: string
+          created_at: string
+          created_by: string | null
+          expires_at: string
+          id: string
+          last_used_at: string | null
+          org_id: string
+          revoked_at: string | null
+          token_hash: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "portal_links"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      portal_send_message: {
+        Args: { _body: string; _token: string }
+        Returns: undefined
+      }
+      portal_view: { Args: { _token: string }; Returns: Json }
       privacy_anonymise_case: {
         Args: {
           _actor: string
@@ -3153,6 +3411,10 @@ export type Database = {
         Args: { _org: string; _years: number }
         Returns: undefined
       }
+      progress_update_due: {
+        Args: { _case: string; _org: string }
+        Returns: string
+      }
       public_form_details: {
         Args: { _id: string; _language: string }
         Returns: Json
@@ -3161,12 +3423,26 @@ export type Database = {
         Args: { _case: string; _org: string }
         Returns: Json
       }
+      queue_view_search_ok: { Args: { _s: Json }; Returns: boolean }
+      quick_resolution_deadline: {
+        Args: { _country: string; _org: string; _received: string }
+        Returns: string
+      }
       rebalance_complaint: {
         Args: { _complaint: string; _org: string }
         Returns: string
       }
       recalculate_complaint: {
         Args: { _case: string; _org: string; _reason: string }
+        Returns: undefined
+      }
+      record_quick_resolution: {
+        Args: {
+          _accepted_at: string
+          _case: string
+          _note: string
+          _org: string
+        }
         Returns: undefined
       }
       recovery_attempt: {
@@ -3180,6 +3456,17 @@ export type Database = {
       recovery_store: {
         Args: { _hashes: Json; _org: string }
         Returns: undefined
+      }
+      refresh_systemic_alerts: { Args: { _org: string }; Returns: number }
+      remediation_from_alert: {
+        Args: {
+          _alert: string
+          _cause: string
+          _currency: string
+          _org: string
+          _title: string
+        }
+        Returns: string
       }
       remove_complaint_attachment: {
         Args: { _attachment: string; _org: string; _reason: string }
@@ -3230,6 +3517,18 @@ export type Database = {
         Args: { _country: string; _org: string; _product: string }
         Returns: string
       }
+      resume_complaint_clock: {
+        Args: { _case: string; _org: string }
+        Returns: undefined
+      }
+      review_systemic_alert: {
+        Args: { _decision: string; _id: string; _note: string; _org: string }
+        Returns: undefined
+      }
+      revoke_case_access: {
+        Args: { _case: string; _org: string; _user: string }
+        Returns: undefined
+      }
       revoke_member_sessions: {
         Args: { _org: string; _user: string }
         Returns: undefined
@@ -3238,6 +3537,10 @@ export type Database = {
       revoke_org_invite: {
         Args: { _invite: string; _org: string }
         Returns: undefined
+      }
+      revoke_portal_links: {
+        Args: { _case: string; _org: string }
+        Returns: number
       }
       save_rule_assignment: {
         Args: {
@@ -3249,7 +3552,43 @@ export type Database = {
         Returns: undefined
       }
       seed_templates: { Args: { _org: string }; Returns: undefined }
+      seed_templates_es: { Args: { _org: string }; Returns: undefined }
+      seed_templates_fr: { Args: { _org: string }; Returns: undefined }
+      send_letter: {
+        Args: {
+          _body: string
+          _case: string
+          _custom_type_id: string
+          _holding_reason?: string
+          _kind: string
+          _language: string
+          _org: string
+          _subject: string
+        }
+        Returns: string
+      }
       session_expiry_job: { Args: { _at?: string }; Returns: number }
+      set_case_restriction: {
+        Args: {
+          _case: string
+          _org: string
+          _reason: string
+          _restricted: boolean
+        }
+        Returns: undefined
+      }
+      set_complaint_classification: {
+        Args: {
+          _case: string
+          _complainant_type: string
+          _org: string
+          _reason: string
+          _regulated: boolean
+          _unregulated_note: string
+          _unregulated_reason: string
+        }
+        Returns: undefined
+      }
       set_default_rule: {
         Args: { _org: string; _rule: string }
         Returns: undefined
@@ -3359,10 +3698,10 @@ export type Database = {
         | "final_partially_upheld"
         | "final_not_upheld"
         | "information_request"
-        | "summary_resolution"
-        | "progress_update"
         | "closure"
         | "custom"
+        | "summary_resolution"
+        | "progress_update"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -3564,10 +3903,10 @@ export const Constants = {
         "final_partially_upheld",
         "final_not_upheld",
         "information_request",
-        "summary_resolution",
-        "progress_update",
         "closure",
         "custom",
+        "summary_resolution",
+        "progress_update",
       ],
     },
   },

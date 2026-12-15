@@ -1,3 +1,4 @@
+import { DateInput } from '@/components/date-input';
 import { acknowledgementSearch, responseMetrics } from '@/lib/response-metrics';
 import { AfmKurReport } from '@/components/afm-kur-report';
 import { ComplaintThemes } from '@/components/ai-insights';
@@ -125,7 +126,7 @@ function ReportsContent({ membership: m, search, navigate }: { membership: NonNu
         </div>
         <div className="flex flex-wrap items-end gap-3">
           <div className="space-y-1"><Label htmlFor="report-period">Period</Label><Select value={search.period && Object.hasOwn(PERIOD_PRESETS, search.period) ? search.period : 'this_year'} onValueChange={period => updateSearch({ period })}><SelectTrigger id="report-period" className="w-40"><SelectValue /></SelectTrigger><SelectContent>{Object.entries(PERIOD_PRESETS).map(([key, label]) => <SelectItem key={key} value={key}>{label}</SelectItem>)}</SelectContent></Select></div>
-          {search.period === 'custom' && <><div className="space-y-1"><Label htmlFor="report-from">From</Label><Input id="report-from" type="date" value={search.from ?? from} onChange={e => updateSearch({ from: e.target.value })} /></div><div className="space-y-1"><Label htmlFor="report-to">To</Label><Input id="report-to" type="date" value={search.to ?? to} onChange={e => updateSearch({ to: e.target.value })} /></div></>}
+          {search.period === 'custom' && <><div className="space-y-1"><Label htmlFor="report-from">From</Label><DateInput id="report-from" value={search.from ?? from} onChange={e => updateSearch({ from: e.target.value })} /></div><div className="space-y-1"><Label htmlFor="report-to">To</Label><DateInput id="report-to" value={search.to ?? to} onChange={e => updateSearch({ to: e.target.value })} /></div></>}
           <div className="space-y-1"><Label htmlFor="report-scope">Complaints</Label><Select value={search.scope ?? 'all'} onValueChange={scope => updateSearch({ scope: scope === 'all' ? undefined : scope as ReportScope })}><SelectTrigger id="report-scope" className="w-44"><SelectValue /></SelectTrigger><SelectContent>{Object.entries(REPORT_SCOPES).map(([key, label]) => <SelectItem key={key} value={key}>{label}</SelectItem>)}</SelectContent></Select></div>
           <div className="flex items-center gap-2 pb-2"><Switch id="report-compare" checked={!!search.compare} onCheckedChange={compare => updateSearch({ compare })} /><Label htmlFor="report-compare">Compare with previous period</Label></div>
         </div>

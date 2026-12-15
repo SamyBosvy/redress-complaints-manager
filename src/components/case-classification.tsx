@@ -52,7 +52,7 @@ function Editor({ c, adrName, onClose, onSaved }: { c: C; adrName?: string | nul
   async function save() {
     setBusy(true);
     try {
-      const { error } = await supabase.rpc('set_complaint_classification', { _org: c.org_id, _case: c.id, _regulated: regulated === 'yes', _complainant_type: type, _unregulated_reason: regulated === 'yes' ? null : why, _unregulated_note: regulated === 'yes' ? null : note.trim() || null, _reason: reason.trim() });
+      const { error } = await supabase.rpc('set_complaint_classification', { _org: c.org_id, _case: c.id, _regulated: regulated === 'yes', _complainant_type: type, _unregulated_reason: (regulated === 'yes' ? null : why) as string, _unregulated_note: (regulated === 'yes' ? null : note.trim() || null) as string, _reason: reason.trim() });
       if (error) { toast.error(error.message); return; }
       await onSaved();
       toast.success('Classification updated.');

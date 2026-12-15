@@ -66,7 +66,7 @@ function Queue() {
 function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>;orgId:string}) {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/app" });
-  const tab: QueueTab = search.tab === 'reopen_requests' && !canDecideRequests(m.role) ? 'mine' : search.tab ?? (m.role === "agent" ? "mine" : "team");
+  const tab: QueueTab = (search.tab === 'reopen_requests' && !canDecideRequests(m.role)) || (search.tab === 'mine' && m.role === 'read_only') ? (m.role === 'read_only' ? 'team' : 'mine') : search.tab ?? (m.role === "agent" ? "mine" : "team");
   const requests = useQuery({...pendingRequestsCountQuery(orgId),enabled:canDecideRequests(m.role)});
   const params = { ...search, tab, userId: m.user.id };
   const { data: page } = useSuspenseQuery(queueQuery(orgId, params));
@@ -181,7 +181,7 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
 
       <Tabs value={tab} onValueChange={setTab} className="mt-4">
         <TabsList className="h-auto flex-wrap">
-          <TabsTrigger value="mine">My complaints</TabsTrigger>
+          {m.role!=="read_only"&&<TabsTrigger value="mine">My complaints</TabsTrigger>}
           <TabsTrigger value="team">Team queue</TabsTrigger>
           <TabsTrigger value="risk">At risk <span className="ml-1 tabular text-warning">{counts.atRisk}</span></TabsTrigger>
           <TabsTrigger value="overdue">Overdue <span className="ml-1 tabular text-destructive">{counts.overdue}</span></TabsTrigger>
@@ -226,7 +226,7 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
           ))}
           <Button variant="ghost" size="sm" onClick={clearAll}>Clear all</Button>
           {search.report_basis === 'current' && <p className="w-full text-xs text-muted-foreground">Showing current status — the report counted status at period end.</p>}
-          {search.day_section==='ack'&&<p className="w-full text-xs text-muted-foreground">Acknowledgement evidence checked for up to 200 open assigned cases; larger caseloads may be incomplete.</p>}
+          
         </div>
       )}
 

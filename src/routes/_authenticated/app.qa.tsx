@@ -8,6 +8,7 @@ import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -57,6 +58,7 @@ function QaContent({membership:m}:{membership:NonNullable<ReturnType<typeof useM
   const name=(id:string)=>id==='unassigned'?'Unassigned':members.find(x=>x.user_id===id)?.name??'Former user';
   const canDecide = ["org_admin", "complaints_manager", "qa_reviewer"].includes(m.role??'');
   const [returnFor, setReturnFor] = useState<ReviewRow | null>(null);
+  const [approveFor, setApproveFor] = useState<ReviewRow | null>(null);
   const [scoreFor, setScoreFor] = useState<ReviewRow | null>(null);
   const [comments, setComments] = useState("");
   const [card, setCard] = useState<Scorecard>(emptyScorecard());
@@ -72,7 +74,7 @@ function QaContent({membership:m}:{membership:NonNullable<ReturnType<typeof useM
 
   async function saveScorecard(r: ReviewRow) {
     const passed = scorecardPassed(card);
-    const { error } = await supabase.from("qa_reviews").update({ status: passed ? "passed" : "failed", scorecard: card as any, comments: comments || null, reviewer: m.user.id, decided_at: new Date().toISOString() }).eq("id", r.id);
+    const { error } = await supabase.from("qa_reviews").update({ status: passed ? "passed" : "failed", scorecard: card as unknown as Json, comments: comments || null, reviewer: m.user.id, decided_at: new Date().toISOString() }).eq("id", r.id);
     if (error) { toast.error(workflowError(error.message)); return; }
     toast.success(passed ? "Review passed." : "Review failed — recorded.");
     setScoreFor(null);
@@ -110,7 +112,7 @@ function QaContent({membership:m}:{membership:NonNullable<ReturnType<typeof useM
                 <td className="px-4 py-3 text-right">
                   {canDecide && r.kind === "approval" && (
                     <div className="flex justify-end gap-2">
-                      <Button size="sm" disabled={fourEyes(m.user.id,r.letters?.sent_by,r.complaints?.assigned_to) || !r.letters} onClick={() => decide(r, "approved", "")}>Approve</Button>
+                      <Button size="sm" disabled={fourEyes(m.user.id,r.letters?.sent_by,r.complaints?.assigned_to) || !r.letters} onClick={() => { setApproveFor(r); setComments(""); }}>Approve</Button>
                       <Button disabled={fourEyes(m.user.id,r.letters?.sent_by,r.complaints?.assigned_to) || !r.letters} size="sm" variant="outline" onClick={() => { setReturnFor(r); setComments(""); }}>Return</Button>
                     {fourEyes(m.user.id,r.letters?.sent_by,r.complaints?.assigned_to) && <p className="text-sm text-muted-foreground">{FOUR_EYES}</p>}
                     </div>
@@ -148,6 +150,21 @@ function QaContent({membership:m}:{membership:NonNullable<ReturnType<typeof useM
       </div>
 
       </>}
+
+      <Dialog open={!!approveFor} onOpenChange={(o) => !o && setApproveFor(null)}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Approve final response — {approveFor?.complaints?.reference}</DialogTitle></DialogHeader>
+          <p className="text-sm text-muted-foreground">The final response is marked as sent to {approveFor?.complaints?.complainant_name ?? 'the customer'}. This cannot be undone.</p>
+          <div className="space-y-2">
+            <Label htmlFor="qa-approve-comments">Comment (optional)</Label>
+            <Textarea id="qa-approve-comments" rows={3} value={comments} onChange={(e) => setComments(e.target.value)} placeholder="Anything worth recording for the handler" />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setApproveFor(null)}>Cancel</Button>
+            <Button onClick={() => { if(approveFor)void decide(approveFor, "approved", comments.trim()); setApproveFor(null); }}>Approve and send</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={!!returnFor} onOpenChange={(o) => !o && setReturnFor(null)}>
         <DialogContent>

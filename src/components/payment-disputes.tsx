@@ -1,3 +1,4 @@
+import { DateInput } from '@/components/date-input';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -68,7 +69,7 @@ function DisputeDialog({ orgId, caseId, currency, dispute, onClose }: { orgId: s
     onClose();
   }
   const set = (k: keyof typeof v) => (x: string) => setV({ ...v, [k]: x });
-  const date = (k: keyof typeof v, label: string) => <AccessibleField label={label}><Input type="date" value={String(v[k])} onChange={e => set(k)(e.target.value)} /></AccessibleField>;
+  const date = (k: keyof typeof v, label: string) => <AccessibleField label={label}><DateInput value={String(v[k])} onChange={e => set(k)(e.target.value)} /></AccessibleField>;
   return <Dialog open onOpenChange={o => { if (!o && !busy) onClose(); }}><DialogContent className="flex max-h-[90dvh] flex-col sm:max-w-xl">
     <DialogHeader><DialogTitle>{unauth ? 'Unauthorised payment' : 'Chargeback'}</DialogTitle></DialogHeader>
     <div className="min-h-0 flex-1 space-y-3 overflow-y-auto pr-1"><div className="grid gap-3 sm:grid-cols-2">

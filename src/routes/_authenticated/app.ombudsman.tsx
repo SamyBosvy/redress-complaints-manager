@@ -1,3 +1,4 @@
+import { DateInput } from '@/components/date-input';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -103,11 +104,11 @@ function RegisterDialog({ orgId, today, onClose }: { orgId: string; today: strin
         {suggestion && <p className={`border-l-4 p-2 ${suggestion.type === 'premature' ? 'border-warning bg-muted' : 'border-success bg-success/10'}`}><span className="font-medium">{REFERRALS[suggestion.type]}.</span> {suggestion.why}</p>}
         <div className="grid gap-2 sm:grid-cols-2">
           <AccessibleField label="Ombudsman's reference"><Input value={v.reference} maxLength={100} onChange={e => setV(x => ({ ...x, reference: e.target.value }))} /></AccessibleField>
-          <AccessibleField label="Date it arrived"><Input type="date" value={v.received_on} max={today} onChange={e => setV(x => ({ ...x, received_on: e.target.value }))} /></AccessibleField>
+          <AccessibleField label="Date it arrived"><DateInput value={v.received_on} max={today} onChange={e => setV(x => ({ ...x, received_on: e.target.value }))} /></AccessibleField>
           <AccessibleField label="Triage"><Select value={v.referral_type || suggestion?.type || "ready"} onValueChange={t => setV(x => ({ ...x, referral_type: t }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(REFERRALS).map(([k, l]) => <SelectItem key={k} value={k}>{l}</SelectItem>)}</SelectContent></Select></AccessibleField>
           <AccessibleField label="Stage"><Select value={v.stage} onValueChange={s => setV(x => ({ ...x, stage: s }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(STAGES).filter(([k]) => k !== 'closed').map(([k, l]) => <SelectItem key={k} value={k}>{l}</SelectItem>)}</SelectContent></Select></AccessibleField>
-          <AccessibleField label="File requested by (date from the ombudsman, if given)"><Input type="date" value={v.file_due} onChange={e => setV(x => ({ ...x, file_due: e.target.value }))} /></AccessibleField>
-          <AccessibleField label="Moved to investigation on (FOS)"><Input type="date" value={v.investigation_on} max={today} onChange={e => setV(x => ({ ...x, investigation_on: e.target.value }))} /></AccessibleField>
+          <AccessibleField label="File requested by (date from the ombudsman, if given)"><DateInput value={v.file_due} onChange={e => setV(x => ({ ...x, file_due: e.target.value }))} /></AccessibleField>
+          <AccessibleField label="Moved to investigation on (FOS)"><DateInput value={v.investigation_on} max={today} onChange={e => setV(x => ({ ...x, investigation_on: e.target.value }))} /></AccessibleField>
         </div>
       </div>}
       <DialogFooter><Button variant="outline" onClick={onClose}>Cancel</Button><Button disabled={busy || !picked || !v.reference.trim()} onClick={save}>Register</Button></DialogFooter>

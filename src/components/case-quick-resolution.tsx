@@ -36,7 +36,7 @@ export function CaseQuickResolution({ c, letters, canChange, onSaved }: { c: C; 
 
   async function clear() {
     if (!(await confirmAction({ title: 'Remove the fast resolution?', description: 'The complaint goes back to the full process (acknowledgement and final response).', confirmLabel: 'Remove' }))) return;
-    const { error } = await supabase.rpc('record_quick_resolution', { _org: c.org_id, _case: c.id, _accepted_at: null, _note: null });
+    const { error } = await supabase.rpc('record_quick_resolution', { _org: c.org_id, _case: c.id, _accepted_at: null as unknown as string, _note: null as unknown as string }); // SQL accepts null (clears the lane); generated types omit nullability
     if (error) { toast.error(error.message); return; }
     toast.success('Fast resolution removed.');
     await onSaved();

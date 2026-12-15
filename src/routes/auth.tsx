@@ -135,7 +135,7 @@ function AuthPage() {
         {(signup || SIGNUPS_OPEN) && <Button variant="link" className="mt-6 h-auto whitespace-normal px-0 text-left" onClick={() => {setSignup(!signup);setResetOpen(false);}}>
           {signup ? "Already have an account? Sign in" : "New to Redress? Create an account"}
         </Button>}
-        <div className="mt-6 flex flex-wrap gap-4 text-xs text-muted-foreground"><Link to="/privacy" className="hover:text-primary">Privacy policy</Link><Link to="/dpa" className="hover:text-primary">Data processing agreement</Link></div>
+        <div className="mt-6 flex flex-wrap gap-4 text-xs text-muted-foreground"><Link to="/privacy" className="hover:text-primary">Privacy notice</Link><Link to="/dpa" className="hover:text-primary">Data processing</Link></div>
         <p className="mt-3 text-xs text-muted-foreground">{COPYRIGHT_NOTICE}</p>
       </div>
     </main>

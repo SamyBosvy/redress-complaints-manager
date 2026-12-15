@@ -21,7 +21,7 @@ export function SystemicBanner({ orgId, role }: { orgId: string; role: string | 
   return <div role="status" className="mb-4 flex flex-wrap items-center gap-3 rounded-md border border-warning/50 bg-warning/10 px-3 py-2 text-sm">
     <AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0 text-warning" />
     <span><span className="font-medium">{open.length === 1 ? '1 possible systemic issue' : `${open.length} possible systemic issues`}:</span> {alertSubject(open[0]!)}{open.length > 1 ? ' and more' : ''}.</span>
-    <Link to="/app/reports" hash="systemic" className="ml-auto font-medium underline underline-offset-2">Review</Link>
+    <Link to="/app/reports" hash="systemic" className="ml-auto font-medium underline underline-offset-2">{canRunSystemic(role) ? 'Review' : 'View'}</Link>
   </div>;
 }
 

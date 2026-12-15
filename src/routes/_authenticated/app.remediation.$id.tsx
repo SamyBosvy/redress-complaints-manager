@@ -1,3 +1,5 @@
+import { DateInput } from '@/components/date-input';
+import { money } from '@/lib/format';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -58,7 +60,7 @@ function Detail({ orgId, firm, currency, manage, programme: p, customers }: { or
     </div>
 
     <dl className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">{([['Customers', s.total], ['Did not complain', s.nonComplainants], ['Paid', s.byStatus.paid], ['Excluded', s.byStatus.excluded], ['Unable to contact', s.byStatus.unable_to_contact], ['Dealt with', `${s.percentDone}%`]] as const).map(([k, v]) => <div key={k} className="rounded-md border p-3"><dt className="text-xs text-muted-foreground">{k}</dt><dd className="mt-1 text-lg font-semibold tabular">{v}</dd></div>)}</dl>
-    {s.totals.length > 0 && <p className="text-sm tabular">{s.totals.map(t => `${t.currency}: ${t.paid.toFixed(2)} paid of ${t.owed.toFixed(2)} owed`).join(' · ')} <span className="text-muted-foreground">(excluded customers not counted as owed)</span></p>}
+    {s.totals.length > 0 && <p className="text-sm tabular">{s.totals.map(t => `${money(t.currency,t.paid)} paid of ${money(t.currency,t.owed)} owed`).join(' · ')} <span className="text-muted-foreground">(excluded customers not counted as owed)</span></p>}
 
     <section className="grid gap-4 lg:grid-cols-2">
       <div className="space-y-3 rounded-lg border bg-card p-4 text-sm">
@@ -129,7 +131,7 @@ function CustomerDialog({ orgId, programme, currency, customer, onClose, onSaved
       <AccessibleField label="Amount owed"><Input type="number" min={0} step="0.01" value={v.amount_owed} onChange={e => set('amount_owed')(e.target.value)} /></AccessibleField>
       <AccessibleField label="Status"><Select value={v.status} onValueChange={set('status')}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(CUSTOMER_STATUS).map(([k, l]) => <SelectItem key={k} value={k}>{l}</SelectItem>)}</SelectContent></Select></AccessibleField>
       <AccessibleField label="Contact attempts"><Input type="number" min={0} max={50} value={v.contact_attempts} onChange={e => set('contact_attempts')(e.target.value)} /></AccessibleField>
-      {v.status === 'paid' && <><AccessibleField label="Amount paid"><Input type="number" min={0} step="0.01" value={v.amount_paid} onChange={e => set('amount_paid')(e.target.value)} /></AccessibleField><AccessibleField label="Paid on"><Input type="date" value={v.paid_at} onChange={e => set('paid_at')(e.target.value)} /></AccessibleField></>}
+      {v.status === 'paid' && <><AccessibleField label="Amount paid"><Input type="number" min={0} step="0.01" value={v.amount_paid} onChange={e => set('amount_paid')(e.target.value)} /></AccessibleField><AccessibleField label="Paid on"><DateInput value={v.paid_at} onChange={e => set('paid_at')(e.target.value)} /></AccessibleField></>}
       <div className="sm:col-span-2"><AccessibleField label={v.status === 'excluded' ? 'Why this customer is excluded' : v.status === 'unable_to_contact' ? 'What you tried (channels and dates)' : 'Note'}><Textarea maxLength={2000} value={v.note} onChange={e => set('note')(e.target.value)} /></AccessibleField></div>
     </div>
     {problem && <p role="status" className="text-sm text-warning">{problem}</p>}

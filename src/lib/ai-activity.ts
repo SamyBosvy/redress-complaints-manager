@@ -7,6 +7,8 @@ import { queryOptions } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database, Json } from '@/integrations/supabase/types';
 import { toCsv } from './csv';
+import { CATEGORIES } from './complaints';
+import { enumLabel } from './format';
 
 export const AI_MODEL = 'openai/gpt-6-astra';
 export type AiActivity = Database['public']['Tables']['ai_activity']['Row'];
@@ -81,7 +83,7 @@ export function describeResult(row: Pick<AiActivity, 'feature' | 'status' | 'res
   if (row.feature === 'reply_draft') return `${r['chars'] ?? '?'} characters, ${r['checks'] ?? 0} [CHECK] gap${r['checks'] === 1 ? '' : 's'}`;
   const verdict = { complaint: 'Complaint', not_complaint: 'Not a complaint', unsure: 'Unsure' }[String(r['verdict'])] ?? String(r['verdict'] ?? '');
   const parts = [`${verdict} (${Math.round(Number(r['confidence'] ?? 0) * 100)}%)`];
-  if (r['category']) parts.push(String(r['category']).replaceAll('_', ' '));
+  if (r['category']) parts.push((CATEGORIES as Record<string,string>)[String(r['category'])] ?? enumLabel(String(r['category'])));
   if (Number(r['vulnerability_signals'] ?? 0) > 0) parts.push(`${r['vulnerability_signals']} vulnerability signal${r['vulnerability_signals'] === 1 ? '' : 's'}`);
   if (r['needs_person'] === true) parts.push('needs a person');
   return parts.join(' · ');

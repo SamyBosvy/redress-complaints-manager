@@ -43,7 +43,7 @@ export function CaseAttachments({ org, id, user, role, assigned, anonymised, pro
         const error = attachmentError(file); if (error) throw new Error(error);
         const mime = attachmentMime(file.name); if (!mime) throw new Error('Unsupported file type.');
         const sha256 = await fileSha256(file);
-        const path = `${org}/${id}/${crypto.randomUUID()}-${file.name.replace(/[^\w.\-]/g, '_')}`;
+        const path = `${org}/${id}/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]/g, '_')}`;
         const stored = await supabase.storage.from('attachments').upload(path, file, { contentType: mime, upsert: false });
         if (stored.error) throw stored.error;
         const saved = await supabase.from('complaint_attachments').insert({ org_id: org, complaint_id: id, storage_path: path, file_name: file.name, mime_type: mime, size_bytes: file.size, sha256, category, description: description.trim() || null, uploaded_by: user });

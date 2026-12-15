@@ -34,6 +34,7 @@ export const qaReviewsQuery = (orgId: string, filters: QaSearch = {}, zone = 'Eu
         .from("qa_reviews")
         .select("*, complaints(reference, complainant_name, assigned_to), letters(sent_by)")
         .eq("org_id", orgId)
+        .order("decided_at", { ascending: false, nullsFirst: true })
         .order("created_at", { ascending: false })
         .order('id', { ascending: false })
         .range(offset,end);

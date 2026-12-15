@@ -5,7 +5,7 @@ export const AUDIT_EXPORT_LIMIT = 50_000;
 export const AUDIT_AREAS: Record<string, string> = {
   complaint_vulnerability: 'Support needs', complaints: 'Complaint', letters: 'Letter', qa_reviews: 'QA review', adr_cases: 'ADR case', complaint_reopenings: 'Reopening',
   template_versions: 'Template version', templates: 'Template', organisations: 'Organisation settings', org_members: 'Member',
-  complaint_events: 'Case activity', org_countries: 'Countries and ADR bodies', holidays: 'Calendar', rule_sets: 'Rule set',
+  complaint_events: 'Case activity', notifications: 'Notifications (bell)', org_countries: 'Countries and ADR bodies', holidays: 'Calendar', rule_sets: 'Rule set',
   rule_set_assignments: 'Rule assignment', root_causes: 'Root cause', org_root_causes: 'Root cause', org_invitations: 'Invitation',
   org_privacy_settings: 'Privacy settings', public_complaint_forms: 'Public complaint form', profiles: 'Profile',
 };

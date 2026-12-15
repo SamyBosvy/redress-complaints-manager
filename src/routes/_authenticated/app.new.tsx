@@ -1,3 +1,4 @@
+import { DateInput } from '@/components/date-input';
 import { AccessibleField } from '@/components/accessible-field';
 import { TEST_COMPLAINT } from '@/lib/onboarding';
 import { DuplicateWarning, useDuplicateWarning } from '@/components/customer-history';
@@ -37,8 +38,10 @@ export const Route = createFileRoute("/_authenticated/app/new")({
     return {triage:deps.triage?await context.queryClient.ensureQueryData(triagePrefillQuery(m.org.id,deps.triage)):null};
   },
   head: () => ({ meta: [{ title: "New complaint — Redress" }, { name: "description", content: "Log a customer complaint for your firm." }, { property: "og:title", content: "New complaint — Redress" }, { property: "og:description", content: "Log a customer complaint for your firm." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
-  component: ()=><NewComplaint key={Route.useSearch().triage??'manual'}/>,
+  component: NewComplaintPage,
 });
+
+function NewComplaintPage() { const search = Route.useSearch(); return <NewComplaint key={search.triage ?? 'manual'} />; }
 
 const schema = z.object({
   received_at: z.string().min(1, "Date received is required"),
@@ -146,7 +149,7 @@ function NewComplaint() {
         <F label="Channel *"><Pick value={v.channel} onChange={set("channel")} options={CHANNELS} /></F>
         <F label="Customer country *"><Pick value={v.country_code} onChange={set("country_code")} options={countryOpts} /></F>
         <F label="Language"><Pick value={v.language} onChange={set("language")} options={LANGUAGES} /></F>
-        {v.country_code === 'FR' && <F label="Date the customer sent it"><Input type="date" className="tabular" value={v.customer_sent_on} max={v.received_at.slice(0, 10)} onChange={(e) => set("customer_sent_on")(e.target.value)} /><span className="mt-1 block text-xs text-muted-foreground">Postmark date for letters. France: the 2-month answer deadline counts from this date (ACPR 2022-R-01).</span></F>}
+        {v.country_code === 'FR' && <F label="Date the customer sent it"><DateInput className="tabular" value={v.customer_sent_on} max={v.received_at.slice(0, 10)} onChange={(e) => set("customer_sent_on")(e.target.value)} /><span className="mt-1 block text-xs text-muted-foreground">Postmark date for letters. France: the 2-month answer deadline counts from this date (ACPR 2022-R-01).</span></F>}
         {phoneWarning(v.country_code, v.channel) && <p role="note" className="border-l-4 border-warning bg-muted p-3 text-sm sm:col-span-2">{phoneWarning(v.country_code, v.channel)}</p>}
       </Section>
 

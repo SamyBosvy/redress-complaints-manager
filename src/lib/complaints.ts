@@ -1,3 +1,4 @@
+import { byCountryName } from "./countries";
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
@@ -62,6 +63,6 @@ export const countriesQuery = (orgId: string) =>
     queryFn: async () => {
       const { data, error } = await supabase.from("org_countries").select("*").eq("org_id", orgId);
       if (error) throw error;
-      return data;
+      return byCountryName(data);
     },
   });

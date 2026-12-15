@@ -97,6 +97,8 @@ const caseQuery = (id: string) =>
     },
   });
 
+type CaseRecord = Awaited<ReturnType<NonNullable<ReturnType<typeof caseQuery>['queryFn']>>>['c'];
+
 export const Route = createFileRoute("/_authenticated/app/c/$id")({
   validateSearch: parseTimelineSearch,
   loader: async ({ context, params }) => {
@@ -116,6 +118,7 @@ export const Route = createFileRoute("/_authenticated/app/c/$id")({
 });
 
 type Patch = Database["public"]["Tables"]["complaints"]["Update"];
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- before/after hold a different shape for each event kind
 type Detail = { body?: string; reference?: string; stage?: string; referral?: string; items?: number; file_sent_on?: string; outstanding?: number; letter?: string; fix?: number; consider?: number; restricted?: boolean; user?: string; dispute?: string; change?: string; state?: string; refund_due?: string; refunded_on?: string; paused_days?: number; final?: string; accepted_at?: string; note?: string; window_ends?: string; changes?: Record<string,{old:unknown;new:unknown}>; channel?: string; before?: any; after?: any; reason?: string; template?: string; custom_type_id?: string; custom_type_name?: string; text?: string; comment?: string; path?: string; name?: string };
 
 const OUTCOMES = { upheld: "Upheld", partially_upheld: "Partially upheld", not_upheld: "Not upheld", withdrawn: "Withdrawn" } as const;
@@ -205,7 +208,7 @@ function CaseView() {
           <TabsContent forceMount value="overview" className="data-[state=inactive]:hidden print:data-[state=inactive]:block space-y-6 pt-4">
           <Card title="Handling">
             <div className="grid gap-4 sm:grid-cols-3">
-              <div className="space-y-2"><Button variant="outline" disabled={!canEdit || !nextStatuses(status,m.role,m.org?.qa_required ?? false,canEdit).length} onClick={()=>setNextOpen(true)}>Next step</Button></div>
+              {m.role!=="read_only"&&<div className="space-y-2"><Button variant="outline" disabled={!canEdit || !nextStatuses(status,m.role,m.org?.qa_required ?? false,canEdit).length} onClick={()=>setNextOpen(true)}>Next step</Button></div>}
               <Field label="Assigned to">
                 <Select value={c.assigned_to ?? "none"} disabled={!canEdit} onValueChange={(v) => update({ assigned_to: v === "none" ? null : v })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
@@ -348,7 +351,7 @@ function EventLine({ e, types, nameOf, letterId, letterKind, onLetter }: { e: Ev
   }
 }
 
-function OutcomeCard({ c, causes, baseCurrency, canEdit, onSave }: { causes:RootCause[]; c: any; baseCurrency: string; canEdit: boolean; onSave: (p: Patch) => Promise<boolean> }) {
+function OutcomeCard({ c, causes, baseCurrency, canEdit, onSave }: { causes:RootCause[]; c: CaseRecord; baseCurrency: string; canEdit: boolean; onSave: (p: Patch) => Promise<boolean> }) {
   const [v, setV] = useState({
     outcome: c.outcome ?? "", redress_amount: c.redress_amount ?? "", redress_currency: c.redress_currency ?? baseCurrency,
     goodwill_amount: c.goodwill_amount ?? "", goodwill_currency: c.goodwill_currency ?? baseCurrency,
@@ -400,7 +403,7 @@ function OutcomeCard({ c, causes, baseCurrency, canEdit, onSave }: { causes:Root
   );
 }
 
-function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onSent: () => Promise<unknown> }) {
+function LetterDialog({ c, onClose, onSent }: { c: CaseRecord; onClose: () => void; onSent: () => Promise<unknown> }) {
   const m = useMembership()!;
   const orgId = m.org!.id;
   const { data: templates } = useSuspenseQuery(templatesQuery(orgId));
@@ -441,7 +444,7 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
   const fortyDay = kind === "holding" && !!letterRule?.update_days ? fortyDayIssues(body, { adrName: adr?.adr_name, adrContact: values.adr_body_contact, routeOpen: route.open }) : [];
   const mediator = isFinal(kind) && c.country_code === "FR" ? mediatorIssues(body, { adrName: adr?.adr_name, adrContact: values.adr_body_contact, routeOpen: route.open }) : [];
   const ackProblems = kind === "acknowledgement" ? ackIssues(body, { country: c.country_code, reference: c.reference, dateReceived: values.date_received, finalDeadline: values.final_deadline, procedureUrl: m.org?.complaints_procedure_url, adrName: adr?.adr_name, adrContact: values.adr_body_contact, routeOpen: route.open }) : [];
-  const finalBlocked = isFinal(kind) && !["acknowledged","under_investigation","holding_response_sent","reopened"].includes(c.status);
+  const finalBlocked = isFinal(kind) && !["acknowledged","under_investigation","holding_response_sent","reopened"].includes(c.status ?? "");
   const draft = isFinal(kind) && m.org?.qa_required;
   async function markSent() {
     if(finalBlocked)return;
@@ -454,9 +457,9 @@ function LetterDialog({ c, onClose, onSent }: { c: any; onClose: () => void; onS
     if ((stripReferral || stripAckReferral) && offersReferral(body, adr?.adr_name)) { toast.error(`This complaint has no ombudsman route: remove the referral to ${adr?.adr_name} before sending.`); return; }
     if (kind === "holding" && body.includes(DELAY_PLACEHOLDER)) { toast.error(`Replace ${DELAY_PLACEHOLDER} in the letter before sending.`); return; }
     // One database step (0088 send_letter): the letter and the case's status / holding date are saved together or not at all.
-    const { error } = await supabase.rpc("send_letter", { _org: orgId, _case: c.id, _kind: kind, _custom_type_id: customTypeId ?? null, _language: lang, _subject: subject, _body: body, _holding_reason: kind === "holding" ? reason.trim().slice(0, 1000) : null });
+    const { error } = await supabase.rpc("send_letter", { _org: orgId, _case: c.id!, _kind: kind, _custom_type_id: (customTypeId ?? null) as string, _language: lang, _subject: subject, _body: body, _holding_reason: (kind === "holding" ? reason.trim().slice(0, 1000) : null) as string });
     if (error) { toast.error(workflowError(error.message)); return; }
-    const next = statusAfterLetter(kind, c.status, m.org!.qa_required);
+    const next = statusAfterLetter(kind, c.status!, m.org!.qa_required);
     await onSent();
     toast.success(next === "pending_qa" ? "Final response sent to QA for approval." : "Letter recorded as sent.");
     onClose();

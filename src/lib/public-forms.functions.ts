@@ -1,3 +1,4 @@
+import { byCountryName } from "./countries";
 import { createServerFn } from '@tanstack/react-start';
 import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
@@ -42,7 +43,7 @@ export const getPublicForm = createServerFn({ method: 'GET' })
       const { data: flag } = await supabaseAdmin.rpc('is_demo_form', { _form: parsed.id });
       demo = flag === true;
     } catch { demo = false; }
-    return { demo, id: parsed.id, firm_name: parsed.firm_name, privacy_notice: parsed.privacy_notice, notice_language: parsed.notice_language, available_languages: parsed.available_languages, privacy_notice_sha256: parsed.privacy_notice_sha256, countries: parsed.countries, logo_url };
+    return { demo, id: parsed.id, firm_name: parsed.firm_name, privacy_notice: parsed.privacy_notice, notice_language: parsed.notice_language, available_languages: parsed.available_languages, privacy_notice_sha256: parsed.privacy_notice_sha256, countries: byCountryName(parsed.countries), logo_url };
   });
 export const submitPublicComplaint = createServerFn({ method: 'POST' })
   .inputValidator((input: unknown) => publicComplaintSchema.parse(input))

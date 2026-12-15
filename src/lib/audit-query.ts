@@ -15,7 +15,8 @@ export async function fetchAuditPage(orgId: string, filters: AuditFilters, zone:
   if (filters.to) q = q.lt('created_at', auditDateBoundary(filters.to, zone, true));
   if (filters.actor) q = q.eq('actor', filters.actor);
   if (filters.action) q = q.eq('action', filters.action);
-  if (filters.area) q = q.eq('table_name', filters.area);
+  // Notification bookkeeping (bell items created and cleared) is hidden unless that area is chosen.
+  if (filters.area) q = q.eq('table_name', filters.area); else q = q.neq('table_name', 'notifications');
   // One AND-wrapped expression avoids competing PostgREST `or` parameters.
   const clauses = [caseId ? `or(${auditCaseOr(caseId)})` : '', cursor ? `or(${auditCursorOr(cursor)})` : ''].filter(Boolean);
   if (clauses.length) q = q.or(`and(${clauses.join(',')})`);

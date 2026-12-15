@@ -84,10 +84,10 @@ export function parseQueueSearch(s: Record<string, unknown>): QueueSearch {
     workload_date: date(s['workload_date']),
     day_section: DAY_SECTIONS.includes(s['day_section'] as DaySection) ? s['day_section'] as DaySection : undefined,
     day_date: date(s['day_date']),
-    day_zone: (()=>{try{if(typeof s['day_zone']==='string'){new Intl.DateTimeFormat('en',{timeZone:s['day_zone']});return s['day_zone'];}}catch{}return undefined;})(),
+    day_zone: (()=>{try{if(typeof s['day_zone']==='string'){new Intl.DateTimeFormat('en',{timeZone:s['day_zone']});return s['day_zone'];}}catch{/* unknown time zone: ignore it */}return undefined;})(),
     ack_metric: ['on_time','late','overdue'].includes(String(s['ack_metric'])) ? s['ack_metric'] as QueueSearch['ack_metric'] : undefined,
     ack_from:date(s['ack_from']),ack_to:date(s['ack_to']),ack_today:date(s['ack_today']),
-    ack_zone:(()=>{try{if(typeof s['ack_zone']==='string'){new Intl.DateTimeFormat('en',{timeZone:s['ack_zone']});return s['ack_zone'];}}catch{}return undefined;})(),
+    ack_zone:(()=>{try{if(typeof s['ack_zone']==='string'){new Intl.DateTimeFormat('en',{timeZone:s['ack_zone']});return s['ack_zone'];}}catch{/* unknown time zone: ignore it */}return undefined;})(),
     holding:yesNo(s['holding']), holding_by:instant(s['holding_by']),receipt_start:instant(s['receipt_start']),receipt_end:instant(s['receipt_end']),
     reopened:yesNo(s['reopened']),reopen_from:date(s['reopen_from']),reopen_to:date(s['reopen_to']),reopen_reason:['new_evidence','customer_disagreed','handling_error','regulator_adr_request','other'].includes(String(s['reopen_reason']))?String(s['reopen_reason']):undefined,
     adr_from:date(s['adr_from']),adr_to:date(s['adr_to']),
@@ -301,7 +301,7 @@ export async function fetchQueuePage(orgId: string, p: QueueParams): Promise<Que
     );
     return { rows: parts.flat(), total: runningCount + stoppedCount, page, pageSize: size };
   }
-  let q = applyFilters(supabase.from("complaint_queue").select(queueSelect(QUEUE_SELECT,p), { count: "exact" }), p).eq("org_id", orgId);
+  const q = applyFilters(supabase.from("complaint_queue").select(queueSelect(QUEUE_SELECT,p), { count: "exact" }), p).eq("org_id", orgId);
   const ordered = q
     .order(SORT_COLUMNS[sort], { ascending: dir === "asc", nullsFirst: false })
     .order("id", { ascending: true });

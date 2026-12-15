@@ -11,7 +11,7 @@ describe('AI activity helpers', () => {
     expect(redactionCount({ EMAIL: 2, IBAN: 1 })).toBe(3);
   });
   it('describes rows for people', () => {
-    expect(describeResult(row('triage_assessment', 'ok', { verdict: 'complaint', confidence: 0.9, category: 'fees_and_charges', vulnerability_signals: 1, needs_person: true }))).toBe('Complaint (90%) · fees and charges · 1 vulnerability signal · needs a person');
+    expect(describeResult(row('triage_assessment', 'ok', { verdict: 'complaint', confidence: 0.9, category: 'fees_and_charges', vulnerability_signals: 1, needs_person: true }))).toBe('Complaint (90%) · Fees and charges · 1 vulnerability signal · needs a person');
     expect(describeResult(row('triage_assessment', 'demo_cap'))).toBe('Not run (demo allowance used)');
     expect(describeResult(row('reply_draft', 'ok', { chars: 420, checks: 1 }))).toBe('420 characters, 1 [CHECK] gap');
     expect(describeResult(row('human_review', 'recorded', { decision: 'logged', ai_verdict: 'complaint', agreed: true, category_kept: false }))).toBe('Staff logged as a complaint; AI said complaint (agreed) · category changed');

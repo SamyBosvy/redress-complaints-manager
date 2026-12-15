@@ -1,3 +1,4 @@
+import { money } from '@/lib/format';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -43,7 +44,7 @@ function Programmes({ orgId, manage }: { orgId: string; manage: boolean }) {
           <Badge variant={p.status === 'complete' ? 'secondary' : 'outline'}>{PROGRAMME_STATUS[p.status as keyof typeof PROGRAMME_STATUS] ?? p.status}</Badge>
         </div>
         <div className="mt-3 flex items-center gap-3 text-sm tabular"><Progress value={p.summary.percentDone} className="h-2 max-w-xs" aria-label={`${p.summary.percentDone}% of customers dealt with`} /><span>{p.summary.done} of {p.summary.total} customers dealt with · {p.summary.nonComplainants} did not complain</span></div>
-        {p.summary.totals.length > 0 && <p className="mt-1 text-sm tabular text-muted-foreground">{p.summary.totals.map(t => `${t.currency} ${t.paid.toFixed(2)} paid of ${t.owed.toFixed(2)}`).join(' · ')}</p>}
+        {p.summary.totals.length > 0 && <p className="mt-1 text-sm tabular text-muted-foreground">{p.summary.totals.map(t => `${money(t.currency,t.paid)} paid of ${money(t.currency,t.owed)}`).join(' · ')}</p>}
       </li>)}</ul>}
   </div>;
 }

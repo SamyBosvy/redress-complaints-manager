@@ -2522,6 +2522,78 @@ export type Database = {
           },
         ]
       }
+      root_cause_actions: {
+        Row: {
+          action: string
+          check_on: string | null
+          created_at: string
+          created_by: string | null
+          done_on: string | null
+          due_on: string
+          effective: string | null
+          effectiveness_note: string | null
+          evidence: string | null
+          id: string
+          org_id: string
+          owner: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          root_cause_id: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          check_on?: string | null
+          created_at?: string
+          created_by?: string | null
+          done_on?: string | null
+          due_on: string
+          effective?: string | null
+          effectiveness_note?: string | null
+          evidence?: string | null
+          id?: string
+          org_id: string
+          owner?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          root_cause_id: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          action?: string
+          check_on?: string | null
+          created_at?: string
+          created_by?: string | null
+          done_on?: string | null
+          due_on?: string
+          effective?: string | null
+          effectiveness_note?: string | null
+          evidence?: string | null
+          id?: string
+          org_id?: string
+          owner?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          root_cause_id?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "root_cause_actions_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       root_causes: {
         Row: {
           active: boolean

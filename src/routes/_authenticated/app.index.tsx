@@ -235,7 +235,18 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
       <QueueBulkActions key={scope} rows={selected} orgId={orgId} role={m.role} handlers={handlers} members={members} clear={clearSelection} onBusy={setBusy}/>
 
       <div className="table-scroll mt-4 max-w-full overflow-x-auto rounded-lg border bg-card">
-        <table ref={tableRef} className="w-full table-fixed text-sm">
+        {/* Phones: one card per complaint instead of a table that has to scroll sideways. */}
+        <ul aria-label="Complaints" className="divide-y sm:hidden">
+          {page.rows.map(r => r.id && <li key={r.id}>
+            <Link to="/app/c/$id" params={{ id: r.id }} className="block space-y-1.5 px-4 py-3 hover:bg-muted/40 focus-visible:bg-accent focus-visible:outline-none">
+              <div className="flex items-center justify-between gap-2"><span className="font-mono text-xs text-primary">{r.reference}</span><DeadlineClock complaintId={r.id} daysLeft={r.days_left} status={r.status as Status} due={r.current_due} receivedAt={r.received_at} /></div>
+              <div className="flex min-w-0 items-center gap-2"><span className="truncate font-medium">{r.complainant_name}</span><CountryBadge code={r.country_code} language={r.language} showLanguage={false} className="shrink-0" />{r.priority === "high" && <span className="shrink-0 rounded bg-destructive/8 px-1 py-px text-[10px] font-medium text-destructive">High</span>}{r.vulnerable && <span className="shrink-0 rounded bg-warning/10 px-1 py-px text-[10px] font-medium text-warning">Vuln.</span>}</div>
+              <div className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground"><StatusPill status={r.status as Status} />{r.category ? <span>{CATEGORIES[r.category]}</span> : null}</div>
+            </Link>
+          </li>)}
+          {empty && <li className="px-4 py-8 text-center text-sm text-muted-foreground">{empty.kind === 'empty' ? 'No complaints yet.' : 'No complaints match this view.'}</li>}
+        </ul>
+        <table ref={tableRef} className="hidden w-full table-fixed text-sm sm:table">
           <thead className="border-b bg-muted/50 text-left text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
               <th scope="col" className="w-10 px-3 py-2.5"><TableSelectCell aria-label="Select all on this page" disabled={busy || selecting || !pageIds.length} checked={wholePage ? true : pageIds.some(id => selectedIds.has(id)) ? 'indeterminate' : false} onCheckedChange={checked => {

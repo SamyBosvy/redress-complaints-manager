@@ -36,6 +36,7 @@ import { Route as AuthenticatedAppOmbudsmanRouteImport } from './routes/_authent
 import { Route as AuthenticatedAppPrivacyRouteImport } from './routes/_authenticated/app.privacy'
 import { Route as AuthenticatedAppQaRouteImport } from './routes/_authenticated/app.qa'
 import { Route as AuthenticatedAppReportsRouteImport } from './routes/_authenticated/app.reports'
+import { Route as AuthenticatedAppRootCausesRouteImport } from './routes/_authenticated/app.root-causes'
 import { Route as AuthenticatedAppSettingsRouteImport } from './routes/_authenticated/app.settings'
 import { Route as AuthenticatedAppTemplatesRouteImport } from './routes/_authenticated/app.templates'
 import { Route as AuthenticatedAppTriageRouteImport } from './routes/_authenticated/app.triage'
@@ -190,6 +191,12 @@ const AuthenticatedAppReportsRoute = AuthenticatedAppReportsRouteImport.update({
   path: '/reports',
   getParentRoute: () => AuthenticatedAppRoute,
 } as any)
+const AuthenticatedAppRootCausesRoute =
+  AuthenticatedAppRootCausesRouteImport.update({
+    id: '/root-causes',
+    path: '/root-causes',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 const AuthenticatedAppSettingsRoute =
   AuthenticatedAppSettingsRouteImport.update({
     id: '/settings',
@@ -315,6 +322,7 @@ export interface FileRoutesByFullPath {
   '/app/privacy': typeof AuthenticatedAppPrivacyRoute
   '/app/qa': typeof AuthenticatedAppQaRoute
   '/app/reports': typeof AuthenticatedAppReportsRoute
+  '/app/root-causes': typeof AuthenticatedAppRootCausesRoute
   '/app/settings': typeof AuthenticatedAppSettingsRouteWithChildren
   '/app/templates': typeof AuthenticatedAppTemplatesRoute
   '/app/triage': typeof AuthenticatedAppTriageRoute
@@ -359,6 +367,7 @@ export interface FileRoutesByTo {
   '/app/privacy': typeof AuthenticatedAppPrivacyRoute
   '/app/qa': typeof AuthenticatedAppQaRoute
   '/app/reports': typeof AuthenticatedAppReportsRoute
+  '/app/root-causes': typeof AuthenticatedAppRootCausesRoute
   '/app/templates': typeof AuthenticatedAppTemplatesRoute
   '/app/triage': typeof AuthenticatedAppTriageRoute
   '/app/workload': typeof AuthenticatedAppWorkloadRoute
@@ -405,6 +414,7 @@ export interface FileRoutesById {
   '/_authenticated/app/privacy': typeof AuthenticatedAppPrivacyRoute
   '/_authenticated/app/qa': typeof AuthenticatedAppQaRoute
   '/_authenticated/app/reports': typeof AuthenticatedAppReportsRoute
+  '/_authenticated/app/root-causes': typeof AuthenticatedAppRootCausesRoute
   '/_authenticated/app/settings': typeof AuthenticatedAppSettingsRouteWithChildren
   '/_authenticated/app/templates': typeof AuthenticatedAppTemplatesRoute
   '/_authenticated/app/triage': typeof AuthenticatedAppTriageRoute
@@ -452,6 +462,7 @@ export interface FileRouteTypes {
     | '/app/privacy'
     | '/app/qa'
     | '/app/reports'
+    | '/app/root-causes'
     | '/app/settings'
     | '/app/templates'
     | '/app/triage'
@@ -496,6 +507,7 @@ export interface FileRouteTypes {
     | '/app/privacy'
     | '/app/qa'
     | '/app/reports'
+    | '/app/root-causes'
     | '/app/templates'
     | '/app/triage'
     | '/app/workload'
@@ -541,6 +553,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app/privacy'
     | '/_authenticated/app/qa'
     | '/_authenticated/app/reports'
+    | '/_authenticated/app/root-causes'
     | '/_authenticated/app/settings'
     | '/_authenticated/app/templates'
     | '/_authenticated/app/triage'
@@ -771,6 +784,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppReportsRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/root-causes': {
+      id: '/_authenticated/app/root-causes'
+      path: '/root-causes'
+      fullPath: '/app/root-causes'
+      preLoaderRoute: typeof AuthenticatedAppRootCausesRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/app/settings': {
       id: '/_authenticated/app/settings'
       path: '/settings'
@@ -933,6 +953,7 @@ interface AuthenticatedAppRouteChildren {
   AuthenticatedAppPrivacyRoute: typeof AuthenticatedAppPrivacyRoute
   AuthenticatedAppQaRoute: typeof AuthenticatedAppQaRoute
   AuthenticatedAppReportsRoute: typeof AuthenticatedAppReportsRoute
+  AuthenticatedAppRootCausesRoute: typeof AuthenticatedAppRootCausesRoute
   AuthenticatedAppSettingsRoute: typeof AuthenticatedAppSettingsRouteWithChildren
   AuthenticatedAppTemplatesRoute: typeof AuthenticatedAppTemplatesRoute
   AuthenticatedAppTriageRoute: typeof AuthenticatedAppTriageRoute
@@ -954,6 +975,7 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppPrivacyRoute: AuthenticatedAppPrivacyRoute,
   AuthenticatedAppQaRoute: AuthenticatedAppQaRoute,
   AuthenticatedAppReportsRoute: AuthenticatedAppReportsRoute,
+  AuthenticatedAppRootCausesRoute: AuthenticatedAppRootCausesRoute,
   AuthenticatedAppSettingsRoute: AuthenticatedAppSettingsRouteWithChildren,
   AuthenticatedAppTemplatesRoute: AuthenticatedAppTemplatesRoute,
   AuthenticatedAppTriageRoute: AuthenticatedAppTriageRoute,

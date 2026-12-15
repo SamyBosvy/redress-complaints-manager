@@ -9,6 +9,7 @@ export const DEMO_TOUR: Record<DemoRole, TourStep[]> = {
     { path: '/app', title: 'The team queue', body: 'Every open complaint with its regulatory clock: business days left under that country\'s rules. Amber means at risk, red means overdue. Filter, save views or bulk-reassign from here.' },
     { path: '/app/workload', title: 'Who is carrying what', body: 'Open cases, overdue and due-soon work per Complaints Manager against their capacity. Click a number to see the cases behind it.' },
     { path: '/app/reports', title: 'Reports and returns', body: 'Headline figures, MI by month, the draft UK FCA complaints return, Consumer Duty outcomes and possible systemic issues, all from the same data.' },
+    { path: '/app/root-causes', title: 'Fix the cause, then check it worked', body: 'Each root cause has actions with an owner and a due date. Done needs evidence, and 90 days later the team records whether complaints actually went down.' },
     { path: '/app/remediation', title: 'Putting things right for everyone', body: 'When one problem affected many customers, a remediation programme tracks each one, including people who never complained.' },
     { path: '/app/audit', title: 'The audit trail', body: 'Every change by every person, kept in the database and impossible to edit. This is what you show the regulator.' },
   ],

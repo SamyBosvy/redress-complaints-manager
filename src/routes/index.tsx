@@ -102,7 +102,7 @@ function Index() {
         </div>
       </header>
       <main id="main-content" tabIndex={-1}>
-        <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]"><div>
+        <section className={`mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 md:py-20 ${loomEmbed(PORTFOLIO.loomUrl) ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]" : ""}`}><div>
           <p className="text-sm font-medium text-primary">Built by a former EU/UK Complaints Manager at Square/Block</p>
           <h1 className="mt-5 max-w-4xl font-display text-4xl font-semibold leading-tight tracking-normal text-foreground sm:text-5xl md:text-6xl">Every complaint answered fairly, and on time.</h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">Redress helps complaints teams log, track and resolve customer complaints within regulatory deadlines, with a full audit trail. A portfolio project by {PORTFOLIO.author}, with a live demo you can use right now.</p>

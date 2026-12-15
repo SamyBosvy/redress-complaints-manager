@@ -1,3 +1,4 @@
+import { FOS_FEES, fosFeeEstimate } from '@/lib/fos-fees';
 import { DateInput } from '@/components/date-input';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -47,6 +48,7 @@ function Cases({ orgId, today, canRegister }: { orgId: string; today: string; ca
     <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
       {[['Open', open.length], ['File overdue', states.filter(s => s.label.startsWith('File overdue') || s.label === 'File due today').length], ['File due in 3 days', states.filter(s => s.tone === 'warning').length], ['Firm to answer first', open.filter(o => o.referral_type === 'premature').length]].map(([k, v]) => <div key={k} className="rounded-lg border bg-card p-3"><dt className="text-xs text-muted-foreground">{k}</dt><dd className="tabular text-2xl font-semibold">{v}</dd></div>)}
     </dl>
+    {(() => { const f = fosFeeEstimate(data); return f.cases > 0 && <p className="rounded-md border bg-card px-3 py-2 text-sm tabular"><span className="font-medium">FOS case fees {FOS_FEES.year} (estimate):</span> {f.cases} {f.cases === 1 ? 'case' : 'cases'} × £{FOS_FEES.fee} = £{f.gross.toLocaleString('en-GB')}, less the £{FOS_FEES.allowance.toLocaleString('en-GB')} annual allowance = <span className="font-medium">£{f.net.toLocaleString('en-GB')}</span>{f.allowanceLeft ? ` (£${f.allowanceLeft.toLocaleString('en-GB')} of the allowance left)` : ''}. The fee is charged whatever the outcome; £{FOS_FEES.repFirmWins} when a professional representative brings the case and the FOS finds for the firm.</p>; })()}
     <div className="flex gap-2"><Button size="sm" variant={show === 'open' ? 'default' : 'outline'} onClick={() => setShow('open')}>Open</Button><Button size="sm" variant={show === 'closed' ? 'default' : 'outline'} onClick={() => setShow('closed')}>Closed</Button></div>
     {isPending ? <p className="text-sm text-muted-foreground">Loading…</p> : rows.length === 0 ? <EmptyState icon={Scale} title={show === 'open' ? 'No open ombudsman cases' : 'No closed ombudsman cases'} description="Register a case when the ombudsman contacts you about a complaint." /> :
       <div className="table-scroll overflow-x-auto rounded-lg border"><table className="w-full text-sm">

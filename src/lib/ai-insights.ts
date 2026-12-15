@@ -86,3 +86,21 @@ export function validateThemes(value: unknown, sent: readonly { ref: string }[],
   return { overview: clean(r.overview), themes, analysed: sent.length, capped };
 }
 export const themesResult = (r: ThemesResult): Record<string, Json> => ({ complaints: r.analysed, themes: r.themes.length, sizes: r.themes.map(t => t.references.length) });
+
+// ---------- Translation (upgrade 29) ----------
+export const translateInput = z.object({ orgId: z.string().uuid(), caseId: z.string().uuid() }).strict();
+export const aiTranslationSchema = z.object({ from_language: text(60), summary: text(4000), desired_outcome: z.string().max(2000) }).strict();
+export type CaseTranslation = { from_language: string; summary: string; desired_outcome: string; original: { summary: string; desired_outcome: string } };
+/** The complaint text exactly as sent to the AI: the customer's name and identifiers replaced. */
+export function prepareTranslation(c: { complainant_name: string | null; summary: string | null; desired_outcome: string | null; language: string | null }) {
+  const hide = customerHider(c.complainant_name);
+  const s = hide(c.summary ?? ''), d = hide(c.desired_outcome ?? '');
+  const redactions = [s, d].reduce((n, r) => n + Object.values(r.redactions).reduce((a, b) => a + b, 0), 0);
+  const input = { language: c.language ?? 'unknown', summary: s.text, desired_outcome: d.text };
+  return { input, redactions, chars: s.text.length + d.text.length };
+}
+export function validateTranslation(value: unknown, original: { summary: string; desired_outcome: string }): CaseTranslation {
+  const r = aiTranslationSchema.parse(value);
+  return { from_language: clean(r.from_language), summary: clean(r.summary), desired_outcome: clean(r.desired_outcome), original };
+}
+export const translationResult = (r: CaseTranslation): Record<string, Json> => ({ chars: r.summary.length + r.desired_outcome.length });

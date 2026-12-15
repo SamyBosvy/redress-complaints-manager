@@ -12,15 +12,21 @@ import { enumLabel } from './format';
 
 export const AI_MODEL = 'openai/gpt-6-astra';
 export type AiActivity = Database['public']['Tables']['ai_activity']['Row'];
-export type AiFeature = 'triage_assessment' | 'reply_draft' | 'letter_check' | 'case_summary' | 'themes' | 'human_review';
+export type AiFeature = 'triage_assessment' | 'reply_draft' | 'letter_check' | 'case_summary' | 'themes' | 'translation' | 'human_review';
 export type AiStatus = 'ok' | 'error' | 'disabled' | 'demo_cap' | 'recorded';
 
-export const FEATURES: Record<AiFeature, string> = { triage_assessment: 'Triage assessment', reply_draft: 'Reply draft', letter_check: 'Letter check', case_summary: 'Case summary', themes: 'Complaint themes', human_review: 'Staff decision' };
+export const FEATURES: Record<AiFeature, string> = { triage_assessment: 'Triage assessment', reply_draft: 'Reply draft', letter_check: 'Letter check', case_summary: 'Case summary', themes: 'Complaint themes', translation: 'Translation', human_review: 'Staff decision' };
 export const STATUSES: Record<AiStatus, string> = { ok: 'Completed', error: 'Failed (keyword rules used)', disabled: 'Not run (AI switched off)', demo_cap: 'Not run (demo allowance used)', recorded: 'Recorded' };
 export const canSeeAiActivity = (role: string | null | undefined) => role === 'org_admin' || role === 'complaints_manager' || role === 'read_only';
 
 /** The firm's AI-use register: what each AI feature does, what it receives and the limits around it. */
 export const AI_REGISTER = [
+  {
+    feature: 'Translation',
+    purpose: 'Translates a complaint written in another language into English for staff, shown beside the original.',
+    sent: 'The complaint text and what the customer wants, with the customer\'s name and identifiers replaced by placeholders.',
+    limits: 'For understanding only. Not stored, never sent to the customer; replies are written by staff in the customer\'s language.',
+  },
   {
     feature: 'Triage assessment',
     purpose: 'Suggests whether an incoming message is a complaint, the product and category, a root cause and signs of vulnerability.',
@@ -78,6 +84,7 @@ export function describeResult(row: Pick<AiActivity, 'feature' | 'status' | 'res
   }
   if (row.status !== 'ok') return STATUSES[row.status as AiStatus] ?? row.status;
   if (row.feature === 'letter_check') return Number(r['fix'] ?? 0) + Number(r['consider'] ?? 0) === 0 ? 'No findings' : `${r['fix'] ?? 0} to fix, ${r['consider'] ?? 0} to consider`;
+  if (row.feature === 'translation') return `${r['chars'] ?? 0} characters translated`;
   if (row.feature === 'case_summary') return `${r['done'] ?? 0} done, ${r['outstanding'] ?? 0} outstanding, ${r['watch'] ?? 0} to watch`;
   if (row.feature === 'themes') return `${r['themes'] ?? 0} theme${r['themes'] === 1 ? '' : 's'} in ${r['complaints'] ?? 0} complaints`;
   if (row.feature === 'reply_draft') return `${r['chars'] ?? '?'} characters, ${r['checks'] ?? 0} [CHECK] gap${r['checks'] === 1 ? '' : 's'}`;

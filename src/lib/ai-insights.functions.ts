@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { caseSummaryInput, caseSummaryResult, prepareCaseSummary, prepareThemes, themesInput, themesResult, validateCaseSummary, validateThemes } from './ai-insights';
-import { CASE_SUMMARY_INSTRUCTIONS, THEMES_INSTRUCTIONS, caseSummarySchema, themesSchema } from './ai-insights.server';
+import { prepareTranslation, translateInput, translationResult, validateTranslation, caseSummaryInput, caseSummaryResult, prepareCaseSummary, prepareThemes, themesInput, themesResult, validateCaseSummary, validateThemes } from './ai-insights';
+import { TRANSLATION_INSTRUCTIONS, translationSchema, CASE_SUMMARY_INSTRUCTIONS, THEMES_INSTRUCTIONS, caseSummarySchema, themesSchema } from './ai-insights.server';
 import { runStructured } from './ai-run.server';
 import { logAiActivity, sha256Hex } from './ai-activity.server';
 import { AI_MODEL } from './ai-activity';
@@ -72,5 +72,29 @@ export const findThemes = createServerFn({ method: 'POST' }).middleware([require
   } catch {
     await logAiActivity(supabaseAdmin, { ...logged, status: 'error', duration_ms: Date.now() - started, result: {} });
     throw new Error('The AI could not find themes. Try again later.');
+  }
+});
+
+/** Upgrade 29: translate a complaint written in another language into English for staff. Not stored; shown beside the original. */
+export const translateCase = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((input: unknown) => translateInput.parse(input)).handler(async ({ data, context }) => {
+  const { supabase, userId } = context;
+  const { data: c, error } = await supabase.from('complaints').select('id,complainant_name,summary,desired_outcome,language,anonymised_at,privacy_processing').eq('org_id', data.orgId).eq('id', data.caseId).maybeSingle();
+  if (error || !c) throw new Error('This complaint is unavailable.');
+  if (c.anonymised_at || c.privacy_processing) throw new Error('This complaint has been anonymised or is being processed for privacy.');
+  if (!c.summary?.trim()) throw new Error('There is no complaint text to translate.');
+  await aiAllowed(supabase, data.orgId);
+  const prepared = prepareTranslation(c);
+  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  const base = { org_id: data.orgId, user_id: userId, feature: 'translation', complaint_id: c.id, input_sha256: await sha256Hex(JSON.stringify(prepared.input)), input_chars: prepared.chars, redactions: prepared.redactions } as const;
+  if (await demoAiBlocked(supabase, supabaseAdmin, data.orgId, 'translate')) { await logAiActivity(supabaseAdmin, { ...base, status: 'demo_cap', result: {} }); throw new Error(DEMO_AI_LIMIT_MESSAGE); }
+  const logged = { ...base, model: AI_MODEL, prompt_sha256: await sha256Hex(TRANSLATION_INSTRUCTIONS) };
+  const started = Date.now();
+  try {
+    const result = validateTranslation(await runStructured('translation', TRANSLATION_INSTRUCTIONS, prepared.input, translationSchema), { summary: prepared.input.summary, desired_outcome: prepared.input.desired_outcome });
+    await logAiActivity(supabaseAdmin, { ...logged, status: 'ok', duration_ms: Date.now() - started, result: translationResult(result) });
+    return result;
+  } catch {
+    await logAiActivity(supabaseAdmin, { ...logged, status: 'error', duration_ms: Date.now() - started, result: {} });
+    throw new Error('The AI could not translate this complaint. Try again later.');
   }
 });

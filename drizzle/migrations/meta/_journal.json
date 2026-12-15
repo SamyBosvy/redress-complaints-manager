@@ -666,6 +666,13 @@
       "when": 1797336775780,
       "tag": "0094_app_scam_claims",
       "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "7",
+      "when": 1797337927256,
+      "tag": "0095_ai_translation",
+      "breakpoints": true
     }
   ]
 }

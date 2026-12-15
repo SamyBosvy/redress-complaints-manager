@@ -13,7 +13,7 @@ export async function demoAiBlocked(user: Client, admin: Client, orgId: string, 
   if (demo !== true) return false;
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
   let count: number | null; let error: unknown;
-  const feature = { check: 'letter_check', summary: 'case_summary', themes: 'themes' }[kind as 'check' | 'summary' | 'themes'];
+  const feature = { check: 'letter_check', summary: 'case_summary', themes: 'themes', translate: 'translation' }[kind as 'check' | 'summary' | 'themes' | 'translate'];
   if (feature) {
     ({ count, error } = await admin.from('ai_activity').select('id', { count: 'exact', head: true }).eq('org_id', orgId).eq('feature', feature).in('status', ['ok', 'error']).gte('occurred_at', since));
   } else {

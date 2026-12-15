@@ -32,7 +32,7 @@ import { PaymentDisputes } from '@/components/payment-disputes';
 import { AppScamClaimCard } from '@/components/app-scam-claim';
 import { CaseRestriction, RestrictedBadge } from '@/components/case-restriction';
 import { LetterCheck } from '@/components/letter-check';
-import { CaseSummary } from '@/components/ai-insights';
+import { CaseSummary, CaseTranslationCard } from '@/components/ai-insights';
 import { CaseOmbudsman } from '@/components/ombudsman-case';
 import { canCheckLetter } from '@/lib/letter-check';
 import { firmDate } from '@/lib/reopening';
@@ -277,6 +277,7 @@ function CaseView() {
 
         <aside aria-label="Deadlines, customer history and timeline" className="space-y-6 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto lg:pr-1 print:static print:max-h-none print:overflow-visible">
           {c.id && c.org_id && m.org?.copilot_enabled && !c.anonymised_at && !c.privacy_processing && <Card title="AI summary"><CaseSummary orgId={c.org_id} caseId={c.id} /></Card>}
+          {c.id && c.org_id && m.org?.copilot_enabled && !c.anonymised_at && !c.privacy_processing && c.language && c.language !== 'en' && <Card title="Translation (AI)"><CaseTranslationCard orgId={c.org_id} caseId={c.id} /></Card>}
           {c.id && c.org_id && <CaseRestrictionCard c={{...c,id:c.id,org_id:c.org_id}} role={m.role} members={members} onSaved={refresh} />}
           {c.id && c.org_id && <Card title="Customer link and messages"><CustomerPortal orgId={c.org_id} caseId={c.id} canManage={!c.anonymised_at && !c.privacy_processing && (m.role === "org_admin" || m.role === "complaints_manager" || (m.role === "agent" && c.assigned_to === m.user.id))} /></Card>}
           <Card title="Deadlines">

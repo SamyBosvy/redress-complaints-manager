@@ -10,3 +10,6 @@ export const themesSchema = { type: 'object', additionalProperties: false, requi
   overview: str,
   themes: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['title', 'description', 'references', 'suggested_action'], properties: { title: str, description: str, references: list, suggested_action: str } } },
 } };
+
+export const TRANSLATION_INSTRUCTIONS = `You translate a customer's complaint into plain English for complaints staff at an EU/UK payment institution. Translate faithfully and completely: keep every fact, amount, date and the customer's tone; do not summarise, soften, add or explain anything. Keep placeholders such as [CUSTOMER] or [CARD] exactly as they are. Return the language you translated from (in English, e.g. "French"), the complaint text in English, and what the customer wants in English (empty if none was given).`;
+export const translationSchema = { type: 'object', additionalProperties: false, required: ['from_language', 'summary', 'desired_outcome'], properties: { from_language: { type: 'string' }, summary: { type: 'string' }, desired_outcome: { type: 'string' } } };

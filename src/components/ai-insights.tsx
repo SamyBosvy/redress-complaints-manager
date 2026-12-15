@@ -4,8 +4,8 @@ import { Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { useServerFn } from '@tanstack/react-start';
 import { useQueryClient } from '@tanstack/react-query';
-import { findThemes, summariseCase } from '@/lib/ai-insights.functions';
-import type { CaseSummary as Summary, ThemesResult } from '@/lib/ai-insights';
+import { findThemes, summariseCase, translateCase } from '@/lib/ai-insights.functions';
+import type { CaseSummary as Summary, CaseTranslation, ThemesResult } from '@/lib/ai-insights';
 import { Button } from './ui/button';
 
 const message = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback);
@@ -33,6 +33,25 @@ export function CaseSummary({ orgId, caseId }: { orgId: string; caseId: string }
       <p className="text-xs text-muted-foreground">AI summary from the case record, not stored. Check the file before relying on it.</p>
     </div>}
     <Button type="button" size="sm" variant="outline" disabled={busy} onClick={go}><Sparkles aria-hidden="true" className="h-4 w-4" />{busy ? 'Summarising…' : s ? 'Summarise again' : 'Summarise with AI'}</Button>
+  </div>;
+}
+
+/** Case page, complaints not in English: the complaint and what the customer wants, translated beside the original. Not stored. */
+export function CaseTranslationCard({ orgId, caseId }: { orgId: string; caseId: string }) {
+  const run = useServerFn(translateCase);
+  const [busy, setBusy] = useState(false);
+  const [t, setT] = useState<CaseTranslation | null>(null);
+  async function go() {
+    setBusy(true);
+    try { setT(await run({ data: { orgId, caseId } })); }
+    catch (e) { toast.error(message(e, 'The AI could not translate this complaint.')); }
+    finally { setBusy(false); }
+  }
+  const pair = (label: string, original: string, english: string) => (original || english) && <div className="grid gap-2 sm:grid-cols-2"><div><p className="text-xs font-medium text-muted-foreground">{label} (original)</p><p className="whitespace-pre-wrap">{original || '—'}</p></div><div><p className="text-xs font-medium text-muted-foreground">{label} (English)</p><p className="whitespace-pre-wrap">{english || '—'}</p></div></div>;
+  return <div className="space-y-3 text-sm">
+    {!t && <p className="text-muted-foreground">Read the complaint in English, side by side with the original. Replies still go to the customer in their language.</p>}
+    {t && <div role="status" className="space-y-3"><p className="text-xs text-muted-foreground">Translated from {t.from_language}. Names and identifiers are shown as placeholders.</p>{pair('Complaint', t.original.summary, t.summary)}{pair('What the customer wants', t.original.desired_outcome, t.desired_outcome)}<p className="text-xs text-muted-foreground">AI translation, not stored. Check anything that matters against the original.</p></div>}
+    <Button type="button" size="sm" variant="outline" disabled={busy} onClick={go}><Sparkles aria-hidden="true" className="h-4 w-4" />{busy ? 'Translating…' : t ? 'Translate again' : 'Translate to English'}</Button>
   </div>;
 }
 

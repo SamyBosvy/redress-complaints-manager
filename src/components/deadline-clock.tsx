@@ -1,4 +1,4 @@
-import { Clock, PauseCircle } from "lucide-react";
+import { AlertTriangle, Clock, OctagonAlert, PauseCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { type Status } from "@/lib/complaints";
 import { clockView } from "@/lib/clock-label";
@@ -60,7 +60,7 @@ export function DeadlineClock({
       tabIndex={due ? 0 : undefined}
       className={cn("relative inline-flex max-w-full items-center gap-1 overflow-hidden whitespace-nowrap rounded px-2 pb-1.5 pt-1 text-xs font-medium tabular", tones[tone])}
     >
-      {isPaused ? <PauseCircle aria-hidden="true" className="h-3 w-3 shrink-0" /> : <Clock aria-hidden="true" className="h-3 w-3 shrink-0" />} <span className="shrink-0">{label}</span>
+      {(() => { const Icon = isPaused ? PauseCircle : tone === "overdue" ? OctagonAlert : tone === "risk" ? AlertTriangle : Clock; return <Icon aria-hidden="true" className="h-3 w-3 shrink-0" />; })()}{tone === "risk" && <span className="sr-only">At risk:</span>}{tone === "overdue" && !/overdue/i.test(label) && <span className="sr-only">Overdue:</span>} <span className="shrink-0">{label}</span>
       {view.target && !isPaused && <span className={cn("ml-1 min-w-0 truncate text-[10px] font-normal", view.targetMissed ? "text-warning" : undefined)}>· {view.target}</span>}
       {progress !== null && (
         <span className="absolute inset-x-0 bottom-0 h-0.5 bg-background/60" aria-hidden="true">

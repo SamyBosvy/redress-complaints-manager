@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CaseStudyRouteImport } from './routes/case-study'
 import { Route as DpaRouteImport } from './routes/dpa'
 import { Route as InviteRouteImport } from './routes/invite'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -64,6 +65,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CaseStudyRoute = CaseStudyRouteImport.update({
+  id: '/case-study',
+  path: '/case-study',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DpaRoute = DpaRouteImport.update({
@@ -280,6 +286,7 @@ const ApiPublicJobsSessionsRoute = ApiPublicJobsSessionsRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/case-study': typeof CaseStudyRoute
   '/dpa': typeof DpaRoute
   '/invite': typeof InviteRoute
   '/privacy': typeof PrivacyRoute
@@ -323,6 +330,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/case-study': typeof CaseStudyRoute
   '/dpa': typeof DpaRoute
   '/invite': typeof InviteRoute
   '/privacy': typeof PrivacyRoute
@@ -366,6 +374,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/case-study': typeof CaseStudyRoute
   '/dpa': typeof DpaRoute
   '/invite': typeof InviteRoute
   '/privacy': typeof PrivacyRoute
@@ -411,6 +420,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/case-study'
     | '/dpa'
     | '/invite'
     | '/privacy'
@@ -454,6 +464,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/case-study'
     | '/dpa'
     | '/invite'
     | '/privacy'
@@ -496,6 +507,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/case-study'
     | '/dpa'
     | '/invite'
     | '/privacy'
@@ -541,6 +553,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  CaseStudyRoute: typeof CaseStudyRoute
   DpaRoute: typeof DpaRoute
   InviteRoute: typeof InviteRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -575,6 +588,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/case-study': {
+      id: '/case-study'
+      path: '/case-study'
+      fullPath: '/case-study'
+      preLoaderRoute: typeof CaseStudyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dpa': {
@@ -946,6 +966,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  CaseStudyRoute: CaseStudyRoute,
   DpaRoute: DpaRoute,
   InviteRoute: InviteRoute,
   PrivacyRoute: PrivacyRoute,

@@ -82,6 +82,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Redress — Complaints management for payment providers" },
       { name: "description", content: "Log, track and resolve customer complaints within regulatory deadlines." },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "Redress" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [

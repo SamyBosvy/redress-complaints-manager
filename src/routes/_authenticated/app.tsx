@@ -188,7 +188,7 @@ function AppLayout() {
             </Sheet>
           </div>
         </header>
-        <DemoBanner user={m?.user.id} />
+        <DemoBanner user={m?.user.id} role={m?.role} />
         <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 p-4 md:px-6 md:py-5 xl:px-8 xl:py-6 print:p-0"><Suspense fallback={<TableSkeleton />}><Outlet /></Suspense></main>
       </div>
       {m?.user&&<IdleSession user={m.user.id}/>}

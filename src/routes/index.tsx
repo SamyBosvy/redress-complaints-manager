@@ -49,9 +49,17 @@ const faqs = [
   ["Is this a real product?", "Redress is a portfolio project by Samy Bosvy. The live demo runs on a fictional e-money firm with fictional customers, and its data resets every day. Nothing you do in the demo reaches a real person."],
   ["Which regulations does it support?", "Redress includes PSD2 15-business-day final-response deadlines and 35-business-day extended deadlines after a holding response, with country business-day calendars. Rule sets are configurable per country and product."],
   ["How is the AI used?", "The triage copilot flags whether an incoming message is a complaint, quotes the words that show it, and spots possible vulnerability. Complaints, uncertain cases and vulnerable customers always go to a person; the AI only drafts replies to ordinary questions, and nothing is sent automatically."],
-  ["What is it built with?", "React and TypeScript on TanStack Start, with PostgreSQL. Tenancy, the complaint workflow, four-eyes QA and the audit log are enforced in the database itself, and over 1,100 automated tests run against the real SQL."],
+  ["What is it built with?", "React and TypeScript on TanStack Start, with PostgreSQL. Tenancy, the complaint workflow, four-eyes QA and the audit log are enforced in the database itself, and over 1,380 automated tests run against the real SQL."],
   ["Can customers submit complaints online?", "Yes. Each firm gets its own public complaint form in 14 languages that it can share or embed on its website."],
 ];
+
+const PROOF = ["Over 1,380 automated tests", "UK · IE · FR · ES · NL · PL rules", "PSD2, DISP and CPC 2025 clocks", "Four-eyes QA and audit trail"];
+
+/** Loom share link → embeddable player URL (null when there is no Loom yet). */
+function loomEmbed(url: string | null): string | null {
+  const id = url?.match(/loom\.com\/(?:share|embed)\/([a-f0-9]{16,})/i)?.[1];
+  return id ? `https://www.loom.com/embed/${id}?hide_owner=true&hide_share=true&hideEmbedTopBar=true` : null;
+}
 
 function DemoLink({ label = "Try the live demo" }: { label?: string }) {
   return <Button asChild size="lg" className="min-h-11 whitespace-normal text-center"><a href="#demo">{label}<ArrowRight aria-hidden="true" className="size-4 shrink-0" /></a></Button>;
@@ -73,7 +81,7 @@ function Index() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <Link to="/" aria-label="Redress home"><Logo className="text-2xl" /></Link>
           <nav aria-label="Main navigation" className="hidden items-center gap-7 md:flex">
-            {sections.map(section => <a key={section} href={`#${section.toLowerCase()}`} className="text-sm text-muted-foreground hover:text-primary">{section}</a>)}
+            {sections.map(section => <a key={section} href={`#${section.toLowerCase()}`} className="text-sm text-muted-foreground hover:text-primary">{section}</a>)}<Link to="/case-study" className="text-sm text-muted-foreground hover:text-primary">Case study</Link>
           </nav>
           <div className="hidden items-center gap-2 md:flex">
             <Button asChild variant="ghost"><Link to="/auth">Sign in</Link></Button><DemoLink label="Try the demo" />
@@ -85,7 +93,7 @@ function Index() {
               <SheetContent className="flex w-full max-w-xs flex-col gap-6">
                 <SheetTitle>Redress</SheetTitle><SheetDescription className="sr-only">Page navigation and demo access</SheetDescription>
                 <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
-                  {sections.map(section => <a key={section} href={`#${section.toLowerCase()}`} onClick={() => setMenuOpen(false)} className="py-3 text-foreground hover:text-primary">{section}</a>)}
+                  {sections.map(section => <a key={section} href={`#${section.toLowerCase()}`} onClick={() => setMenuOpen(false)} className="py-3 text-foreground hover:text-primary">{section}</a>)}<Link to="/case-study" className="py-3 text-foreground hover:text-primary">Case study</Link>
                 </nav>
                 <Button asChild className="min-h-12"><a href="#demo" onClick={() => setMenuOpen(false)}>Try the live demo</a></Button>
               </SheetContent>
@@ -94,11 +102,13 @@ function Index() {
         </div>
       </header>
       <main id="main-content" tabIndex={-1}>
-        <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
-          <p className="text-sm font-medium text-primary">For payment and e-money institutions</p>
+        <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]"><div>
+          <p className="text-sm font-medium text-primary">Built by a former EU/UK Complaints Manager at Square/Block</p>
           <h1 className="mt-5 max-w-4xl font-display text-4xl font-semibold leading-tight tracking-normal text-foreground sm:text-5xl md:text-6xl">Every complaint answered fairly, and on time.</h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">Redress helps complaints teams log, track and resolve customer complaints within regulatory deadlines, with a full audit trail. A portfolio project by {PORTFOLIO.author}, with a live demo you can use right now.</p>
-          <div className="mt-8 flex flex-wrap gap-3"><DemoLink /><ProjectLinks /></div>
+          <ul aria-label="At a glance" className="mt-6 flex flex-wrap gap-2 text-xs">{PROOF.map(p => <li key={p} className="rounded-full border bg-card px-3 py-1 text-muted-foreground">{p}</li>)}</ul>
+          <div className="mt-8 flex flex-wrap gap-3"><DemoLink /><Button asChild variant="outline" size="lg" className="min-h-11"><Link to="/case-study"><FileText aria-hidden="true" className="size-4" />Read the case study</Link></Button><ProjectLinks /></div>
+        </div>{loomEmbed(PORTFOLIO.loomUrl) && <div className="overflow-hidden rounded-xl border bg-card shadow-sm"><div className="relative aspect-video"><iframe src={loomEmbed(PORTFOLIO.loomUrl)!} title={`Redress walkthrough by ${PORTFOLIO.author}`} loading="lazy" allow="fullscreen" allowFullScreen className="absolute inset-0 h-full w-full" /></div></div>}
         </section>
         <section id="demo" aria-labelledby="demo-heading" className="scroll-mt-6 border-y bg-accent px-4 py-14 sm:px-6">
           <div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-2">
@@ -144,7 +154,7 @@ function Index() {
         </section>
       </main>
       <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-4 py-8 sm:px-6">
-        <Logo /><nav aria-label="Footer navigation" className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground"><Link to="/privacy" className="hover:text-primary">Privacy notice</Link><a href={`mailto:${CONTACT_EMAIL}`} className="break-all hover:text-primary">{CONTACT_EMAIL}</a></nav>
+        <Logo /><nav aria-label="Footer navigation" className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground"><Link to="/case-study" className="hover:text-primary">Case study</Link><Link to="/privacy" className="hover:text-primary">Privacy notice</Link><a href={`mailto:${CONTACT_EMAIL}`} className="break-all hover:text-primary">{CONTACT_EMAIL}</a></nav>
         <p className="w-full text-xs text-muted-foreground">{COPYRIGHT_NOTICE}</p>
       </footer>
     </div>

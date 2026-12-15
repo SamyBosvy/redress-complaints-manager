@@ -10,7 +10,8 @@ import { defaultLanding } from '@/lib/my-day';
 import { DEMO_ROLES, DEMO_ROLE_LABELS, DEMO_UNAVAILABLE_MESSAGE, type DemoRole } from '@/lib/demo';
 import { startDemoSession } from '@/lib/demo.functions';
 
-export function DemoAccess({ className }: { className?: string }) {
+/** Sign into a demo role (also used to switch roles from inside the app). */
+export function useEnterDemo() {
   const [busy, setBusy] = useState<DemoRole | null>(null);
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -31,6 +32,11 @@ export function DemoAccess({ className }: { className?: string }) {
       setBusy(null);
     }
   }
+  return { busy, enter };
+}
+
+export function DemoAccess({ className }: { className?: string }) {
+  const { busy, enter } = useEnterDemo();
   return (
     <section aria-labelledby="demo-access-heading" className={className}>
       <h2 id="demo-access-heading" className="text-sm font-semibold">Try the live demo</h2>

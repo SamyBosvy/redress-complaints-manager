@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CaseStudyRouteImport } from './routes/case-study'
+import { Route as ChangelogRouteImport } from './routes/changelog'
 import { Route as DpaRouteImport } from './routes/dpa'
 import { Route as InviteRouteImport } from './routes/invite'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -70,6 +71,11 @@ const AuthRoute = AuthRouteImport.update({
 const CaseStudyRoute = CaseStudyRouteImport.update({
   id: '/case-study',
   path: '/case-study',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChangelogRoute = ChangelogRouteImport.update({
+  id: '/changelog',
+  path: '/changelog',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DpaRoute = DpaRouteImport.update({
@@ -287,6 +293,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/case-study': typeof CaseStudyRoute
+  '/changelog': typeof ChangelogRoute
   '/dpa': typeof DpaRoute
   '/invite': typeof InviteRoute
   '/privacy': typeof PrivacyRoute
@@ -331,6 +338,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/case-study': typeof CaseStudyRoute
+  '/changelog': typeof ChangelogRoute
   '/dpa': typeof DpaRoute
   '/invite': typeof InviteRoute
   '/privacy': typeof PrivacyRoute
@@ -375,6 +383,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/case-study': typeof CaseStudyRoute
+  '/changelog': typeof ChangelogRoute
   '/dpa': typeof DpaRoute
   '/invite': typeof InviteRoute
   '/privacy': typeof PrivacyRoute
@@ -421,6 +430,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/case-study'
+    | '/changelog'
     | '/dpa'
     | '/invite'
     | '/privacy'
@@ -465,6 +475,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/case-study'
+    | '/changelog'
     | '/dpa'
     | '/invite'
     | '/privacy'
@@ -508,6 +519,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/case-study'
+    | '/changelog'
     | '/dpa'
     | '/invite'
     | '/privacy'
@@ -554,6 +566,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   CaseStudyRoute: typeof CaseStudyRoute
+  ChangelogRoute: typeof ChangelogRoute
   DpaRoute: typeof DpaRoute
   InviteRoute: typeof InviteRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -595,6 +608,13 @@ declare module '@tanstack/react-router' {
       path: '/case-study'
       fullPath: '/case-study'
       preLoaderRoute: typeof CaseStudyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/changelog': {
+      id: '/changelog'
+      path: '/changelog'
+      fullPath: '/changelog'
+      preLoaderRoute: typeof ChangelogRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dpa': {
@@ -967,6 +987,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   CaseStudyRoute: CaseStudyRoute,
+  ChangelogRoute: ChangelogRoute,
   DpaRoute: DpaRoute,
   InviteRoute: InviteRoute,
   PrivacyRoute: PrivacyRoute,

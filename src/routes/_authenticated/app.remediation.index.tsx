@@ -1,3 +1,5 @@
+import { HandCoins } from 'lucide-react';
+import { EmptyState } from '@/components/empty-state';
 import { money } from '@/lib/format';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -37,7 +39,7 @@ function Programmes({ orgId, manage }: { orgId: string; manage: boolean }) {
       {manage && !adding && <Button onClick={() => setAdding(true)}>New programme</Button>}
     </div>
     {adding && <NewProgramme orgId={orgId} onClose={() => setAdding(false)} />}
-    {data.length === 0 ? <p className="text-sm text-muted-foreground">No remediation programmes yet. Start one here or from a systemic issue reviewed as "fix the cause" in Reports.</p> :
+    {data.length === 0 ? <EmptyState icon={HandCoins} title="No remediation programmes yet" description="When one problem has affected many customers, a programme tracks putting it right for each of them, including people who never complained. Start one here, or from a systemic issue reviewed as &quot;fix the cause&quot; in Reports." /> :
       <ul className="space-y-3">{data.map(p => <li key={p.id} className="rounded-lg border bg-card p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0"><Link to="/app/remediation/$id" params={{ id: p.id }} className="font-semibold underline-offset-2 hover:underline">{p.title}</Link><p className="text-xs text-muted-foreground">Started {formatDay(p.created_at)}{p.approved_at ? ` · approved ${formatDay(p.approved_at)}` : ' · not approved yet'}</p></div>

@@ -1,0 +1,52 @@
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { Logo } from '@/components/logo';
+import { privacyHead } from '@/lib/privacy';
+import { getRequestOrigin } from '@/lib/origin.functions';
+import { COPYRIGHT_NOTICE } from '@/lib/legal';
+
+export const Route = createFileRoute('/changelog')({
+  loader: () => getRequestOrigin(),
+  head: ({ loaderData }) => privacyHead("What's new", 'Recent changes to Redress, newest first.', loaderData),
+  component: Changelog,
+});
+
+/** Newest first. Keep each line to what a user would notice. */
+export const CHANGES: { month: string; items: string[] }[] = [
+  { month: 'December 2026', items: [
+    'Guided tour for each demo role, and a role switcher in the demo banner',
+    'Case-study page: the rules Redress enforces and how it is tested',
+    'Open complaints by age and country on Reports',
+    'Dates always shown and typed as dd/mm/yyyy, whatever the browser',
+    'QA approval asks for confirmation and takes an optional comment',
+    'Customer status page in 14 languages',
+    'Ombudsman cases: referrals, file deadlines and a fingerprinted case file',
+    'Netherlands AFM complaints report (KUR) as a ready-to-upload XML file',
+    'AI letter checker, case summaries and complaint themes, with every AI call logged',
+    'Restricted cases visible only to the people who need them',
+    'Payment disputes: next-business-day refund clock for unauthorised payments, and chargebacks',
+    'Remediation programmes for putting things right for everyone affected',
+    'UK FCA complaints return (COM001) draft, Consumer Duty outcomes and systemic-issue alerts',
+    'Country packs for the UK, Ireland, France and Spain: deadlines, required letter content and checks before sending',
+    'Saved queue views, and a one-click live demo with four roles',
+  ] },
+  { month: 'October and November 2026', items: [
+    'Queue with per-country regulatory clocks and bulk actions',
+    'Four-eyes QA approval and sampling scorecards',
+    'Ombudsman (ADR) escalation tracking and in-app notifications',
+    'Public complaint form, append-only audit log, board and regulatory packs',
+    'AI triage copilot: flags complaints and vulnerability; a person always decides',
+  ] },
+];
+
+function Changelog() {
+  return <div className="min-h-screen bg-background">
+    <header className="mx-auto max-w-3xl px-5 py-6"><Link to="/" aria-label="Redress home"><Logo /></Link></header>
+    <main id="main-content" tabIndex={-1} className="mx-auto max-w-3xl px-5 pb-16">
+      <h1 className="font-display text-4xl font-semibold">What's new</h1>
+      <p className="mt-3 text-muted-foreground">Recent changes to Redress, newest first.</p>
+      {CHANGES.map(c => <section key={c.month} className="mt-10"><h2 className="font-display text-2xl font-semibold">{c.month}</h2><ul className="mt-4 list-disc space-y-2 pl-5 leading-relaxed">{c.items.map(i => <li key={i}>{i}</li>)}</ul></section>)}
+      <p className="mt-12"><Link to="/" hash="demo" className="text-primary underline">Try the live demo</Link></p>
+    </main>
+    <footer className="mx-auto max-w-3xl border-t px-5 py-6 text-xs text-muted-foreground">{COPYRIGHT_NOTICE}</footer>
+  </div>;
+}

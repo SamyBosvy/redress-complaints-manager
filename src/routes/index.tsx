@@ -154,7 +154,7 @@ function Index() {
         </section>
       </main>
       <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-4 py-8 sm:px-6">
-        <Logo /><nav aria-label="Footer navigation" className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground"><Link to="/case-study" className="hover:text-primary">Case study</Link><Link to="/privacy" className="hover:text-primary">Privacy notice</Link><a href={`mailto:${CONTACT_EMAIL}`} className="break-all hover:text-primary">{CONTACT_EMAIL}</a></nav>
+        <Logo /><nav aria-label="Footer navigation" className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground"><Link to="/case-study" className="hover:text-primary">Case study</Link><Link to="/changelog" className="hover:text-primary">What&apos;s new</Link><Link to="/privacy" className="hover:text-primary">Privacy notice</Link><a href={`mailto:${CONTACT_EMAIL}`} className="break-all hover:text-primary">{CONTACT_EMAIL}</a></nav>
         <p className="w-full text-xs text-muted-foreground">{COPYRIGHT_NOTICE}</p>
       </footer>
     </div>

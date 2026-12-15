@@ -1,7 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-import { Download } from 'lucide-react';
+import { Bot, Download } from 'lucide-react';
+import { EmptyState } from '@/components/empty-state';
 import { membershipQuery, useMembership } from '@/lib/org';
 import { membersQuery } from '@/lib/complaints';
 import { pageHead } from '@/lib/settings';
@@ -75,7 +76,7 @@ function AiActivity({ orgId }: { orgId: string }) {
         <h2 id="log" className="font-semibold">Log</h2>
         <AccessibleField label="Show"><Select value={feature} onValueChange={v => setFeature(v as typeof feature)}><SelectTrigger className="w-48"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Everything</SelectItem>{Object.entries(FEATURES).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent></Select></AccessibleField>
       </div>
-      {q.isPending ? <TableSkeleton rows={6} columns={5} /> : q.isError ? <p className="text-sm text-destructive">Could not load the AI activity log.</p> : shown.length === 0 ? <p className="text-sm text-muted-foreground">No AI activity in this period.</p> :
+      {q.isPending ? <TableSkeleton rows={6} columns={5} /> : q.isError ? <p className="text-sm text-destructive">Could not load the AI activity log.</p> : shown.length === 0 ? <EmptyState icon={Bot} title="No AI activity in this period" description="Each time someone runs AI triage, checks a letter or asks for a case summary, it is logged here with the model used and whether the person agreed. Try a wider period, or run an assessment on the Triage page." /> :
         <div className="table-scroll overflow-x-auto rounded-lg border">
           <table className="w-full text-sm">
             <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground"><tr><th className="px-3 py-2">When</th><th className="px-3 py-2">What</th><th className="px-3 py-2">Who</th><th className="px-3 py-2">Result</th><th className="px-3 py-2">Evidence</th></tr></thead>

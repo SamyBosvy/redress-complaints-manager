@@ -13,6 +13,7 @@ export const Route = createFileRoute('/changelog')({
 /** Newest first. Keep each line to what a user would notice. */
 export const CHANGES: { month: string; items: string[] }[] = [
   { month: 'December 2026', items: [
+    'Security and trust page',
     'Customers can rate how their complaint was handled on their status page; results on Reports',
     'Regulatory calendar and a draft complaints-handling policy written from the firm\'s settings, on Reports',
     'Remediation: payment file for finance and customer letters ready to send',

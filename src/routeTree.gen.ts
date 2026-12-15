@@ -18,6 +18,7 @@ import { Route as DpaRouteImport } from './routes/dpa'
 import { Route as InviteRouteImport } from './routes/invite'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SecurityRouteImport } from './routes/security'
 import { Route as TwoFactorRouteImport } from './routes/two-factor'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
@@ -97,6 +98,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SecurityRoute = SecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TwoFactorRoute = TwoFactorRouteImport.update({
@@ -305,6 +311,7 @@ export interface FileRoutesByFullPath {
   '/invite': typeof InviteRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/security': typeof SecurityRoute
   '/two-factor': typeof TwoFactorRoute
   '/verify-email': typeof VerifyEmailRoute
   '/account': typeof AuthenticatedAccountRoute
@@ -351,6 +358,7 @@ export interface FileRoutesByTo {
   '/invite': typeof InviteRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/security': typeof SecurityRoute
   '/two-factor': typeof TwoFactorRoute
   '/verify-email': typeof VerifyEmailRoute
   '/account': typeof AuthenticatedAccountRoute
@@ -397,6 +405,7 @@ export interface FileRoutesById {
   '/invite': typeof InviteRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/security': typeof SecurityRoute
   '/two-factor': typeof TwoFactorRoute
   '/verify-email': typeof VerifyEmailRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
@@ -445,6 +454,7 @@ export interface FileRouteTypes {
     | '/invite'
     | '/privacy'
     | '/reset-password'
+    | '/security'
     | '/two-factor'
     | '/verify-email'
     | '/account'
@@ -491,6 +501,7 @@ export interface FileRouteTypes {
     | '/invite'
     | '/privacy'
     | '/reset-password'
+    | '/security'
     | '/two-factor'
     | '/verify-email'
     | '/account'
@@ -536,6 +547,7 @@ export interface FileRouteTypes {
     | '/invite'
     | '/privacy'
     | '/reset-password'
+    | '/security'
     | '/two-factor'
     | '/verify-email'
     | '/_authenticated/account'
@@ -584,6 +596,7 @@ export interface RootRouteChildren {
   InviteRoute: typeof InviteRoute
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SecurityRoute: typeof SecurityRoute
   TwoFactorRoute: typeof TwoFactorRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   ComplainFormIdRoute: typeof ComplainFormIdRoute
@@ -656,6 +669,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/security': {
+      id: '/security'
+      path: '/security'
+      fullPath: '/security'
+      preLoaderRoute: typeof SecurityRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/two-factor': {
@@ -1014,6 +1034,7 @@ const rootRouteChildren: RootRouteChildren = {
   InviteRoute: InviteRoute,
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SecurityRoute: SecurityRoute,
   TwoFactorRoute: TwoFactorRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   ComplainFormIdRoute: ComplainFormIdRoute,

@@ -14,7 +14,7 @@ export const Route = createFileRoute('/case-study')({
 });
 
 const RULES: [string, string, string][] = [
-  ['PSD2 art. 101 / EBA guidelines', '15 business days to answer a payment-services complaint, 35 after a holding letter', 'Per-country clocks set by the database on every complaint, with each country\'s public holidays'],
+  ['PSD2 art. 101 / EBA guidelines', '15 business days to answer a payment-services complaint; up to 35 only in exceptional circumstances beyond the firm\'s control, explained in a holding letter', 'Per-country clocks set by the database on every complaint, with each country\'s public holidays'],
   ['UK FCA DISP 1.6', '8 weeks for other complaints; FOS referral wording', 'Rule sets per country and product; final letters get the official FOS wording automatically'],
   ['UK FCA DISP 1.5', 'Summary resolution within 3 business days', 'Fast-resolution lane with evidence of acceptance and the right letter'],
   ['UK FCA PS25/19', 'New consolidated complaints return from 2027', 'Draft COM001 return built from the cases, with timeliness buckets and vulnerability data'],
@@ -65,7 +65,7 @@ function CaseStudy() {
       </Section>
 
       <Section title="How it's tested">
-        <p>Over 1,380 automated tests. Many run the real SQL migrations in a local PostgreSQL to prove the rules hold: a Complaints Manager can't approve their own letter, a restricted case stays hidden, a deadline lands on the right day across Christmas in Ireland. The suite runs in two time zones to catch date bugs.</p>
+        <p>Over 1,400 automated tests. Many run the real SQL migrations in a local PostgreSQL to prove the rules hold: a Complaints Manager can't approve their own letter, a restricted case stays hidden, a deadline lands on the right day across Christmas in Ireland. The suite runs in two time zones to catch date bugs.</p>
       </Section>
 
       <Section title="See it">

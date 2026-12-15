@@ -13,6 +13,8 @@ export const Route = createFileRoute('/changelog')({
 /** Newest first. Keep each line to what a user would notice. */
 export const CHANGES: { month: string; items: string[] }[] = [
   { month: 'December 2026', items: [
+    'Holding responses: the longer deadline is described as allowed only in exceptional circumstances beyond the firm\'s control, as PSD2 and DISP require',
+    'Regulatory calendar: the last period on the old UK complaints returns (to 31 December 2026)',
     'Security and trust page',
     'Customers can rate how their complaint was handled on their status page; results on Reports',
     'Regulatory calendar and a draft complaints-handling policy written from the firm\'s settings, on Reports',

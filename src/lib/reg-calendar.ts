@@ -3,6 +3,7 @@
 export type RegDate = { date: string; countries: string[] | 'all'; title: string; detail: string; firm?: boolean };
 
 export const REG_DATES: RegDate[] = [
+  { date: '2026-12-31', countries: ['GB'], title: 'UK: last period on the old complaints returns ends', detail: 'DISP 1.10.4B: the final return on the existing forms (for payment and e-money firms, the Electronic Money and Payment Services Return) is a partial return covering the period since the last report up to 31 December 2026. Check the RegData schedule for its due date.' },
   { date: '2026-12-28', countries: ['ES'], title: 'Spain: new customer-service law applies', detail: 'Ley 10/2025: firms must comply with the new complaint rules, including the clock pause while the customer completes the complaint.' },
   { date: '2027-01-01', countries: ['GB'], title: 'UK: first COM001 reporting period starts', detail: 'FCA PS25/19: the consolidated complaints return replaces the old returns. First period 1 January – 30 June 2027.' },
   { date: '2027-04-01', countries: ['GB'], title: 'UK: new FOS financial year', detail: 'FOS case fees and the annual allowance reset; check the new Plans and Budget for the fee.' },

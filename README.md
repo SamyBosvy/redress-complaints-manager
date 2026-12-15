@@ -2,7 +2,7 @@
 
 **Every complaint answered fairly, and on time.**
 
-Redress is a complaints-management app for EU payment institutions and e-money institutions. Complaints teams use it to log, track and resolve customer complaints within regulatory deadlines, keep a full audit trail, send compliant responses, and report to management, the board and regulators.
+Redress is a complaints-management app for payment institutions and e-money institutions in the EU and the UK. Complaints teams use it to log, track and resolve customer complaints within regulatory deadlines, keep a full audit trail, send compliant responses, and report to management, the board and regulators.
 
 It is a portfolio project. The live demo runs on a fictional firm, and anyone can open it in one click: **[redress-demo.lovable.app](https://redress-demo.lovable.app)**. The [case study](https://redress-demo.lovable.app/case-study) maps each rule to the feature that enforces it.
 
@@ -10,7 +10,7 @@ It is a portfolio project. The live demo runs on a fictional firm, and anyone ca
 
 I spent four years at Square/Block, ending as EU/UK Complaints Manager. Complaints work in a regulated payments firm comes down to a few things that are easy to get wrong under pressure:
 
-- **The clock.** PSD2 gives a firm 15 business days for a final response, or 35 if it sends a holding response explaining the delay. Business days depend on the customer's country, and a missed deadline is a regulatory breach.
+- **The clock.** PSD2 and the FCA's DISP rules give a firm 15 business days for a final response. Only in exceptional circumstances beyond the firm's control can it take up to 35, and then it must send a holding response by day 15 giving the reason and the new deadline. Other complaints run on national clocks, such as 8 weeks in the UK. Business days depend on the customer's country, and a missed deadline is a regulatory breach.
 - **The letter.** A final response has to tell the customer about their right to go to the ombudsman, with the right body and contact details for their country.
 - **A second pair of eyes.** Final responses should be checked by someone other than the person who wrote them.
 - **The record.** When a regulator, auditor or ombudsman asks what happened, the firm has to prove it, so the history must be impossible to edit after the fact.
@@ -49,7 +49,8 @@ The demo had to be public without becoming a risk:
 - **AI reply drafts** for ordinary queries only. Complaints, uncertain messages and vulnerable customers never get an AI draft. The database enforces this, allows one draft per message, and keeps draft text out of the audit log. A person checks and sends every reply.
 
 **Deadlines**
-- PSD2 default of 15 business days, extended to 35 when a holding response is sent. Rule sets apply per country and product.
+- Payment-services default of 15 business days (PSD2 art. 101, FCA DISP 1.6.2AR). Up to 35 only in exceptional circumstances beyond the firm's control: the holding response is blocked until a reason is recorded, and the letter carries the new deadline. Spain allows one month instead of 35 business days.
+- Other complaints follow the national clock: UK 8 weeks, Ireland 40 working days, France 2 months, Spain 1 month, Poland 30 days. Rule sets apply per country and product.
 - Business days are counted on the customer's country calendar, with public holidays pre-filled for 32 countries
 - Acknowledgement clock, at-risk and overdue views, and audited deadline recalculation by an Org Admin
 
@@ -110,7 +111,7 @@ Org Admin, Team Lead, Complaints Manager, QA Reviewer and Read-only (Compliance/
 
 ## Status
 
-Redress is a portfolio project, not a commercial product, and it does not take customers. Not built yet: a sending domain for email (invitations, daily digest, sign-in emails), an API and webhooks, and native-speaker review of the translations. The EU is replacing PSD2 with a new Payment Services Regulation (PSR) and PSD3: the Council adopted its position in October 2026, Parliament's committee approved it on 1 December 2026 and the plenary vote is scheduled for 14 December 2026; the PSR then applies 21 months after it enters into force. Deadline rules are data (rule sets with a legal basis), not code, so they can follow the new text when it applies.
+Redress is a portfolio project, not a commercial product, and it does not take customers. Not built yet: a sending domain for email (invitations, daily digest, sign-in emails), an API and webhooks, and native-speaker review of the translations. The EU is replacing PSD2 with a new Payment Services Regulation (PSR) and PSD3: the Council adopted its position in October 2026, Parliament's committee approved it on 1 December 2026 and the plenary vote was scheduled for 14 December 2026. The PSR enters into force 20 days after publication in the Official Journal and applies 21 months later. Deadline rules are data (rule sets with a legal basis), not code, so they can follow the new text when it applies.
 
 ## Development
 

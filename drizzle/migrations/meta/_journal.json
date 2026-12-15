@@ -680,6 +680,13 @@
       "when": 1797339097873,
       "tag": "0096_portal_feedback",
       "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "7",
+      "when": 1797339157873,
+      "tag": "0097_extension_wording",
+      "breakpoints": true
     }
   ]
 }

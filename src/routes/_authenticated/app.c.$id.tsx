@@ -527,7 +527,7 @@ function LetterDialog({ c, onClose, onSent }: { c: CaseRecord; onClose: () => vo
             <div className="space-y-1.5">
               <Label htmlFor="letter-delay-reason">Reason for the delay *</Label>
               <Input id="letter-delay-reason" value={reason} maxLength={1000} onChange={(e) => { const next = e.target.value; setBody((b) => withDelayReason(b, reason, next)); setReason(next); }} />
-              <p className="text-xs text-muted-foreground">Sending a holding response moves the deadline to {formatDate(c.extended_due)}.</p>
+              <p className="text-xs text-muted-foreground">Use a holding response only when the delay is caused by exceptional circumstances beyond the firm's control (PSD2 art. 101, FCA DISP 1.6.2AR). Give that reason here; the letter must also state the new deadline, {formatDate(c.extended_due)}.</p>
             </div>
           )}
         </div>

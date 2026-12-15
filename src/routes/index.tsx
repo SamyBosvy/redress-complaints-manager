@@ -47,13 +47,13 @@ const features = [
 ];
 const faqs = [
   ["Is this a real product?", "Redress is a portfolio project by Samy Bosvy. The live demo runs on a fictional e-money firm with fictional customers, and its data resets every day. Nothing you do in the demo reaches a real person."],
-  ["Which regulations does it support?", "Redress includes PSD2 15-business-day final-response deadlines and 35-business-day extended deadlines after a holding response, with country business-day calendars. Rule sets are configurable per country and product."],
+  ["Which regulations does it support?", "Redress includes the PSD2 and FCA DISP 15-business-day final-response deadline, the 35-business-day limit for exceptional delays explained in a holding response, and national clocks for other complaints, all counted on each country's business-day calendar. Rule sets are configurable per country and product."],
   ["How is the AI used?", "The triage copilot flags whether an incoming message is a complaint, quotes the words that show it, and spots possible vulnerability. Complaints, uncertain cases and vulnerable customers always go to a person; the AI only drafts replies to ordinary questions, and nothing is sent automatically."],
-  ["What is it built with?", "React and TypeScript on TanStack Start, with PostgreSQL. Tenancy, the complaint workflow, four-eyes QA and the audit log are enforced in the database itself, and over 1,380 automated tests run against the real SQL."],
+  ["What is it built with?", "React and TypeScript on TanStack Start, with PostgreSQL. Tenancy, the complaint workflow, four-eyes QA and the audit log are enforced in the database itself, and over 1,400 automated tests run against the real SQL."],
   ["Can customers submit complaints online?", "Yes. Each firm gets its own public complaint form in 14 languages that it can share or embed on its website."],
 ];
 
-const PROOF = ["Over 1,380 automated tests", "UK · IE · FR · ES · NL · PL rules", "PSD2, DISP and CPC 2025 clocks", "Four-eyes QA and audit trail"];
+const PROOF = ["Over 1,400 automated tests", "UK · IE · FR · ES · NL · PL rules", "PSD2, DISP and CPC 2025 clocks", "Four-eyes QA and audit trail"];
 
 /** Loom share link → embeddable player URL (null when there is no Loom yet). */
 function loomEmbed(url: string | null): string | null {

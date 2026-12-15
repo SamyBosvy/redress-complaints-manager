@@ -5,7 +5,7 @@ import { CheckCircle2, Circle, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { getPortal, sendPortalMessage } from '@/lib/portal.functions';
+import { getPortal, sendPortalFeedback, sendPortalMessage } from '@/lib/portal.functions';
 import { PORTAL_STEPS, PORTAL_TOKEN, portalStatus } from '@/lib/portal';
 import { PORTAL_TEXT, fill, portalDate, portalLanguage, portalLetterName } from '@/lib/portal-i18n';
 import { NATIVE_LANGUAGE_NAMES, PUBLIC_FORM_LANGUAGES } from '@/lib/public-form-i18n';
@@ -98,8 +98,28 @@ function Portal() {
           <Button type="submit" disabled={busy}><Send aria-hidden="true" className="h-4 w-4" />{busy ? t.sending : t.send}</Button>
         </form> : <p className="mt-3 text-sm text-muted-foreground">{t.closedNote}{view.firm_email ? <> {t.contact} <a className="underline" href={`mailto:${view.firm_email}`}>{view.firm_email}</a>.</> : ''}</p>}
       </section>
+      {!view.open && view.status !== 'received' && <Feedback token={token} given={!!view.feedback_given} t={t.survey} />}
       {view.procedure_url && <p className="text-sm"><a className="underline" href={view.procedure_url} rel="noopener noreferrer" target="_blank">{fill(t.procedure, { firm: view.firm })}</a></p>}
       <p className="text-xs text-muted-foreground">{t.keepPrivate}</p>
     </main>
   </div>;
+}
+
+function Feedback({ token, given, t }: { token: string; given: boolean; t: { heading: string; question: string; comment: string; submit: string; thanks: string } }) {
+  const send = useServerFn(sendPortalFeedback);
+  const [rating, setRating] = useState<number | null>(null);
+  const [comment, setComment] = useState('');
+  const [done, setDone] = useState(given);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  if (done) return <section aria-labelledby="feedback"><h2 id="feedback" className="text-lg font-semibold">{t.heading}</h2><p role="status" className="mt-1 text-sm text-success">{t.thanks}</p></section>;
+  return <section aria-labelledby="feedback" className="space-y-3">
+    <h2 id="feedback" className="text-lg font-semibold">{t.heading}</h2>
+    <fieldset><legend className="text-sm">{t.question}</legend>
+      <div className="mt-2 flex gap-2">{[1, 2, 3, 4, 5].map(n => <Button key={n} type="button" variant={rating === n ? 'default' : 'outline'} className="h-11 w-11" aria-pressed={rating === n} onClick={() => setRating(n)}>{n}</Button>)}</div>
+    </fieldset>
+    <div className="space-y-1"><Label htmlFor="feedback-comment">{t.comment}</Label><Textarea id="feedback-comment" rows={3} maxLength={1000} value={comment} onChange={e => setComment(e.target.value)} /></div>
+    {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+    <Button type="button" disabled={!rating || busy} onClick={async () => { if (!rating) return; setBusy(true); setError(''); try { await send({ data: { token, rating, comment } }); setDone(true); } catch (e) { setError(e instanceof Error ? e.message : 'Please try again.'); } finally { setBusy(false); } }}>{t.submit}</Button>
+  </section>;
 }

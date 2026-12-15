@@ -1,3 +1,5 @@
+import { supabase } from '@/integrations/supabase/client';
+import { satisfactionSummary } from '@/lib/satisfaction';
 import { complaintsPolicy } from '@/lib/complaints-policy';
 import { settingsQuery } from '@/lib/settings';
 import { formatDay } from '@/lib/dates';
@@ -173,6 +175,9 @@ function ReportsContent({ membership: m, search, navigate }: { membership: NonNu
           <Group title="Support needs" description="Outcomes for customers with and without recorded support needs.">
           {['By support needs','By support adjustment'].map(title=><section key={title} className="border-t pt-5"><h2 className="mb-3 font-semibold">{title}</h2>{title==='By support adjustment'&&m.role==='read_only'?<p className="text-sm text-muted-foreground">Adjustment details are restricted.</p>:<div className="max-w-full overflow-x-auto"><table className="w-full text-sm"><thead><tr>{['Group','Count','Share','Upheld / partial','Within deadline'].map(h=><th key={h} scope="col" className="text-left">{h}</th>)}</tr></thead><tbody>{report.tables.find(t=>t.title===title)?.rows.map(r=><tr key={r.label} className="border-t"><td className="py-3">{r.label}{title==='By support needs'&&<ViewComplaints search={reportLink(allRows,title,r.label,range)}/>}</td><td>{r.count}</td><td>{r.share}%</td><td>{r.upheld??'n/a'}</td><td>{r.within??'n/a'}</td></tr>)}</tbody></table></div>}</section>)}
           </Group>
+          <Group title="Customer satisfaction" description="What customers said on their status page after the final response (1 = very unhappy, 5 = very happy).">
+            <Satisfaction orgId={m.org.id} from={from} to={to} zone={m.org.time_zone} />
+          </Group>
           <Group title="Ombudsman and reopened complaints" description="ADR decisions and why complaints were reopened.">
           <section className="border-t pt-5"><h2 className="mb-3 font-semibold">By ADR outcome</h2><p className="mb-3 text-sm text-muted-foreground tabular">Escalated in this period: {summary.find(x=>x.label==='Escalated to ADR')?.value ?? 0} · still waiting for a decision: {summary.find(x=>x.label==='ADR awaiting a decision')?.value ?? 0}. The table counts decisions made in the period.</p><div className="max-w-full overflow-x-auto"><table className="w-full text-sm"><thead><tr><th scope="col" className="text-left">Decision</th><th scope="col">Count</th><th scope="col">Share</th>{search.compare && <th scope="col">Previous</th>}</tr></thead><tbody>{(report.tables.find(t=>t.title==='By ADR outcome')?.rows ?? []).map(r=><tr key={r.label} className="border-t"><td className="py-3">{r.label}<ViewComplaints search={reportLink(allRows,'By ADR outcome',r.label,range)}/></td><td className="text-center">{r.count}</td><td className="text-center">{r.share}%</td>{search.compare && <td className="text-center">{previous.tables.find(t=>t.title==='By ADR outcome')?.rows.find(p=>p.label===r.label)?.count ?? 0}</td>}</tr>)}</tbody></table></div>{!report.tables.find(t=>t.title==='By ADR outcome')?.rows.length && <p className="text-sm text-muted-foreground">No ADR decisions in this period.</p>}</section>
           <section className="border-t pt-5"><h2 className="mb-3 font-semibold">By reopen reason</h2><table className="w-full text-sm"><thead><tr><th className="text-left">Reason</th><th>Count</th>{search.compare&&<th>Previous</th>}</tr></thead><tbody>{(report.tables.find(t=>t.title==='By reopen reason')?.rows??[]).map(r=><tr key={r.label} className="border-t"><td className="py-3">{r.label}<ViewComplaints search={reportLink(allRows,'By reopen reason',r.label,range)}/></td><td className="text-center">{r.count}</td>{search.compare&&<td className="text-center">{previous.tables.find(t=>t.title==='By reopen reason')?.rows.find(p=>p.label===r.label)?.count??0}</td>}</tr>)}</tbody></table>{!report.tables.find(t=>t.title==='By reopen reason')?.rows.length && <p className="text-sm text-muted-foreground">No complaints reopened in this period.</p>}</section>
@@ -290,4 +295,18 @@ function PolicyDraft({ orgId, firm }: { orgId: string; firm: Parameters<typeof c
   if (!q.data) return <p className="text-sm text-muted-foreground">Loading the firm's settings…</p>;
   const text = complaintsPolicy(firm, q.data.countries, q.data.rules, q.data.assignments, new Date().toISOString().slice(0, 10));
   return <div className="space-y-3"><pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-md border bg-muted/40 p-3 text-xs">{text}</pre><Button variant="outline" onClick={() => downloadFile('complaints-handling-policy-draft.md', text, 'text/markdown;charset=utf-8')}><Download aria-hidden="true" className="h-4 w-4" />Download (Markdown)</Button></div>;
+}
+
+function Satisfaction({ orgId, from, to, zone }: { orgId: string; from: string; to: string; zone: string }) {
+  const q = useQuery({ queryKey: ['portal-feedback', orgId, from, to], queryFn: async () => {
+    const { data, error } = await supabase.from('portal_feedback').select('rating,comment,created_at').eq('org_id', orgId).order('created_at', { ascending: false }).limit(1000);
+    if (error) throw error;
+    return (data ?? []).filter(r => { const d = firmDate(r.created_at, zone); return d >= from && d <= to; });
+  } });
+  const s = satisfactionSummary(q.data ?? []);
+  if (q.isPending) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (!s.count) return <p className="text-sm text-muted-foreground">No answers in this period. Customers are asked on their status page once their complaint has been answered.</p>;
+  return <div className="space-y-3 text-sm"><p className="tabular"><span className="text-2xl font-semibold">{s.average}</span> / 5 average from {s.count} {s.count === 1 ? 'answer' : 'answers'} · {s.satisfiedPct}% gave 4 or 5</p>
+    <ul className="space-y-1">{[5, 4, 3, 2, 1].map(n => <li key={n} className="flex items-center gap-2 tabular"><span className="w-4">{n}</span><span className="h-2 rounded bg-primary" style={{ width: `${Math.max(2, (s.byRating[n] ?? 0) / s.count * 240)}px` }} /><span className="text-muted-foreground">{s.byRating[n] ?? 0}</span></li>)}</ul>
+    {s.comments.length > 0 && <div><p className="text-xs font-medium text-muted-foreground">Latest comments</p><ul className="list-disc space-y-1 pl-5">{s.comments.slice(0, 5).map((c, i) => <li key={i}>{c}</li>)}</ul></div>}</div>;
 }

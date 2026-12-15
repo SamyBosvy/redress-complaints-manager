@@ -44,7 +44,7 @@ describe('Customer portal (0079)',()=>{
       expect((await one<{n:number}>('SELECT count(*)::int n FROM public.portal_links WHERE token_hash=$1',[tok])).n).toBe(0);
       await anon();
       const v=(await one<{v:Record<string,unknown>}>('SELECT public.portal_view($1) v',[tok])).v;
-      expect(Object.keys(v).sort()).toEqual(['demo','due','firm','firm_email','language','letters','messages','open','procedure_url','received','reference','status'].sort());
+      expect(Object.keys(v).sort()).toEqual(['demo','due','feedback_given','firm','firm_email','language','letters','messages','open','procedure_url','received','reference','status'].sort());
       expect(v['language']).toBe('en'); // 0090: the page opens in the complaint's language
       expect(v['status']).toBe('investigating');
       expect(v['demo']).toBe(true);

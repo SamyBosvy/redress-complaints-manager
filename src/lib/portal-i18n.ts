@@ -12,6 +12,7 @@ export type PortalText = {
   messageLabel: string; messageHelp: string; messageSent: string; send: string; sending: string;
   closedNote: string; contact: string; procedure: string; keepPrivate: string;
   tooShort: string; tooLong: string; sendError: string; demoNotice: string;
+  survey: { heading: string; question: string; comment: string; submit: string; thanks: string };
   letters: { acknowledgement: string; holding: string; progress_update: string; information_request: string; final: string; summary_resolution: string; closure: string; letter: string };
 };
 
@@ -34,6 +35,7 @@ const en: PortalText = {
   keepPrivate: 'Keep this link private: anyone with it can see your complaint.',
   tooShort: 'Write at least 10 characters.', tooLong: 'Keep it under 3,000 characters.', sendError: 'Your message could not be sent. Please try again.',
   demoNotice: 'This is a demo page for a fictional firm. Do not enter real personal or payment information.',
+  survey: { heading: "How did we do?", question: "How satisfied are you with how we handled your complaint? (1 = very unhappy, 5 = very happy)", comment: "Anything you would like to tell us? (optional)", submit: "Send", thanks: "Thank you. Your answer helps us improve." },
   letters: { acknowledgement: 'Acknowledgement', holding: 'Update on the delay', progress_update: 'Progress update', information_request: 'Request for information', final: 'Final response', summary_resolution: 'Resolution confirmation', closure: 'Closure', letter: 'Letter' },
 };
 
@@ -56,6 +58,7 @@ const fr: PortalText = {
   keepPrivate: 'Ne partagez pas ce lien : toute personne qui l’a peut consulter votre réclamation.',
   tooShort: 'Écrivez au moins 10 caractères.', tooLong: 'Restez en dessous de 3 000 caractères.', sendError: 'Votre message n’a pas pu être envoyé. Veuillez réessayer.',
   demoNotice: 'Ceci est une page de démonstration pour une entreprise fictive. N’indiquez aucune information personnelle ou de paiement réelle.',
+  survey: { heading: "Votre avis", question: "Êtes-vous satisfait du traitement de votre réclamation ? (1 = très insatisfait, 5 = très satisfait)", comment: "Souhaitez-vous ajouter quelque chose ? (facultatif)", submit: "Envoyer", thanks: "Merci. Votre réponse nous aide à nous améliorer." },
   letters: { acknowledgement: 'Accusé de réception', holding: 'Information sur le délai', progress_update: 'Point d’étape', information_request: 'Demande d’informations', final: 'Réponse à votre réclamation', summary_resolution: 'Confirmation de la résolution', closure: 'Clôture', letter: 'Courrier' },
 };
 
@@ -78,6 +81,7 @@ const es: PortalText = {
   keepPrivate: 'No comparta este enlace: cualquier persona que lo tenga puede ver su reclamación.',
   tooShort: 'Escriba al menos 10 caracteres.', tooLong: 'No supere los 3.000 caracteres.', sendError: 'No se ha podido enviar su mensaje. Inténtelo de nuevo.',
   demoNotice: 'Esta es una página de demostración de una entidad ficticia. No introduzca datos personales ni de pago reales.',
+  survey: { heading: "Su opinión", question: "¿Está satisfecho con la gestión de su reclamación? (1 = muy insatisfecho, 5 = muy satisfecho)", comment: "¿Quiere añadir algo? (opcional)", submit: "Enviar", thanks: "Gracias. Su respuesta nos ayuda a mejorar." },
   letters: { acknowledgement: 'Acuse de recibo', holding: 'Información sobre el retraso', progress_update: 'Información sobre el avance', information_request: 'Solicitud de información', final: 'Respuesta definitiva', summary_resolution: 'Confirmación de la resolución', closure: 'Cierre', letter: 'Carta' },
 };
 
@@ -100,6 +104,7 @@ const pt: PortalText = {
   keepPrivate: 'Mantenha esta ligação privada: quem a tiver pode ver a sua reclamação.',
   tooShort: 'Escreva pelo menos 10 caracteres.', tooLong: 'Não ultrapasse 3000 caracteres.', sendError: 'Não foi possível enviar a sua mensagem. Tente novamente.',
   demoNotice: 'Esta é uma página de demonstração de uma empresa fictícia. Não introduza dados pessoais ou de pagamento reais.',
+  survey: { heading: "A sua opinião", question: "Está satisfeito com o tratamento da sua reclamação? (1 = muito insatisfeito, 5 = muito satisfeito)", comment: "Quer acrescentar alguma coisa? (opcional)", submit: "Enviar", thanks: "Obrigado. A sua resposta ajuda-nos a melhorar." },
   letters: { acknowledgement: 'Aviso de receção', holding: 'Informação sobre o atraso', progress_update: 'Ponto de situação', information_request: 'Pedido de informações', final: 'Resposta final', summary_resolution: 'Confirmação da resolução', closure: 'Encerramento', letter: 'Carta' },
 };
 
@@ -122,6 +127,7 @@ const pl: PortalText = {
   keepPrivate: 'Nie udostępniaj tego linku: każdy, kto go ma, może zobaczyć Twoją reklamację.',
   tooShort: 'Wpisz co najmniej 10 znaków.', tooLong: 'Maksymalnie 3000 znaków.', sendError: 'Nie udało się wysłać wiadomości. Spróbuj ponownie.',
   demoNotice: 'To strona demonstracyjna fikcyjnej firmy. Nie podawaj prawdziwych danych osobowych ani płatniczych.',
+  survey: { heading: "Twoja opinia", question: "Jak bardzo jesteś zadowolony z rozpatrzenia reklamacji? (1 = bardzo niezadowolony, 5 = bardzo zadowolony)", comment: "Czy chcesz coś dodać? (opcjonalnie)", submit: "Wyślij", thanks: "Dziękujemy. Twoja odpowiedź pomaga nam się doskonalić." },
   letters: { acknowledgement: 'Potwierdzenie otrzymania', holding: 'Informacja o opóźnieniu', progress_update: 'Informacja o postępach', information_request: 'Prośba o informacje', final: 'Ostateczna odpowiedź', summary_resolution: 'Potwierdzenie rozwiązania', closure: 'Zamknięcie', letter: 'Pismo' },
 };
 
@@ -144,6 +150,7 @@ const nl: PortalText = {
   keepPrivate: 'Deel deze link niet: iedereen met de link kan uw klacht zien.',
   tooShort: 'Schrijf minstens 10 tekens.', tooLong: 'Gebruik maximaal 3.000 tekens.', sendError: 'Uw bericht kon niet worden verstuurd. Probeer het opnieuw.',
   demoNotice: 'Dit is een demopagina van een fictief bedrijf. Vul geen echte persoons- of betaalgegevens in.',
+  survey: { heading: "Uw mening", question: "Hoe tevreden bent u over de behandeling van uw klacht? (1 = zeer ontevreden, 5 = zeer tevreden)", comment: "Wilt u nog iets kwijt? (optioneel)", submit: "Versturen", thanks: "Bedankt. Uw antwoord helpt ons beter te worden." },
   letters: { acknowledgement: 'Ontvangstbevestiging', holding: 'Bericht over de vertraging', progress_update: 'Voortgangsbericht', information_request: 'Verzoek om informatie', final: 'Definitief antwoord', summary_resolution: 'Bevestiging van de oplossing', closure: 'Afsluiting', letter: 'Brief' },
 };
 
@@ -166,6 +173,7 @@ const de: PortalText = {
   keepPrivate: 'Geben Sie diesen Link nicht weiter: Jeder, der ihn hat, kann Ihre Beschwerde sehen.',
   tooShort: 'Schreiben Sie mindestens 10 Zeichen.', tooLong: 'Höchstens 3.000 Zeichen.', sendError: 'Ihre Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es erneut.',
   demoNotice: 'Dies ist eine Demoseite eines fiktiven Unternehmens. Geben Sie keine echten persönlichen Daten oder Zahlungsdaten ein.',
+  survey: { heading: "Ihre Meinung", question: "Wie zufrieden sind Sie mit der Bearbeitung Ihrer Beschwerde? (1 = sehr unzufrieden, 5 = sehr zufrieden)", comment: "Möchten Sie uns noch etwas mitteilen? (optional)", submit: "Senden", thanks: "Vielen Dank. Ihre Antwort hilft uns, besser zu werden." },
   letters: { acknowledgement: 'Eingangsbestätigung', holding: 'Information zur Verzögerung', progress_update: 'Zwischenbericht', information_request: 'Bitte um Informationen', final: 'Abschließende Antwort', summary_resolution: 'Bestätigung der Lösung', closure: 'Abschluss', letter: 'Schreiben' },
 };
 
@@ -188,6 +196,7 @@ const it: PortalText = {
   keepPrivate: 'Non condivida questo link: chiunque lo abbia può vedere il suo reclamo.',
   tooShort: 'Scriva almeno 10 caratteri.', tooLong: 'Non superi i 3.000 caratteri.', sendError: 'Non è stato possibile inviare il messaggio. Riprovi.',
   demoNotice: 'Questa è una pagina dimostrativa di una società fittizia. Non inserisca dati personali o di pagamento reali.',
+  survey: { heading: "La sua opinione", question: "Quanto è soddisfatto della gestione del suo reclamo? (1 = per niente, 5 = molto soddisfatto)", comment: "Vuole aggiungere qualcosa? (facoltativo)", submit: "Invia", thanks: "Grazie. La sua risposta ci aiuta a migliorare." },
   letters: { acknowledgement: 'Conferma di ricezione', holding: 'Informazioni sul ritardo', progress_update: 'Aggiornamento', information_request: 'Richiesta di informazioni', final: 'Risposta definitiva', summary_resolution: 'Conferma della soluzione', closure: 'Chiusura', letter: 'Lettera' },
 };
 
@@ -210,6 +219,7 @@ const lt: PortalText = {
   keepPrivate: 'Niekam neperduokite šios nuorodos: kiekvienas, turintis ją, gali matyti jūsų skundą.',
   tooShort: 'Parašykite bent 10 simbolių.', tooLong: 'Ne daugiau kaip 3 000 simbolių.', sendError: 'Žinutės išsiųsti nepavyko. Bandykite dar kartą.',
   demoNotice: 'Tai išgalvotos įmonės demonstracinis puslapis. Neįveskite tikrų asmens ar mokėjimo duomenų.',
+  survey: { heading: "Jūsų nuomonė", question: "Ar esate patenkinti, kaip išnagrinėjome jūsų skundą? (1 = labai nepatenkintas, 5 = labai patenkintas)", comment: "Ar norėtumėte ką nors pridurti? (neprivaloma)", submit: "Siųsti", thanks: "Ačiū. Jūsų atsakymas padeda mums tobulėti." },
   letters: { acknowledgement: 'Gavimo patvirtinimas', holding: 'Informacija apie vėlavimą', progress_update: 'Eigos informacija', information_request: 'Informacijos prašymas', final: 'Galutinis atsakymas', summary_resolution: 'Sprendimo patvirtinimas', closure: 'Užbaigimas', letter: 'Laiškas' },
 };
 
@@ -232,6 +242,7 @@ const sv: PortalText = {
   keepPrivate: 'Dela inte länken: alla som har den kan se ditt klagomål.',
   tooShort: 'Skriv minst 10 tecken.', tooLong: 'Högst 3 000 tecken.', sendError: 'Meddelandet kunde inte skickas. Försök igen.',
   demoNotice: 'Det här är en demosida för ett påhittat företag. Ange inga riktiga person- eller betalningsuppgifter.',
+  survey: { heading: "Ditt omdöme", question: "Hur nöjd är du med hur vi hanterade ditt klagomål? (1 = mycket missnöjd, 5 = mycket nöjd)", comment: "Vill du lägga till något? (valfritt)", submit: "Skicka", thanks: "Tack. Ditt svar hjälper oss att bli bättre." },
   letters: { acknowledgement: 'Mottagningsbekräftelse', holding: 'Information om förseningen', progress_update: 'Lägesrapport', information_request: 'Begäran om uppgifter', final: 'Slutligt svar', summary_resolution: 'Bekräftelse av lösningen', closure: 'Avslut', letter: 'Brev' },
 };
 
@@ -254,6 +265,7 @@ const da: PortalText = {
   keepPrivate: 'Del ikke dette link: alle med linket kan se din klage.',
   tooShort: 'Skriv mindst 10 tegn.', tooLong: 'Højst 3.000 tegn.', sendError: 'Beskeden kunne ikke sendes. Prøv igen.',
   demoNotice: 'Dette er en demoside for en fiktiv virksomhed. Indtast ikke rigtige person- eller betalingsoplysninger.',
+  survey: { heading: "Din mening", question: "Hvor tilfreds er du med vores behandling af din klage? (1 = meget utilfreds, 5 = meget tilfreds)", comment: "Vil du tilføje noget? (valgfrit)", submit: "Send", thanks: "Tak. Dit svar hjælper os med at blive bedre." },
   letters: { acknowledgement: 'Kvittering for modtagelse', holding: 'Besked om forsinkelse', progress_update: 'Statusopdatering', information_request: 'Anmodning om oplysninger', final: 'Endeligt svar', summary_resolution: 'Bekræftelse af løsningen', closure: 'Afslutning', letter: 'Brev' },
 };
 
@@ -276,6 +288,7 @@ const cs: PortalText = {
   keepPrivate: 'Tento odkaz nikomu nedávejte: kdokoli, kdo ho má, může vaši stížnost vidět.',
   tooShort: 'Napište alespoň 10 znaků.', tooLong: 'Nejvýše 3 000 znaků.', sendError: 'Zprávu se nepodařilo odeslat. Zkuste to znovu.',
   demoNotice: 'Toto je ukázková stránka fiktivní společnosti. Nezadávejte skutečné osobní ani platební údaje.',
+  survey: { heading: "Váš názor", question: "Jak jste spokojeni s vyřízením stížnosti? (1 = velmi nespokojen, 5 = velmi spokojen)", comment: "Chcete něco dodat? (nepovinné)", submit: "Odeslat", thanks: "Děkujeme. Vaše odpověď nám pomáhá zlepšovat se." },
   letters: { acknowledgement: 'Potvrzení přijetí', holding: 'Informace o zpoždění', progress_update: 'Informace o průběhu', information_request: 'Žádost o informace', final: 'Konečná odpověď', summary_resolution: 'Potvrzení vyřešení', closure: 'Uzavření', letter: 'Dopis' },
 };
 
@@ -298,6 +311,7 @@ const ro: PortalText = {
   keepPrivate: 'Nu distribuiți acest link: oricine îl are poate vedea reclamația dumneavoastră.',
   tooShort: 'Scrieți cel puțin 10 caractere.', tooLong: 'Cel mult 3.000 de caractere.', sendError: 'Mesajul nu a putut fi trimis. Încercați din nou.',
   demoNotice: 'Aceasta este o pagină demonstrativă a unei companii fictive. Nu introduceți date personale sau de plată reale.',
+  survey: { heading: "Părerea dumneavoastră", question: "Cât de mulțumit sunteți de modul în care am tratat reclamația? (1 = foarte nemulțumit, 5 = foarte mulțumit)", comment: "Doriți să adăugați ceva? (opțional)", submit: "Trimite", thanks: "Vă mulțumim. Răspunsul dumneavoastră ne ajută să ne îmbunătățim." },
   letters: { acknowledgement: 'Confirmare de primire', holding: 'Informare privind întârzierea', progress_update: 'Informare privind stadiul', information_request: 'Solicitare de informații', final: 'Răspuns final', summary_resolution: 'Confirmarea soluționării', closure: 'Închidere', letter: 'Scrisoare' },
 };
 
@@ -320,6 +334,7 @@ const ga: PortalText = {
   keepPrivate: 'Coinnigh an nasc seo príobháideach: is féidir le duine ar bith a bhfuil sé aige do ghearán a fheiceáil.',
   tooShort: 'Scríobh 10 gcarachtar ar a laghad.', tooLong: '3,000 carachtar ar a mhéad.', sendError: 'Níorbh fhéidir do theachtaireacht a sheoladh. Bain triail eile as.',
   demoNotice: 'Is leathanach taispeána é seo do ghnólacht fhicseanúil. Ná cuir isteach fíorshonraí pearsanta ná íocaíochta.',
+  survey: { heading: "Do thuairim", question: "Cé chomh sásta is atá tú leis an gcaoi ar láimhseálamar do ghearán? (1 = an-mhíshásta, 5 = an-sásta)", comment: "Ar mhaith leat aon rud a lua? (roghnach)", submit: "Seol", thanks: "Go raibh maith agat. Cabhraíonn do fhreagra linn feabhas a chur ar ár seirbhís." },
   letters: { acknowledgement: 'Admháil', holding: 'Nuashonrú faoin moill', progress_update: 'Nuashonrú ar dhul chun cinn', information_request: 'Iarratas ar fhaisnéis', final: 'Freagra deiridh', summary_resolution: 'Dearbhú réitigh', closure: 'Dúnadh', letter: 'Litir' },
 };
 

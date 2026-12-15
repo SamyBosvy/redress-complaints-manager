@@ -1969,6 +1969,37 @@ export type Database = {
           },
         ]
       }
+      portal_feedback: {
+        Row: {
+          comment: string | null
+          complaint_id: string
+          created_at: string
+          id: string
+          link_id: string
+          org_id: string
+          rating: number
+        }
+        ComputedFields: never
+        Insert: {
+          comment?: string | null
+          complaint_id: string
+          created_at?: string
+          id?: string
+          link_id: string
+          org_id: string
+          rating: number
+        }
+        Update: {
+          comment?: string | null
+          complaint_id?: string
+          created_at?: string
+          id?: string
+          link_id?: string
+          org_id?: string
+          rating?: number
+        }
+        Relationships: []
+      }
       portal_links: {
         Row: {
           complaint_id: string
@@ -3526,6 +3557,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      portal_send_feedback: {
+        Args: { _comment: string; _rating: number; _token: string }
+        Returns: undefined
       }
       portal_send_message: {
         Args: { _body: string; _token: string }

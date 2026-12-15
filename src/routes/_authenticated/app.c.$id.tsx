@@ -324,6 +324,7 @@ function EventLine({ e, types, nameOf, letterId, letterKind, onLetter }: { e: Ev
     case "clock_paused": return <p>Clock paused: {d.reason}</p>;
     case "customer_message": return <p>The customer sent a message through their link (see Customer link and messages).</p>;
     case "portal_link_created": return <p>Customer link created.</p>;
+    case "customer_feedback": return <p>Customer rated the handling {String((d as Record<string, unknown>)["rating"] ?? "")} out of 5 on their status page</p>;
     case "app_claim": return <p>{String(d.text ?? "APP scam claim updated")}</p>;
     case "payment_dispute": return <p>{d.dispute === "chargeback" ? `Chargeback ${d.change === "insert" ? "recorded" : "updated"}: ${String(d.state ?? "")}` : `Unauthorised payment ${d.change === "insert" ? "recorded" : "updated"}: ${d.state === "refunded" ? `refunded ${d.refunded_on ? formatDate(d.refunded_on) : ""}` : d.state === "withheld" ? "refund withheld, suspected fraud reported" : `refund due by ${d.refund_due ? formatDate(d.refund_due) : ""}`}`}</p>;
     case "portal_links_revoked": return <p>Customer links turned off.</p>;

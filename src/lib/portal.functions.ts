@@ -21,3 +21,11 @@ export const sendPortalMessage = createServerFn({ method: 'POST' })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+export const sendPortalFeedback = createServerFn({ method: 'POST' })
+  .inputValidator((input: unknown) => z.object({ token, rating: z.number().int().min(1).max(5), comment: z.string().trim().max(1000) }).parse(input))
+  .handler(async ({ data }) => {
+    const client = publicClient(process.env['SUPABASE_URL']!, process.env['SUPABASE_PUBLISHABLE_KEY']!);
+    const { error } = await client.rpc('portal_send_feedback', { _token: data.token, _rating: data.rating, _comment: data.comment });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });

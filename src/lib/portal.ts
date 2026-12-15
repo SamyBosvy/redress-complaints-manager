@@ -6,7 +6,7 @@ export const PORTAL_TOKEN = /^[0-9a-f]{64}$/;
 export const portalViewSchema = z.object({
   reference: z.string(), firm: z.string(), firm_email: z.string().nullable(), procedure_url: z.string().nullable(),
   status: z.enum(['received', 'investigating', 'answered', 'closed', 'ombudsman']), open: z.boolean(),
-  received: z.string(), due: z.string().nullable(), demo: z.boolean(), language: z.string().nullable().optional(),
+  received: z.string(), due: z.string().nullable(), demo: z.boolean(), language: z.string().nullable().optional(), feedback_given: z.boolean().optional(),
   letters: z.array(z.object({ kind: z.string(), subject: z.string(), body: z.string(), sent_at: z.string() })),
   messages: z.array(z.object({ body: z.string(), sent_at: z.string() })),
 });

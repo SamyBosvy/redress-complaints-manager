@@ -10,7 +10,7 @@ import { membershipQuery, useMembership } from '@/lib/org';
 import { pageHead } from '@/lib/settings';
 import { formatDay } from '@/lib/dates';
 import { downloadFile, toCsv } from '@/lib/csv';
-import { APPROACH, CUSTOMER_STATUS, PROGRAMME_STATUS, REGULATOR_NOTICE, canManageRemediation, canSeeRemediation, completionProblems, customerProblem, programmeQuery, remediationCsvRows, summarise, type CustomerStatus, type Programme, type RemediationCustomer } from '@/lib/remediation';
+import { APPROACH, CUSTOMER_STATUS, PROGRAMME_STATUS, REGULATOR_NOTICE, canManageRemediation, canSeeRemediation, completionProblems, customerProblem, programmeQuery, remediationCsvRows, paymentFileRows, remediationLetter, summarise, type CustomerStatus, type Programme, type RemediationCustomer } from '@/lib/remediation';
 import { confirmAction } from '@/components/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -56,7 +56,9 @@ function Detail({ orgId, firm, currency, manage, programme: p, customers }: { or
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div><Link to="/app/remediation" className="text-sm text-muted-foreground underline-offset-2 hover:underline">Remediation</Link><h1 className="text-2xl font-semibold">{p.title}</h1></div>
       <div className="flex flex-wrap items-center gap-2"><Badge variant="outline">{PROGRAMME_STATUS[p.status as keyof typeof PROGRAMME_STATUS] ?? p.status}</Badge>
-        <Button variant="outline" onClick={() => downloadFile(`remediation-${p.title.replace(/[^\w-]+/g, '-').slice(0, 40)}.csv`, toCsv(remediationCsvRows(p, customers, firm)))}><Download aria-hidden="true" className="h-4 w-4" />Export CSV</Button></div>
+        <Button variant="outline" onClick={() => downloadFile(`remediation-${p.title.replace(/[^\w-]+/g, '-').slice(0, 40)}.csv`, toCsv(remediationCsvRows(p, customers, firm)))}><Download aria-hidden="true" className="h-4 w-4" />Export CSV</Button>
+        <Button variant="outline" disabled={paymentFileRows(p, customers).length < 2} onClick={() => downloadFile(`payment-file-${p.title.replace(/[^\w-]+/g, '-').slice(0, 40)}.csv`, toCsv(paymentFileRows(p, customers)))}><Download aria-hidden="true" className="h-4 w-4" />Payment file</Button>
+        <Button variant="outline" disabled={!customers.some(c => c.status === 'identified')} onClick={() => downloadFile(`letters-${p.title.replace(/[^\w-]+/g, '-').slice(0, 40)}.txt`, customers.filter(c => c.status === 'identified').map(c => remediationLetter(p, c, firm)).join('\n\n' + '-'.repeat(60) + '\n\n'), 'text/plain;charset=utf-8')}><Download aria-hidden="true" className="h-4 w-4" />Letters to send</Button></div>
     </div>
 
     <dl className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">{([['Customers', s.total], ['Did not complain', s.nonComplainants], ['Paid', s.byStatus.paid], ['Excluded', s.byStatus.excluded], ['Unable to contact', s.byStatus.unable_to_contact], ['Dealt with', `${s.percentDone}%`]] as const).map(([k, v]) => <div key={k} className="rounded-md border p-3"><dt className="text-xs text-muted-foreground">{k}</dt><dd className="mt-1 text-lg font-semibold tabular">{v}</dd></div>)}</dl>

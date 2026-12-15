@@ -95,3 +95,16 @@ export const programmeQuery = (orgId: string, id: string) => queryOptions({
     return p.data ? { programme: p.data, customers: c.data } : null;
   },
 });
+
+/** Payment instruction file for finance: customers still owed money (identified or contacted, not excluded or paid). */
+export function paymentFileRows(p: Pick<Programme, 'title'>, rows: Pick<RemediationCustomer, 'customer_name' | 'customer_ref' | 'currency' | 'amount_owed' | 'amount_paid' | 'status'>[]): (string | number)[][] {
+  const due = rows.filter(r => (r.status === 'identified' || r.status === 'contacted') && Number(r.amount_owed) - Number(r.amount_paid ?? 0) > 0);
+  return [['Programme', 'Customer', 'Customer reference', 'Currency', 'Amount to pay', 'Status'],
+    ...due.map(r => [p.title, r.customer_name, r.customer_ref ?? '', r.currency, Math.round((Number(r.amount_owed) - Number(r.amount_paid ?? 0)) * 100) / 100, r.status === 'contacted' ? 'Contacted' : 'Identified'])];
+}
+
+/** Plain-English letter text for one customer, for a mail-merge or the firm's letter system. */
+export function remediationLetter(p: Pick<Programme, 'title' | 'cause'>, r: Pick<RemediationCustomer, 'customer_name' | 'currency' | 'amount_owed'>, firm: string) {
+  const amount = `${r.currency} ${Number(r.amount_owed).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return `Dear ${r.customer_name},\n\nWe have found a problem that affected your account: ${p.cause}\n\nWe are sorry. We owe you ${amount}, and we will pay it to you without you needing to do anything. If you would rather we paid it another way, or if you think we have the amount wrong, please contact us.\n\nYou do not need to make a complaint to receive this payment.\n\nYours sincerely,\n${firm}`;
+}

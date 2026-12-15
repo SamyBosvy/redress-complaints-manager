@@ -1,3 +1,7 @@
+import { complaintsPolicy } from '@/lib/complaints-policy';
+import { settingsQuery } from '@/lib/settings';
+import { formatDay } from '@/lib/dates';
+import { upcoming } from '@/lib/reg-calendar';
 import { DateInput } from '@/components/date-input';
 import { acknowledgementSearch, responseMetrics } from '@/lib/response-metrics';
 import { AfmKurReport } from '@/components/afm-kur-report';
@@ -141,6 +145,12 @@ function ReportsContent({ membership: m, search, navigate }: { membership: NonNu
             {HEADLINE.map(label=>{const h=headline.find(x=>x.label===label);return <Headline key={label} label={label} value={h?.value??null} unit={h?.unit} delta={h?.absolute??null} good={HEADLINE_GOOD[label]} previous={priorQuery.data?h?.previous??null:undefined} search={label==='Acknowledged on time'?acknowledgementSearch('on_time',range,zone,today):reportLink(allRows,label,undefined,range)}/>;})}
           </div>
           {!rows.length && <EmptyState icon={FileText} title="No complaints in this period" description="No complaints were received between the selected dates." />}
+          <Group id="policy" title="Complaints handling policy (draft)" description="A draft policy written from this firm's own settings: deadlines per country, ombudsman bodies, QA and record keeping. Review and approve it before use.">
+            <PolicyDraft orgId={m.org.id} firm={m.org} />
+          </Group>
+          <Group id="calendar" title="Regulatory calendar" description="Dates coming up under the rules for the countries this firm serves.">
+            <ul className="divide-y text-sm">{upcoming(countries.map(c => c.country_code), firmDate(new Date(), m.org.time_zone)).map(d => <li key={d.date + d.title} className="flex flex-wrap gap-x-4 gap-y-1 py-2"><span className="w-28 shrink-0 tabular font-medium">{formatDay(d.date)}</span><span className="min-w-0 flex-1"><span className="font-medium">{d.title}</span> <span className="text-xs text-muted-foreground tabular">· in {d.days} {d.days === 1 ? 'day' : 'days'}</span><span className="block text-muted-foreground">{d.detail}</span></span></li>)}</ul>
+          </Group>
           {canSeeSystemic(m.role) && <Group id="systemic" title="Possible systemic issues" description="Clusters of complaints with the same cause, and what the team decided (DISP 1.3.3R).">
             <SystemicIssues orgId={orgId} role={m.role} currency={m.org.base_currency} />
           </Group>}
@@ -273,4 +283,11 @@ function Group({ title, description, children, id }: { title: string; descriptio
       <div className="space-y-6 border-t p-4">{children}</div>
     </details>
   );
+}
+
+function PolicyDraft({ orgId, firm }: { orgId: string; firm: Parameters<typeof complaintsPolicy>[0] }) {
+  const q = useQuery(settingsQuery(orgId));
+  if (!q.data) return <p className="text-sm text-muted-foreground">Loading the firm's settings…</p>;
+  const text = complaintsPolicy(firm, q.data.countries, q.data.rules, q.data.assignments, new Date().toISOString().slice(0, 10));
+  return <div className="space-y-3"><pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-md border bg-muted/40 p-3 text-xs">{text}</pre><Button variant="outline" onClick={() => downloadFile('complaints-handling-policy-draft.md', text, 'text/markdown;charset=utf-8')}><Download aria-hidden="true" className="h-4 w-4" />Download (Markdown)</Button></div>;
 }

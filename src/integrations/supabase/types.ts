@@ -14,6 +14,93 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_scam_claims: {
+        Row: {
+          amount_lost: number
+          claimed_on: string
+          clock_stopped: boolean
+          complaint_id: string
+          contribution_due: number | null
+          contribution_received_on: string | null
+          created_at: string
+          created_by: string | null
+          decided_on: string | null
+          decision: string
+          due_on: string | null
+          excess: number
+          final_due: string | null
+          id: string
+          last_payment_on: string
+          org_id: string
+          payments: number
+          receiving_psp: string | null
+          reimbursed_amount: number | null
+          reject_note: string | null
+          reject_reason: string | null
+          stop_reason: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_lost: number
+          claimed_on: string
+          clock_stopped?: boolean
+          complaint_id: string
+          contribution_due?: number | null
+          contribution_received_on?: string | null
+          created_at?: string
+          created_by?: string | null
+          decided_on?: string | null
+          decision?: string
+          due_on?: string | null
+          excess?: number
+          final_due?: string | null
+          id?: string
+          last_payment_on: string
+          org_id: string
+          payments?: number
+          receiving_psp?: string | null
+          reimbursed_amount?: number | null
+          reject_note?: string | null
+          reject_reason?: string | null
+          stop_reason?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount_lost?: number
+          claimed_on?: string
+          clock_stopped?: boolean
+          complaint_id?: string
+          contribution_due?: number | null
+          contribution_received_on?: string | null
+          created_at?: string
+          created_by?: string | null
+          decided_on?: string | null
+          decision?: string
+          due_on?: string | null
+          excess?: number
+          final_due?: string | null
+          id?: string
+          last_payment_on?: string
+          org_id?: string
+          payments?: number
+          receiving_psp?: string | null
+          reimbursed_amount?: number | null
+          reject_note?: string | null
+          reject_reason?: string | null
+          stop_reason?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "app_scam_claims_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       account_recovery: {
         Row: {
           attempts: number

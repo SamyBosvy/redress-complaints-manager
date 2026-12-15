@@ -29,6 +29,7 @@ import { mediatorIssues, sentDateCounts } from '@/lib/france';
 import { DUTY_OUTCOMES, isDutyOutcome } from '@/lib/consumer-duty';
 import { CustomerPortal, createPortalLink } from '@/components/customer-portal';
 import { PaymentDisputes } from '@/components/payment-disputes';
+import { AppScamClaimCard } from '@/components/app-scam-claim';
 import { CaseRestriction, RestrictedBadge } from '@/components/case-restriction';
 import { LetterCheck } from '@/components/letter-check';
 import { CaseSummary } from '@/components/ai-insights';
@@ -252,6 +253,7 @@ function CaseView() {
           {c.id&&c.org_id&&<CaseClockPause c={{...c,id:c.id,org_id:c.org_id}} canChange={!c.anonymised_at&&!c.legal_hold&&!c.privacy_processing&&(m.role==='org_admin'||m.role==='complaints_manager'||(m.role==='agent'&&c.assigned_to===m.user.id))} onSaved={refresh}/>}
           {c.id&&c.org_id&&<CaseQuickResolution c={{...c,id:c.id,org_id:c.org_id}} letters={letters} canChange={!c.anonymised_at&&!c.legal_hold&&!c.privacy_processing&&(m.role==='org_admin'||m.role==='complaints_manager'||(m.role==='agent'&&c.assigned_to===m.user.id))} onSaved={refresh}/>}
           <SupportNeeds org={orgId} id={id} role={m.role} user={m.user.id} assigned={c.assigned_to} locked={Boolean(c.anonymised_at||c.privacy_processing||c.legal_hold||status==='closed')} zone={m.org?.time_zone??'Europe/Dublin'} onSaved={refresh}/>
+          {c.id && c.org_id && c.country_code === 'GB' && (c.category === 'fraud_or_scam' || c.product === 'credit_transfer') && <Card title="APP scam reimbursement (UK)"><AppScamClaimCard orgId={c.org_id} caseId={c.id} today={firmDate(new Date().toISOString(), m.org?.time_zone ?? 'Europe/Dublin')} vulnerable={!!c.vulnerable} canEdit={!c.anonymised_at && !c.privacy_processing && status !== 'closed' && (m.role === 'org_admin' || m.role === 'complaints_manager' || (m.role === 'agent' && c.assigned_to === m.user.id))} /></Card>}
           {c.id && c.org_id && c.product !== 'other' && <Card title="Payment disputes"><PaymentDisputes orgId={c.org_id} caseId={c.id} today={firmDate(new Date().toISOString(), m.org?.time_zone ?? 'Europe/Dublin')} currency={m.org?.base_currency ?? 'EUR'} suggestUnauthorised={c.category === 'unauthorised_transaction'} canEdit={!c.anonymised_at && !c.privacy_processing && status !== 'closed' && (m.role === 'org_admin' || m.role === 'complaints_manager' || (m.role === 'agent' && c.assigned_to === m.user.id))} /></Card>}
           <OutcomeCard causes={causes} c={c} baseCurrency={m.org?.base_currency ?? 'EUR'} canEdit={canEdit} onSave={update} />
           {c.id && c.org_id && <section className="border-t pt-5"><h2 className="mb-4 text-sm font-semibold">Ombudsman case</h2><CaseOmbudsman c={{ id: c.id, org_id: c.org_id, status: c.status, assigned_to: c.assigned_to, anonymised_at: c.anonymised_at, privacy_processing: c.privacy_processing }} role={m.role} userId={m.user.id} today={firmDate(new Date().toISOString(), m.org?.time_zone ?? 'Europe/Dublin')} firm={m.org?.legal_name ?? ''} onSaved={refresh} /></section>}
@@ -321,6 +323,7 @@ function EventLine({ e, types, nameOf, letterId, letterKind, onLetter }: { e: Ev
     case "clock_paused": return <p>Clock paused: {d.reason}</p>;
     case "customer_message": return <p>The customer sent a message through their link (see Customer link and messages).</p>;
     case "portal_link_created": return <p>Customer link created.</p>;
+    case "app_claim": return <p>{String(d.text ?? "APP scam claim updated")}</p>;
     case "payment_dispute": return <p>{d.dispute === "chargeback" ? `Chargeback ${d.change === "insert" ? "recorded" : "updated"}: ${String(d.state ?? "")}` : `Unauthorised payment ${d.change === "insert" ? "recorded" : "updated"}: ${d.state === "refunded" ? `refunded ${d.refunded_on ? formatDate(d.refunded_on) : ""}` : d.state === "withheld" ? "refund withheld, suspected fraud reported" : `refund due by ${d.refund_due ? formatDate(d.refund_due) : ""}`}`}</p>;
     case "portal_links_revoked": return <p>Customer links turned off.</p>;
     case "ombudsman_case": return <p>{d.change === "registered" ? `Ombudsman case registered: ${String(d.body ?? "")} ${String(d.reference ?? "")}${d.referral === "premature" ? " (firm to answer first)" : ""}` : d.change === "stage" ? `Ombudsman case stage: ${STAGE_LABELS[String(d.stage) as keyof typeof STAGE_LABELS] ?? String(d.stage ?? "")}` : d.change === "file_built" ? `Ombudsman case file built (${String(d.items ?? 0)} items)` : d.change === "file_sent" ? `Case file sent to the ombudsman ${d.file_sent_on ? formatDate(String(d.file_sent_on)) : ""}` : "Ombudsman escalation recorded"}</p>;

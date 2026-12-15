@@ -13,6 +13,7 @@ export const Route = createFileRoute('/changelog')({
 /** Newest first. Keep each line to what a user would notice. */
 export const CHANGES: { month: string; items: string[] }[] = [
   { month: 'December 2026', items: [
+    'UK APP scam reimbursement claims: 5 and 35 business-day clocks, £85,000 cap, excess and vulnerability rules, receiving firm\'s half',
     'Root causes: actions with owners and evidence, and a check 90 days later that complaints went down',
     'Phone-friendly complaint queue',
     'Guided tour for each demo role, and a role switcher in the demo banner',

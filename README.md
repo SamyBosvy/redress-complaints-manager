@@ -4,7 +4,7 @@
 
 Redress is a complaints-management app for EU payment institutions and e-money institutions. Complaints teams use it to log, track and resolve customer complaints within regulatory deadlines, keep a full audit trail, send compliant responses, and report to management, the board and regulators.
 
-It is a portfolio project. The live demo runs on a fictional firm, and anyone can open it in one click from the home page. Links to the live demo and the walkthrough video will be added here when they go live.
+It is a portfolio project. The live demo runs on a fictional firm, and anyone can open it in one click: **[redress-demo.lovable.app](https://redress-demo.lovable.app)**. The [case study](https://redress-demo.lovable.app/case-study) maps each rule to the feature that enforces it.
 
 ## The problem
 
@@ -34,8 +34,9 @@ The demo had to be public without becoming a risk:
 - **No sign-ups.** New accounts are refused in the database unless the email is on a short approved list.
 - **One-click roles.** Visitors pick Team Lead, Complaints Manager, QA Reviewer or Compliance. The browser only sends the role; credentials stay on the server.
 - **Locked shared accounts.** Demo accounts cannot change email, password or name, set up 2FA, sign other visitors out, or trigger any email.
-- **A daily fresh firm.** Once a day, the first visitor gets a brand-new "Northwind Payments EMI" with 40 complaints in every state. Nothing is deleted, so the audit and timeline protections never have to be switched off. The seed goes through the same database rules as a real user, acting as each demo user, so the demo data can never break them.
+- **A daily fresh firm.** Once a day, the first visitor gets a brand-new "Northwind Payments EMI" with 44 complaints in every state, across the UK, Ireland, France, Spain, the Netherlands and Poland. Nothing is deleted, so the audit and timeline protections never have to be switched off. The seed goes through the same database rules as a real user, acting as each demo user, so the demo data can never break them.
 - **Capped AI.** Demo visitors share a small daily AI allowance; past it, triage falls back to keyword rules.
+- **A guided tour** for each role and a role switcher in the demo banner.
 
 ## What it does
 
@@ -44,6 +45,7 @@ The demo had to be public without becoming a risk:
 - CSV/Excel import with column and value mapping, validation and a preview
 - Customer history and duplicate warnings when logging a complaint
 - **AI triage copilot.** Paste a customer email, chat or call note. Redress says whether it's a complaint, quotes the exact words behind that, and suggests the product, category and any signs of vulnerability. Identifiers are removed before anything is stored or sent to the AI. Keyword rules in 14 languages override the AI: a customer who writes "complaint", or mentions an ombudsman, regulator or lawyer, is always treated as a complainant. Possible vulnerability always means a person must handle it. Nothing is logged automatically.
+- **AI letter check, case summary, complaint themes and translation**, each advisory, logged in an AI activity register (model, prompt fingerprint, whether the person agreed) and never sent to a customer.
 - **AI reply drafts** for ordinary queries only. Complaints, uncertain messages and vulnerable customers never get an AI draft. The database enforces this, allows one draft per message, and keeps draft text out of the audit log. A person checks and sends every reply.
 
 **Deadlines**
@@ -58,6 +60,14 @@ The demo had to be public without becoming a risk:
 - A Next step button that only offers the moves the workflow allows, and a close checklist covering outcome, root cause, redress and ADR rights
 - Workload view with auto-assignment and rebalancing
 
+**Country rules**
+- UK: FCA DISP deadlines, summary resolution within 3 business days, FOS wording, Consumer Duty outcome monitoring, the new consolidated complaints return (COM001) and APP scam reimbursement claims (5/35 business days, £85,000 cap, vulnerability rules)
+- Ireland: Consumer Protection Code 2025 (5/20/40 working days, progress updates, the 40-day notice)
+- France: ACPR 2022-R-01 (deadline from the sending date, médiateur wording checked before sending)
+- Spain: Ley 10/2025 (clock pause while the customer completes the file, answers in the customer's language)
+- Netherlands: the AFM yearly complaints report as an XML file that passes the AFM's schema
+- PSD2 art. 73: next-business-day refunds for unauthorised payments, and chargebacks
+
 **Quality and oversight**
 - Four-eyes QA: final responses need someone else's approval, plus random sampling of closed cases with a scorecard
 - Every action is written to an append-only audit log enforced by the database, with paged history, readable changes and CSV/JSON export
@@ -67,6 +77,10 @@ The demo had to be public without becoming a risk:
 - **MI from SQL views.** Uphold rate, breach rate and root causes by month are calculated in the database by three views (`mi_uphold_monthly`, `mi_deadline_monthly`, `mi_root_causes_monthly`). They run with the caller's permissions, so row-level security keeps each firm's figures separate.
 - Regulatory reporting pack and a quarterly board report with frozen issued snapshots, both in PDF and CSV
 - QA analytics
+- Root causes: actions with an owner, evidence and a check 90 days later that complaints actually fell
+- Systemic-issue alerts and remediation programmes that include customers who never complained, with a payment file and letters
+- Ombudsman cases with file deadlines, a fingerprinted case file and estimated FOS fees
+- Regulatory calendar and a draft complaints-handling policy written from the firm's settings
 
 **Privacy and security**
 - Multi-tenant. Every firm's data is isolated by row-level security in the database.
@@ -91,12 +105,12 @@ Org Admin, Team Lead, Complaints Manager, QA Reviewer and Read-only (Compliance/
 
 ## Testing
 
-- 1,155 tests with Vitest, run in both UTC and Australia/Sydney time so date handling can't hide a time-zone bug
+- Over 1,400 tests with Vitest, run in both UTC and Australia/Sydney time so date handling can't hide a time-zone bug
 - The security and workflow rules are tested against real PostgreSQL running in memory (PGlite). `src/test/full-schema.ts` loads every migration over stand-ins for Supabase's auth and storage, so features like the demo seed are tested end to end against the real triggers.
 
 ## Status
 
-Redress is a portfolio project, not a commercial product, and it does not take customers. Not built yet: a sending domain for email (invitations, daily digest, sign-in emails), Stripe billing, an API and webhooks, final privacy policy and DPA wording, and native-speaker review of the translations. The EU is replacing PSD2 with a new Payment Services Regulation (PSR) and PSD3: the Council adopted its position in October 2026, Parliament's committee approved it on 1 December 2026 and the plenary vote is scheduled for 14 December 2026; the PSR then applies 21 months after it enters into force. Deadline rules are data (rule sets with a legal basis), not code, so they can follow the new text when it applies.
+Redress is a portfolio project, not a commercial product, and it does not take customers. Not built yet: a sending domain for email (invitations, daily digest, sign-in emails), an API and webhooks, and native-speaker review of the translations. The EU is replacing PSD2 with a new Payment Services Regulation (PSR) and PSD3: the Council adopted its position in October 2026, Parliament's committee approved it on 1 December 2026 and the plenary vote is scheduled for 14 December 2026; the PSR then applies 21 months after it enters into force. Deadline rules are data (rule sets with a legal basis), not code, so they can follow the new text when it applies.
 
 ## Development
 

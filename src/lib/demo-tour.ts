@@ -22,7 +22,7 @@ export const DEMO_TOUR: Record<DemoRole, TourStep[]> = {
   ],
   qa_reviewer: [
     { path: '/app/qa', title: 'Four-eyes approval', body: 'Final responses wait here for a second person. Approve to send, or return with feedback. You can never approve your own letter.' },
-    { path: '/app/qa', title: 'Sampling scorecards', body: 'Sampling reviews score closed cases against six criteria. One fail fails the review.' },
+    { path: '/app/qa', title: 'Sampling scorecards', body: 'Sampling reviews score closed cases against five criteria. One fail fails the review.' },
     { path: '/app/qa?view=analytics', title: 'QA analytics', body: 'Pass rates by handler and criterion, turnaround times and the most recent fail notes.' },
   ],
   read_only: [

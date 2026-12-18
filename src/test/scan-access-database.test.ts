@@ -50,6 +50,6 @@ describe('Access tightening (0099)',()=>{
     await login('agent@demo.test');
     const r=await one<Record<string,unknown>>(q,[org]);
     expect(Object.values(r).every(v=>v!==null)).toBe(true);
-    expect(r.b).toBe(6); // 22, 23, 24, 29, 30, 31 Dec: Christmas Day and the 28 Dec substitute are days off in Ireland
+    expect(r['b']).toBe(6); // 22, 23, 24, 29, 30, 31 Dec: Christmas Day and the 28 Dec substitute are days off in Ireland
   });
 });

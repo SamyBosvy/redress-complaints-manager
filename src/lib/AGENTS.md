@@ -58,3 +58,4 @@
 
 ## Session security
 - Session RPCs scope auth.sessions to caller or shared-org admin and audit via immutable app-owned events; strictest active-org limits govern idle tabs and service-only expiry. Why: keep managed auth storage unchanged while enforcing ownership.
+- canSeeSystemic/canSeeRemediation/canSeeOmbudsman mirror the tables' SELECT policies (0099); change both together. Date RPCs answer only for the caller's own firm. Why: hiding a screen is not access control.

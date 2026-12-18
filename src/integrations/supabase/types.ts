@@ -14,93 +14,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      app_scam_claims: {
-        Row: {
-          amount_lost: number
-          claimed_on: string
-          clock_stopped: boolean
-          complaint_id: string
-          contribution_due: number | null
-          contribution_received_on: string | null
-          created_at: string
-          created_by: string | null
-          decided_on: string | null
-          decision: string
-          due_on: string | null
-          excess: number
-          final_due: string | null
-          id: string
-          last_payment_on: string
-          org_id: string
-          payments: number
-          receiving_psp: string | null
-          reimbursed_amount: number | null
-          reject_note: string | null
-          reject_reason: string | null
-          stop_reason: string | null
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          amount_lost: number
-          claimed_on: string
-          clock_stopped?: boolean
-          complaint_id: string
-          contribution_due?: number | null
-          contribution_received_on?: string | null
-          created_at?: string
-          created_by?: string | null
-          decided_on?: string | null
-          decision?: string
-          due_on?: string | null
-          excess?: number
-          final_due?: string | null
-          id?: string
-          last_payment_on: string
-          org_id: string
-          payments?: number
-          receiving_psp?: string | null
-          reimbursed_amount?: number | null
-          reject_note?: string | null
-          reject_reason?: string | null
-          stop_reason?: string | null
-          updated_at?: string
-        }
-        Update: {
-          amount_lost?: number
-          claimed_on?: string
-          clock_stopped?: boolean
-          complaint_id?: string
-          contribution_due?: number | null
-          contribution_received_on?: string | null
-          created_at?: string
-          created_by?: string | null
-          decided_on?: string | null
-          decision?: string
-          due_on?: string | null
-          excess?: number
-          final_due?: string | null
-          id?: string
-          last_payment_on?: string
-          org_id?: string
-          payments?: number
-          receiving_psp?: string | null
-          reimbursed_amount?: number | null
-          reject_note?: string | null
-          reject_reason?: string | null
-          stop_reason?: string | null
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "app_scam_claims_org_id_fkey"
-            columns: ["org_id"]
-            isOneToOne: false
-            referencedRelation: "organisations"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       account_recovery: {
         Row: {
           attempts: number
@@ -328,6 +241,107 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: []
+      }
+      app_scam_claims: {
+        Row: {
+          amount_lost: number
+          claimed_on: string
+          clock_stopped: boolean
+          complaint_id: string
+          contribution_due: number | null
+          contribution_received_on: string | null
+          created_at: string
+          created_by: string | null
+          decided_on: string | null
+          decision: string
+          due_on: string | null
+          excess: number
+          final_due: string | null
+          id: string
+          last_payment_on: string
+          org_id: string
+          payments: number
+          receiving_psp: string | null
+          reimbursed_amount: number | null
+          reject_note: string | null
+          reject_reason: string | null
+          stop_reason: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_lost: number
+          claimed_on: string
+          clock_stopped?: boolean
+          complaint_id: string
+          contribution_due?: number | null
+          contribution_received_on?: string | null
+          created_at?: string
+          created_by?: string | null
+          decided_on?: string | null
+          decision?: string
+          due_on?: string | null
+          excess?: number
+          final_due?: string | null
+          id?: string
+          last_payment_on: string
+          org_id: string
+          payments?: number
+          receiving_psp?: string | null
+          reimbursed_amount?: number | null
+          reject_note?: string | null
+          reject_reason?: string | null
+          stop_reason?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount_lost?: number
+          claimed_on?: string
+          clock_stopped?: boolean
+          complaint_id?: string
+          contribution_due?: number | null
+          contribution_received_on?: string | null
+          created_at?: string
+          created_by?: string | null
+          decided_on?: string | null
+          decision?: string
+          due_on?: string | null
+          excess?: number
+          final_due?: string | null
+          id?: string
+          last_payment_on?: string
+          org_id?: string
+          payments?: number
+          receiving_psp?: string | null
+          reimbursed_amount?: number | null
+          reject_note?: string | null
+          reject_reason?: string | null
+          stop_reason?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "app_scam_claims_complaint_id_fkey"
+            columns: ["complaint_id"]
+            isOneToOne: true
+            referencedRelation: "complaint_queue"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_scam_claims_complaint_id_fkey"
+            columns: ["complaint_id"]
+            isOneToOne: true
+            referencedRelation: "complaints"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_scam_claims_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       audit_log: {
         Row: {
@@ -1998,7 +2012,36 @@ export type Database = {
           org_id?: string
           rating?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "portal_feedback_complaint_id_fkey"
+            columns: ["complaint_id"]
+            isOneToOne: true
+            referencedRelation: "complaint_queue"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "portal_feedback_complaint_id_fkey"
+            columns: ["complaint_id"]
+            isOneToOne: true
+            referencedRelation: "complaints"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "portal_feedback_link_id_fkey"
+            columns: ["link_id"]
+            isOneToOne: false
+            referencedRelation: "portal_links"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "portal_feedback_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       portal_links: {
         Row: {
@@ -2703,6 +2746,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "root_cause_actions_cause_fk"
+            columns: ["org_id", "root_cause_id"]
+            isOneToOne: false
+            referencedRelation: "root_causes"
+            referencedColumns: ["org_id", "id"]
+          },
           {
             foreignKeyName: "root_cause_actions_org_id_fkey"
             columns: ["org_id"]
@@ -3421,10 +3471,12 @@ export type Database = {
       demo_reset_if_stale: { Args: { _max_age?: string }; Returns: boolean }
       demo_seed: { Args: Record<PropertyKey, never>; Returns: string }
       demo_seed_act_as: { Args: { _user: string }; Returns: undefined }
+      demo_seed_feedback: { Args: { _org: string }; Returns: undefined }
       demo_seed_stamp: {
         Args: { _at: string; _complaint: string }
         Returns: undefined
       }
+      demo_stamp_dispute_events: { Args: { _org: string }; Returns: undefined }
       duty_outcome_default: { Args: { _category: string }; Returns: string }
       edit_complaint_details: {
         Args: { _case: string; _org: string; _patch: Json; _reason: string }

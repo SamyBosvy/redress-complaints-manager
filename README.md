@@ -4,7 +4,8 @@
 
 Redress is a complaints-management app for payment institutions and e-money institutions in the EU and the UK. Complaints teams use it to log, track and resolve customer complaints within regulatory deadlines, keep a full audit trail, send compliant responses, and report to management, the board and regulators.
 
-It is a portfolio project. The live demo runs on a fictional firm, and anyone can open it in one click: **[redress.samybosvy.com](https://redress.samybosvy.com)**. The [case study](https://redress.samybosvy.com/case-study) maps each rule to the feature that enforces it.
+It is a portfolio project. The live demo runs on a fictional firm, and anyone can open it in one click: **[redress.samybosvy.com](https://redress.samybosvy.com)**.
+Watch the [2-minute walkthrough](https://www.loom.com/share/10f394b91f4a49b78354ff370107bfb6). The [case study](https://redress.samybosvy.com/case-study) maps each rule to the feature that enforces it.
 
 ## The problem
 

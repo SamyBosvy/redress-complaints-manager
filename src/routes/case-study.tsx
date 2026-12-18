@@ -66,7 +66,7 @@ function CaseStudy() {
       </Section>
 
       <Section title="How it's tested">
-        <p>Over 1,400 automated tests. Many run the real SQL migrations in a local PostgreSQL to prove the rules hold: a Complaints Manager can't approve their own letter, a restricted case stays hidden, a deadline lands on the right day across Christmas in Ireland. The suite runs in two time zones to catch date bugs.</p>
+        <p>Over 1,400 tests. Many run the real SQL migrations in a local PostgreSQL to prove the rules hold: a Complaints Manager can't approve their own letter, a restricted case stays hidden, a deadline lands on the right day across Christmas in Ireland. The suite runs in two time zones to catch date bugs.</p>
       </Section>
 
       <Section title="See it">

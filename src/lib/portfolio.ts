@@ -3,6 +3,6 @@
 export const PORTFOLIO = {
   author: 'Samy Bosvy',
   githubUrl: 'https://github.com/SamyBosvy/redress-complaints-manager' as string | null,
-  loomUrl: null as string | null,
+  loomUrl: 'https://www.loom.com/share/10f394b91f4a49b78354ff370107bfb6' as string | null,
   linkedinUrl: null as string | null,
 } as const;

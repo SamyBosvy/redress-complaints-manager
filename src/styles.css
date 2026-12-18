@@ -213,3 +213,12 @@ html[data-tabbing] .skip-link:focus-visible { position: fixed; left: 1rem; top: 
   .table-scroll { max-height: none !important; overflow: visible !important; }
   .table-scroll thead th { position: static; box-shadow: none; }
 }
+
+/* Desktop sidebar nav: thin dark scrollbar instead of the white system one (Windows/Linux). */
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--sidebar-border) transparent;
+}
+.sidebar-scroll::-webkit-scrollbar { width: 6px; }
+.sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+.sidebar-scroll::-webkit-scrollbar-thumb { background: var(--sidebar-border); border-radius: 3px; }

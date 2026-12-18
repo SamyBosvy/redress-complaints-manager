@@ -147,7 +147,7 @@ function Index() {
         <section id="faq" aria-labelledby="faq-heading" className="mx-auto max-w-3xl scroll-mt-6 px-4 py-16 sm:px-6 md:py-20">
           <h2 id="faq-heading" className="font-display text-3xl font-semibold tracking-normal md:text-4xl">Frequently asked questions</h2>
           <Accordion type="single" collapsible className="mt-6">
-            {faqs.map(([question, answer], index) => <AccordionItem key={question} value={`faq-${index}`}><AccordionTrigger className="min-h-12 gap-4 text-base">{question}</AccordionTrigger><AccordionContent className="leading-relaxed text-muted-foreground">{answer}</AccordionContent></AccordionItem>)}
+            {faqs.map(([question, answer], index) => <AccordionItem key={question} value={`faq-${index}`}><AccordionTrigger className="min-h-12 gap-4 text-base">{question}</AccordionTrigger><AccordionContent forceMount className="leading-relaxed text-muted-foreground">{answer}</AccordionContent></AccordionItem>)}
           </Accordion>
         </section>
         <section aria-labelledby="cta-heading" className="border-y bg-accent px-4 py-14 sm:px-6">

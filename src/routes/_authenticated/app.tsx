@@ -116,7 +116,7 @@ function AppLayout() {
     </nav>
   );
   const userMenu = (
-    <div className="border-t border-sidebar-border p-2 group-data-[collapsed=true]/sidebar:px-2">
+    <div className="shrink-0 border-t border-sidebar-border p-2 group-data-[collapsed=true]/sidebar:px-2">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" aria-label="Open user menu" className="h-auto min-h-11 w-full justify-start px-2 group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:px-0 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring">
@@ -158,14 +158,14 @@ function AppLayout() {
 
   return (
     <div className="flex min-h-screen min-w-0 flex-col md:flex-row">
-      <aside data-collapsed={collapsed} className="group/sidebar sticky top-0 hidden h-screen w-56 shrink-0 flex-col overflow-y-auto bg-sidebar text-sidebar-foreground data-[collapsed=true]:w-16 md:flex print:hidden">
-        <div className="flex items-start justify-between gap-1 px-4 pb-2 pt-3 group-data-[collapsed=true]/sidebar:flex-col group-data-[collapsed=true]/sidebar:items-center group-data-[collapsed=true]/sidebar:px-2">
+      <aside data-collapsed={collapsed} className="group/sidebar sticky top-0 hidden h-screen w-56 shrink-0 flex-col overflow-hidden bg-sidebar text-sidebar-foreground data-[collapsed=true]:w-16 md:flex print:hidden">
+        <div className="flex shrink-0 items-start justify-between gap-1 px-4 pb-2 pt-3 group-data-[collapsed=true]/sidebar:flex-col group-data-[collapsed=true]/sidebar:items-center group-data-[collapsed=true]/sidebar:px-2">
           <div className="min-w-0">{collapsed ? <Scale aria-label="Redress" className="h-5 w-5 text-primary" /> : <><Logo className="text-sidebar-accent-foreground" /><p className="mt-0.5 truncate text-xs">{m?.org?.legal_name}</p></>}</div>
           <span className="text-sidebar-foreground [&_button]:hover:bg-sidebar-accent [&_button]:hover:text-sidebar-accent-foreground"><NotificationBell /></span>
         </div>
-        <Button variant="outline" className="mx-3 justify-between border-sidebar-border bg-sidebar text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsed=true]/sidebar:mx-2 group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:px-0" onClick={() => setCommandOpen(true)} aria-label="Search commands and complaints" title={collapsed ? 'Search' : undefined}>{collapsed ? <SearchIcon aria-hidden="true" className="h-4 w-4" /> : <>Search… {shortcut && <kbd className="keyboard-hint text-xs">{shortcut}</kbd>}</>}</Button>
-        {groupedNav}
-        <div className="mt-auto px-3 pb-1 group-data-[collapsed=true]/sidebar:px-2">
+        <Button variant="outline" className="mx-3 shrink-0 justify-between border-sidebar-border bg-sidebar text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsed=true]/sidebar:mx-2 group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:px-0" onClick={() => setCommandOpen(true)} aria-label="Search commands and complaints" title={collapsed ? 'Search' : undefined}>{collapsed ? <SearchIcon aria-hidden="true" className="h-4 w-4" /> : <>Search… {shortcut && <kbd className="keyboard-hint text-xs">{shortcut}</kbd>}</>}</Button>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{groupedNav}</div>
+        <div className="shrink-0 px-3 pb-1 group-data-[collapsed=true]/sidebar:px-2">
           {!collapsed && <InstallAppButton variant="ghost" className="min-h-9 w-full justify-start text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" />}
           <Button variant="ghost" className="min-h-9 w-full justify-start gap-2 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:px-0" onClick={toggleSidebar} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed} title={collapsed ? 'Expand sidebar' : undefined}>{collapsed ? <PanelLeftOpen aria-hidden="true" className="h-4 w-4" /> : <><PanelLeftClose aria-hidden="true" className="h-4 w-4" />Collapse</>}</Button>
         </div>

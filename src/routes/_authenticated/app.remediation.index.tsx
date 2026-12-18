@@ -19,6 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { AccessibleField } from '@/components/accessible-field';
 
 export const Route = createFileRoute('/_authenticated/app/remediation/')({
+  staticData: { sitemap: false },
   head: () => pageHead('Remediation', 'Putting things right for every customer a root cause affected.'),
   loader: async ({ context }) => { const m = await context.queryClient.ensureQueryData(membershipQuery); if (m?.org && canSeeRemediation(m.role)) await context.queryClient.ensureQueryData(programmesQuery(m.org.id)); },
   component: RemediationPage,

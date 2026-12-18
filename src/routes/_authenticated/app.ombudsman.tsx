@@ -19,6 +19,7 @@ import { EmptyState } from '@/components/empty-state';
 import { Scale } from 'lucide-react';
 
 export const Route = createFileRoute('/_authenticated/app/ombudsman')({
+  staticData: { sitemap: false },
   head: () => pageHead('Ombudsman cases', 'Complaints referred to the ombudsman: intake, triage, deadlines and case files.'),
   loader: async ({ context }) => { const m = await context.queryClient.ensureQueryData(membershipQuery); if (m?.org && canSeeOmbudsman(m.role)) await context.queryClient.ensureQueryData(ombudsmanCasesQuery(m.org.id)); },
   component: OmbudsmanPage,

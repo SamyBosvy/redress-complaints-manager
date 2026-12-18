@@ -45,6 +45,7 @@ import { qaReviewsQuery } from '@/lib/qa';
 import { qaAnalytics, qaAnalyticsTables, QA_METHODOLOGY } from '@/lib/qa-analytics';
 
 export const Route = createFileRoute("/_authenticated/app/reports")({
+  staticData: { sitemap: false },
   validateSearch: parseReportSearch,
   loader: async ({ context }) => {
     const m = await context.queryClient.ensureQueryData(membershipQuery);

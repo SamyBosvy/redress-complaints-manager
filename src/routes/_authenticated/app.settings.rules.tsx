@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 
 export const Route = createFileRoute('/_authenticated/app/settings/rules')({
+  staticData: { sitemap: false },
   loader: async ({ context }) => { const m = await context.queryClient.ensureQueryData(membershipQuery); if (m?.org) await context.queryClient.ensureQueryData(settingsQuery(m.org.id)); },
   head: () => pageHead('Rule sets', 'Deadline rules per country and product: business days, weeks or months.'),
   component: Rules,

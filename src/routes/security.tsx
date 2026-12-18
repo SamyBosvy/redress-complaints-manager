@@ -5,6 +5,7 @@ import { getRequestOrigin } from '@/lib/origin.functions';
 import { COPYRIGHT_NOTICE } from '@/lib/legal';
 
 export const Route = createFileRoute('/security')({
+  staticData: { sitemap: true },
   loader: () => getRequestOrigin(),
   head: ({ loaderData }) => privacyHead('Security and trust', 'How Redress protects complaint data, and what a firm would need for its due diligence.', loaderData),
   component: Security,

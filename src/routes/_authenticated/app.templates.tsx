@@ -37,6 +37,7 @@ export const templatesQuery = (orgId: string) =>
   });
 
 export const Route = createFileRoute("/_authenticated/app/templates")({
+  staticData: { sitemap: false },
   loader: async ({ context }) => {
     const m = await context.queryClient.ensureQueryData(membershipQuery);
     await context.queryClient.ensureQueryData(templatesQuery(m?.org?.id ?? ""));

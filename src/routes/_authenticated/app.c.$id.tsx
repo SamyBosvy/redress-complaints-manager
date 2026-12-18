@@ -101,6 +101,7 @@ const caseQuery = (id: string) =>
 type CaseRecord = Awaited<ReturnType<NonNullable<ReturnType<typeof caseQuery>['queryFn']>>>['c'];
 
 export const Route = createFileRoute("/_authenticated/app/c/$id")({
+  staticData: { sitemap: false },
   validateSearch: parseTimelineSearch,
   loader: async ({ context, params }) => {
     const m = await context.queryClient.ensureQueryData(membershipQuery);

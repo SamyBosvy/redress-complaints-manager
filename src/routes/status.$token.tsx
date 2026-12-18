@@ -11,6 +11,7 @@ import { PORTAL_TEXT, fill, portalDate, portalLanguage, portalLetterName } from 
 import { NATIVE_LANGUAGE_NAMES, PUBLIC_FORM_LANGUAGES } from '@/lib/public-form-i18n';
 
 export const Route = createFileRoute('/status/$token')({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): { lang?: string } => (typeof s['lang'] === 'string' ? { lang: s['lang'] } : {}),
   loader: async ({ params }) => {
     if (!PORTAL_TOKEN.test(params.token)) return null;

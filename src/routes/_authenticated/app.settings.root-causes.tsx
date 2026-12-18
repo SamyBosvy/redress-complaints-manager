@@ -10,7 +10,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AccessibleField } from '@/components/accessible-field';
-export const Route=createFileRoute('/_authenticated/app/settings/root-causes')({head:()=>pageHead('Root causes','Manage complaint root causes for your organisation.'),component:RootCauses});
+export const Route=createFileRoute('/_authenticated/app/settings/root-causes')({
+  staticData: { sitemap: false },head:()=>pageHead('Root causes','Manage complaint root causes for your organisation.'),component:RootCauses});
 function RootCauses(){const m=useMembership();const org=m?.org?.id??'';const qc=useQueryClient();const {data:causes=[],isPending,isError}=useQuery(rootCausesQuery(org));const [name,setName]=useState('');const [busy,setBusy]=useState(false);const edit=m?.role==='org_admin';
  async function save(id:string|null,patch:Partial<RootCause>){setBusy(true);try{const result=id?await supabase.from('root_causes').update(patch).eq('org_id',org).eq('id',id):await supabase.from('root_causes').insert({org_id:org,name:patch.name??'',sort_order:causes.length+1});if(result.error)throw result.error;setName('');await qc.invalidateQueries({queryKey:['root-causes',org]});}catch(e){toast.error(typeof e==='object'&&e&&'message'in e?String(e.message):'Could not save root cause.');}finally{setBusy(false);}}
  async function move(index:number,direction:number){const row=causes[index],other=causes[index+direction];if(!row||!other)return;setBusy(true);try{const {error}=await supabase.rpc('reorder_root_causes',{_org:org,_ids:causes.map((c,i)=>i===index?other.id:i===index+direction?row.id:c.id)});if(error)throw error;await qc.invalidateQueries({queryKey:['root-causes',org]});}catch{toast.error('Could not reorder root causes.');}finally{setBusy(false);}}

@@ -11,7 +11,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { TableSkeleton } from '@/components/table-skeleton';
-export const Route=createFileRoute('/_authenticated/app/notifications')({validateSearch:parseNotificationSearch,loaderDeps:({search})=>({search}),loader:async({context,deps})=>{const m=await context.queryClient.ensureQueryData(membershipQuery);if(m?.org)await context.queryClient.ensureQueryData(notificationListQuery(m.user.id,m.org.id,deps.search));},head:()=>pageHead('Notifications','Your personal in-app case notifications.'),component:Notifications});
+export const Route=createFileRoute('/_authenticated/app/notifications')({
+  staticData: { sitemap: false },validateSearch:parseNotificationSearch,loaderDeps:({search})=>({search}),loader:async({context,deps})=>{const m=await context.queryClient.ensureQueryData(membershipQuery);if(m?.org)await context.queryClient.ensureQueryData(notificationListQuery(m.user.id,m.org.id,deps.search));},head:()=>pageHead('Notifications','Your personal in-app case notifications.'),component:Notifications});
 function Notifications(){const m=useMembership();if(!m?.org)return null;return <NotificationPage user={m.user.id} org={m.org.id}/>;}
 function NotificationPage({user,org}:{user:string;org:string}){
   const search=Route.useSearch(),navigate=Route.useNavigate(),qc=useQueryClient();

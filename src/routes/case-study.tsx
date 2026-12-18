@@ -8,6 +8,7 @@ import { PORTFOLIO } from '@/lib/portfolio';
 import { COPYRIGHT_NOTICE } from '@/lib/legal';
 
 export const Route = createFileRoute('/case-study')({
+  staticData: { sitemap: true },
   loader: () => getRequestOrigin(),
   head: ({ loaderData }) => privacyHead('Case study', 'How and why Redress was built: the complaints problem, the design decisions, the rules it enforces and how it is tested.', loaderData),
   component: CaseStudy,

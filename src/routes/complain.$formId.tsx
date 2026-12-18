@@ -19,6 +19,7 @@ const ErrorsContext = createContext<Record<string, string>>({});
 function focusField(id: string) { const field = document.getElementById(id); field?.focus(); field?.scrollIntoView({ block: 'center', behavior: 'auto' }); }
 
 export const Route = createFileRoute('/complain/$formId')({
+  staticData: { sitemap: false },
   validateSearch: (search: Record<string, unknown>) => ({ embed: search['embed'] === '1' || search['embed'] === 1 ? '1' : undefined, lang: typeof search['lang'] === 'string' ? search['lang'] : search['lang'] === undefined ? undefined : '' }),
   loaderDeps: ({ search }) => ({ language: resolvePublicFormLanguage(search.lang) }),
   loader: async ({ params, deps }) => {

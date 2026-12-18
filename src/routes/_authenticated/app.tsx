@@ -31,6 +31,7 @@ import { NotificationBell } from "@/components/notification-bell";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/app")({
+  staticData: { sitemap: false },
   beforeLoad: async ({ context }) => {
     const m = await context.queryClient.ensureQueryData(membershipQuery);
     setFirmTimeZone(m?.org?.time_zone);

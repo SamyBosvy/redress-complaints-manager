@@ -36,6 +36,7 @@ import {
 } from "@/lib/queue";
 
 export const Route = createFileRoute("/_authenticated/app/")({
+  staticData: { sitemap: false },
   validateSearch: parseQueueSearch,
   loaderDeps: ({ search }) => ({ search }),
   loader: async ({ context, deps }) => {

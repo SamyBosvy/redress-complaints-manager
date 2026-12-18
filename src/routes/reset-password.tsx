@@ -8,7 +8,8 @@ import {clearAndSignOut} from '@/lib/sign-out';
 import {Field} from '@/components/settings/controls';
 import {Input} from '@/components/ui/input';
 import {Button} from '@/components/ui/button';
-export const Route = createFileRoute('/reset-password')({head:()=>pageHead('Reset password','Set a new Redress password.'), component:Reset});
+export const Route = createFileRoute('/reset-password')({
+  staticData: { sitemap: false },head:()=>{const head=pageHead('Reset password','Set a new Redress password.');return {...head,meta:[...head.meta,{name:'robots',content:'noindex'}]};}, component:Reset});
 function Reset() {
   const [valid,setValid]=useState(false);
   const [password,setPassword]=useState('');

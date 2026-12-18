@@ -2,7 +2,8 @@ import { createFileRoute } from '@tanstack/react-router';
 import { PolicyDocument } from '@/components/policy-document';
 import { privacyHead } from '@/lib/privacy';
 import { getRequestOrigin } from '@/lib/origin.functions';
-export const Route=createFileRoute('/privacy')({loader:()=>getRequestOrigin(),head:({loaderData})=>privacyHead('Privacy notice','How the Redress live demo handles data.',loaderData),component:()=> <PolicyDocument title="Privacy notice" sections={[
+export const Route=createFileRoute('/privacy')({
+  staticData: { sitemap: true },loader:()=>getRequestOrigin(),head:({loaderData})=>privacyHead('Privacy notice','How the Redress live demo handles data.',loaderData),component:()=> <PolicyDocument title="Privacy notice" sections={[
   {heading:'Who runs this demo',text:'Redress is a portfolio project by Samy Bosvy. The live demo is not a commercial service and is not offered to real firms or their customers.'},
   {heading:'What data the demo holds',text:'Every complaint, customer, letter and figure in the demo is fictional. Visitors sign in with shared demo accounts, so no personal account is created. Please do not type real personal details into the demo or its public complaint form.'},
   {heading:'Daily reset',text:'The demo data is wiped and rebuilt every day. Anything entered by a visitor is deleted at the next reset.'},

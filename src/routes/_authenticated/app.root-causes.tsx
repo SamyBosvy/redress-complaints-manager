@@ -22,6 +22,7 @@ import { TableSkeleton } from '@/components/table-skeleton';
 import { confirmAction } from '@/components/confirm-dialog';
 
 export const Route = createFileRoute('/_authenticated/app/root-causes')({
+  staticData: { sitemap: false },
   loader: async ({ context }) => {
     const m = await context.queryClient.ensureQueryData(membershipQuery);
     if (m?.org) await Promise.all([context.queryClient.ensureQueryData(rootCauseActionsQuery(m.org.id)), context.queryClient.ensureQueryData(membersQuery(m.org.id))]);

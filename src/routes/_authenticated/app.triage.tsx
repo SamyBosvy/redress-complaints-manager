@@ -19,6 +19,7 @@ import {recentTriageQuery,decideTriage,type TriageRow} from '@/lib/triage-query'
 const TRIAGE_VERDICT:Record<string,string>={complaint:'Complaint',not_complaint:'Not a complaint',unsure:'Unsure'};
 const TRIAGE_DECISION:Record<string,string>={pending:'Awaiting decision',logged:'Logged as complaint',not_complaint:'Marked not a complaint',dismissed:'Dismissed'};
 export const Route=createFileRoute('/_authenticated/app/triage')({
+  staticData: { sitemap: false },
   head:()=>pageHead('Triage','Advisory complaint identification and classification for Redress.'),
   loader:async({context})=>{const m=await context.queryClient.ensureQueryData(membershipQuery);if(m?.org&&m.role!=='read_only')await context.queryClient.ensureQueryData(recentTriageQuery(m.org.id));},
   component:TriagePage,

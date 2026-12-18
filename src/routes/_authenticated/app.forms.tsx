@@ -21,6 +21,7 @@ const formQuery = (orgId: string) => queryOptions({ queryKey: ['public-form-sett
   return data;
 } });
 export const Route = createFileRoute('/_authenticated/app/forms')({
+  staticData: { sitemap: false },
   loader: async ({ context }) => {
     const m = await context.queryClient.ensureQueryData(membershipQuery);
     if (!m?.org || m.role !== 'org_admin') return;

@@ -8,7 +8,8 @@ import { pageHead } from '@/lib/settings';
 import { AgentCapacity } from '@/components/agent-capacity';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
-export const Route=createFileRoute('/_authenticated/app/workload')({head:()=>pageHead('Workload','Caseload, availability and capacity per handler.'),loader:async({context})=>{const m=await context.queryClient.ensureQueryData(membershipQuery);if(m?.org&&workloadVisible(m.role))await context.queryClient.ensureQueryData(workloadQuery(m.org.id));},component:WorkloadPage});
+export const Route=createFileRoute('/_authenticated/app/workload')({
+  staticData: { sitemap: false },head:()=>pageHead('Workload','Caseload, availability and capacity per handler.'),loader:async({context})=>{const m=await context.queryClient.ensureQueryData(membershipQuery);if(m?.org&&workloadVisible(m.role))await context.queryClient.ensureQueryData(workloadQuery(m.org.id));},component:WorkloadPage});
 function WorkloadPage(){const m=useMembership();if(!m?.org||!workloadVisible(m.role))return <p>Workload is available to supervisory and read-only members.</p>;return <Workload org={m.org.id} zone={m.org.time_zone} edit={capacityEditable(m.role)}/>;}
 function Workload({org,zone,edit}:{org:string;zone:string;edit:boolean}){const {data}=useSuspenseQuery(workloadQuery(org));const {data:members=[]}=useQuery(membersQuery(org));
   // Team Leads and Org Admins who handle complaints themselves appear too; capacity applies to Complaints Managers only.

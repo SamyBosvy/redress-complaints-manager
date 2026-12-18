@@ -20,6 +20,7 @@ const importMembersQuery = (orgId: string) => queryOptions({
   },
 });
 export const Route = createFileRoute('/_authenticated/app/settings/import')({
+  staticData: { sitemap: false },
   loader: async ({ context }) => {
     const membership = await context.queryClient.ensureQueryData(membershipQuery);
     if (membership?.org && canImport(membership.role)) await context.queryClient.ensureQueryData(importMembersQuery(membership.org.id));

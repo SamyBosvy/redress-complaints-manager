@@ -26,6 +26,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { maskAuditValue } from '@/lib/audit';
 
 export const Route = createFileRoute("/_authenticated/app/qa")({
+  staticData: { sitemap: false },
   validateSearch: parseQaSearch,
   loaderDeps: ({ search }) => search,
   loader: async ({ context, deps }) => {

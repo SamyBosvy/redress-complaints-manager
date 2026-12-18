@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import type { Status } from '@/lib/complaints';
 
 export const Route=createFileRoute('/_authenticated/app/my-day')({
+  staticData: { sitemap: false },
  loader:async({context})=>{const m=await context.queryClient.ensureQueryData(membershipQuery);if(!m?.org||!canUseMyDay(m.role))return;const c=dayContext(m.org.time_zone);await context.queryClient.ensureQueryData(myDayQuery(m.org.id,m.user.id,c.today,c.zone));},
  head:()=>({meta:[{title:'My day — Redress'},{name:'description',content:'Your personal complaints, deadlines and QA reminders.'},{property:'og:title',content:'My day — Redress'},{property:'og:description',content:'Your personal complaints, deadlines and QA reminders.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'}]}),
  pendingComponent:()=> <TableSkeleton />,

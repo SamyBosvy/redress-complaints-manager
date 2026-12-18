@@ -20,6 +20,7 @@ import { loadPdfFont } from '@/lib/pdf-font';
 
 const overviewQuery=(orgId:string)=>queryOptions({queryKey:['privacy-overview',orgId],queryFn:()=>getPrivacyOverview({data:{orgId}})});
 export const Route=createFileRoute('/_authenticated/app/privacy')({
+  staticData: { sitemap: false },
   loader:async({context})=> { const m=await context.queryClient.ensureQueryData(membershipQuery); if(m?.role==='org_admin'&&m.org) await context.queryClient.ensureQueryData(overviewQuery(m.org.id)); },
   head:()=>privacyHead('Privacy & data','Manage retention, legal holds, subject access requests and organisation data.'),component:PrivacyPage,
 });

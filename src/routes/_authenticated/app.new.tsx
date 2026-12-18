@@ -26,6 +26,7 @@ import { DUTY_OUTCOMES, dutyDefault, isDutyOutcome } from '@/lib/consumer-duty';
 const DUTY_LABELS = Object.fromEntries(Object.entries(DUTY_OUTCOMES).map(([k, o]) => [k, o.label]));
 
 export const Route = createFileRoute("/_authenticated/app/new")({
+  staticData: { sitemap: false },
   validateSearch: (search:Record<string,unknown>):{test?:boolean;triage?:string} => ({...(search['test']===true||search['test']==='true'?{test:true}:{}),...(z.string().uuid().safeParse(search['triage']).success?{triage:String(search['triage'])}:{})}),
   loaderDeps:({search})=>({triage:search.triage}),
   loader: async ({ context,deps }) => {

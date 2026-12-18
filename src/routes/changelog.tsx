@@ -5,6 +5,7 @@ import { getRequestOrigin } from '@/lib/origin.functions';
 import { COPYRIGHT_NOTICE } from '@/lib/legal';
 
 export const Route = createFileRoute('/changelog')({
+  staticData: { sitemap: true },
   loader: () => getRequestOrigin(),
   head: ({ loaderData }) => privacyHead("What's new", 'Recent changes to Redress, newest first.', loaderData),
   component: Changelog,

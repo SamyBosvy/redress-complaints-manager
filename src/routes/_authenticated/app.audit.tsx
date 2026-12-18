@@ -6,6 +6,7 @@ import { membersQuery } from '@/lib/complaints';
 import { parseAuditSearch } from '@/lib/audit';
 
 export const Route = createFileRoute('/_authenticated/app/audit')({
+  staticData: { sitemap: false },
   validateSearch: parseAuditSearch,
   loader: async ({ context }) => {
     const m = await context.queryClient.ensureQueryData(membershipQuery);

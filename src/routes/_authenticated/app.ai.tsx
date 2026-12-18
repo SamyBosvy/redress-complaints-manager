@@ -19,6 +19,7 @@ const PERIODS = { '30': 'Last 30 days', '90': 'Last 90 days', '365': 'Last 12 mo
 const since = (days: string) => { const d = new Date(); d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() - Number(days)); return d.toISOString(); };
 
 export const Route = createFileRoute('/_authenticated/app/ai')({
+  staticData: { sitemap: false },
   head: () => pageHead('AI activity', 'Every AI call and every staff decision on an AI suggestion, kept as evidence.'),
   loader: async ({ context }) => { const m = await context.queryClient.ensureQueryData(membershipQuery); if (m?.org && canSeeAiActivity(m.role)) await context.queryClient.ensureQueryData(aiActivityQuery(m.org.id, since('30'))); },
   component: AiActivityPage,

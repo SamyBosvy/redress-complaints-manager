@@ -13,6 +13,7 @@ import { PORTFOLIO } from "@/lib/portfolio";
 import { getRequestOrigin } from "@/lib/origin.functions";
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   loader: () => getRequestOrigin(),
   head: ({ loaderData: origin }) => {
     const image = `${origin}/og-image.png`;

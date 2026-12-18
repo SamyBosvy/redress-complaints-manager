@@ -23,6 +23,7 @@ import { ensureSpainRule } from "@/lib/settings";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/_authenticated/setup")({
+  staticData: { sitemap: false },
   beforeLoad: async ({ context }) => {
     const m = await context.queryClient.ensureQueryData(membershipQuery);
     const destination = securityDestination(m);

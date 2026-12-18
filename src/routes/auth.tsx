@@ -16,6 +16,7 @@ import { SIGNUPS_OPEN, signupErrorMessage } from '@/lib/demo';
 import { DemoAccess } from '@/components/demo-access';
 
 export const Route = createFileRoute("/auth")({
+  staticData: { sitemap: false },
   validateSearch: (s: Record<string, unknown>): { mode?: "signup"; reason?: "idle" } => ({...(s["mode"] === "signup" ? {mode:"signup" as const} : {}),...(s["reason"] === "idle" ? {reason:"idle" as const} : {})}),
   head: () => ({
     meta: [

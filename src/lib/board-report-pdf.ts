@@ -1,4 +1,5 @@
 import { jsPDF } from 'jspdf';
+import { formatDay } from './dates';
 import autoTable from 'jspdf-autotable';
 import { embedPdfFont,PDF_FONT,type PdfFonts } from './pdf-font';
 import type { BoardSnapshot,BoardCell } from './board-report';
@@ -10,7 +11,7 @@ export function boardReportPdf(s:BoardSnapshot,version:number,hash:string,fonts:
  const lastY=()=>(doc as unknown as {lastAutoTable?:{finalY:number}}).lastAutoTable?.finalY??260;
  const section=(title:string,rows:number,fresh=false)=>{const y=lastY()+14;if(fresh||y+20+Math.min(rows,4)*8>250){doc.addPage();heading(title);contents.push({title,page:doc.getNumberOfPages()});return 35;}heading(title,y);contents.push({title,page:doc.getNumberOfPages()});return y+7;};
  const table=(headers:string[],rows:BoardCell[][],y=35)=>autoTable(doc,{head:[headers],body:rows.map(r=>r.map(cell)),startY:y,margin:{top:16,bottom:27,left:14,right:14},styles:{font:PDF_FONT,fontSize:8,cellPadding:3,overflow:'linebreak'},headStyles:{fontStyle:'bold',fillColor:[15,118,110]},rowPageBreak:'avoid'});
- heading('Board management-information pack');doc.setFontSize(22);doc.text(doc.splitTextToSize(s.firm,175),14,55);doc.setFontSize(12);doc.text(doc.splitTextToSize(s.title,175),14,90);doc.text(`${s.range.from} to ${s.range.to} · Version ${version}`,14,115);doc.text('Confidential — prepared for the Board',14,135);
+ heading('Board management-information pack');doc.setFontSize(22);doc.text(doc.splitTextToSize(s.firm,175),14,55);doc.setFontSize(12);doc.text(doc.splitTextToSize(s.title,175),14,90);doc.text(`${formatDay(s.range.from)} to ${formatDay(s.range.to)} · Version ${version}`,14,115);doc.text('Confidential — prepared for the Board',14,135);
  if(s.logo){try{doc.addImage(s.logo,145,150,40,25,undefined,'FAST');}catch{throw new Error('Could not render the firm logo.');}}
  doc.addPage();heading('Contents');const contentsPage=doc.getNumberOfPages();
  const contents:{title:string;page:number}[]=[];

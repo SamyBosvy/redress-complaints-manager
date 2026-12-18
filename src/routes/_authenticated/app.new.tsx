@@ -44,10 +44,17 @@ export const Route = createFileRoute("/_authenticated/app/new")({
 
 function NewComplaintPage() { const search = Route.useSearch(); return <NewComplaint key={search.triage ?? 'manual'} />; }
 
+/** Plain wording for an unanswered choice, instead of the validator's own "Invalid enum value…". */
+const pick = (message: string) => ({ errorMap: () => ({ message }) });
+/** Every problem with the form in one plain sentence, in form order. */
+function formProblems(issues: readonly { message: string }[]): string {
+  const unique = [...new Set(issues.map(i => i.message))];
+  return unique.length > 1 ? `Please complete the form: ${unique.join("; ")}.` : unique[0] ?? "Check the form";
+}
 const schema = z.object({
   received_at: z.string().min(1, "Date received is required"),
   customer_sent_on: z.string(),
-  channel: z.enum(Object.keys(CHANNELS) as [keyof typeof CHANNELS]),
+  channel: z.enum(Object.keys(CHANNELS) as [keyof typeof CHANNELS], pick("Choose a channel")),
   country_code: z.string().min(2, "Country is required"),
   language: z.string(),
   complainant_name: z.string().trim().min(1, "Customer name is required").max(200),
@@ -56,15 +63,15 @@ const schema = z.object({
   customer_ref: z.string().trim().max(100),
   vulnerable: z.boolean(),
   vulnerability_failure: z.boolean(),
-  product: z.enum(Object.keys(PRODUCTS) as [keyof typeof PRODUCTS]),
-  category: z.enum(Object.keys(CATEGORIES) as [keyof typeof CATEGORIES]),
+  product: z.enum(Object.keys(PRODUCTS) as [keyof typeof PRODUCTS], pick("Choose a product")),
+  category: z.enum(Object.keys(CATEGORIES) as [keyof typeof CATEGORIES], pick("Choose a category")),
   duty_outcome: z.string(),
   summary: z.string().trim().min(1, "Summary is required").max(10000),
   desired_outcome: z.string().trim().max(5000),
   assigned_to: z.string(),
-  priority: z.enum(["standard", "high"]),
-  regulated: z.enum(["yes", "no"]),
-  complainant_type: z.enum(Object.keys(COMPLAINANT_TYPES) as [keyof typeof COMPLAINANT_TYPES]),
+  priority: z.enum(["standard", "high"], pick("Choose a priority")),
+  regulated: z.enum(["yes", "no"], pick("Say whether the complaint is regulated")),
+  complainant_type: z.enum(Object.keys(COMPLAINANT_TYPES) as [keyof typeof COMPLAINANT_TYPES], pick("Choose a complainant type")),
   unregulated_reason: z.string(),
   unregulated_note: z.string().trim().max(500),
 }).refine(d => d.regulated === "yes" || Object.hasOwn(UNREGULATED_REASONS, d.unregulated_reason), { message: "Choose why the complaint is unregulated" })
@@ -103,11 +110,11 @@ function NewComplaint() {
     e.preventDefault();
     if(saved&&triage){setBusy(true);try{await decideTriage(orgId,triage.id,'logged',saved.id);await finish(saved.reference);}catch{toast.error(`Complaint ${saved.reference} is saved. Retry to record the triage link; do not log it again.`);}finally{setBusy(false);}return;}
     const p = schema.safeParse(v);
-    if (!p.success) { toast.error(p.error.issues[0]?.message ?? "Check the form"); return; }
-    setBusy(true);
+    if (!p.success) { toast.error(formProblems(p.error.issues)); return; }
     const d = p.data;
     const sentProblem = d.country_code === 'FR' ? sentOnProblem(d.customer_sent_on, d.received_at.slice(0, 10)) : null;
     if (sentProblem) { toast.error(sentProblem); return; }
+    setBusy(true);
     const { data, error } = await supabase.from("complaints").insert({
       org_id: orgId,
       received_at: new Date(d.received_at).toISOString(),

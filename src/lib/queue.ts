@@ -187,19 +187,24 @@ export function businessDaysBetween(start: string, end: string): number {
   let days = 0;
   const d = new Date(a);
   while (dir > 0 ? d < b : d > b) {
-    d.setDate(d.getDate() + dir);
-    const dow = d.getDay();
+    // Date-only values are UTC midnights: stepping in UTC keeps the count the same in every browser time zone.
+    d.setUTCDate(d.getUTCDate() + dir);
+    const dow = d.getUTCDay();
     if (dow !== 0 && dow !== 6) days += dir;
   }
   return days;
 }
 
 /** Share of the deadline already consumed, 0–1; null when the clock is stopped or dates are missing. */
-export function clockProgress(receivedAt: string | null, due: string | null, daysLeft: number | null, status: Status): number | null {
+export function clockProgress(receivedAt: string | null, due: string | null, daysLeft: number | null, status: Status, today: string = new Date().toISOString().slice(0, 10)): number | null {
   if (!CLOCK_RUNNING.includes(status) || !receivedAt || !due || daysLeft === null) return null;
-  const total = businessDaysBetween(receivedAt.slice(0, 10), due);
+  if (daysLeft <= 0) return 1;
+  // Days used are counted up to today; days left come from the database, which knows the holidays.
+  // Measuring the whole period here instead would count holidays still to come as days already used.
+  const used = Math.max(0, businessDaysBetween(receivedAt.slice(0, 10), today));
+  const total = used + daysLeft;
   if (total <= 0) return null;
-  return Math.min(1, Math.max(0, (total - daysLeft) / total));
+  return Math.min(1, Math.max(0, used / total));
 }
 
 const QUEUE_SELECT =

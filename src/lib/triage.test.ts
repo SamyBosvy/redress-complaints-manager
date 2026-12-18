@@ -38,3 +38,10 @@ describe('AI output validation and fallback',()=>{
   it('matches existing product and category codes',()=>{expect(aiTriageSchema.shape.product.unwrap().options).toEqual(Object.keys(PRODUCTS));expect(aiTriageSchema.shape.category.unwrap().options).toEqual(Object.keys(CATEGORIES));});
   it('validates active org id and 20,000 character input limit',()=>{const input={orgId:'11111111-1111-4111-8111-111111111111',channel:'email',language:'fr',text:'a'.repeat(20000)};expect(triageInput.safeParse(input).success).toBe(true);expect(triageInput.safeParse({...input,text:'a'.repeat(20001)}).success).toBe(false);expect(triageInput.safeParse({...input,orgId:'bad'}).success).toBe(false);});
 });
+import { mergeSignals } from './triage';
+describe('mergeSignals', () => {
+  it('lists a vulnerability once when the keyword rule and the AI name the same thing', () => {
+    expect(mergeSignals(['lost my job'], ['Job loss', 'Bereavement'])).toEqual(['lost my job', 'Bereavement']);
+    expect(mergeSignals(['debt'], ['Debt', 'Mental health'])).toEqual(['debt', 'Mental health']);
+  });
+});

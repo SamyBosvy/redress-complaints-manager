@@ -138,7 +138,7 @@ function ReportsContent({ membership: m, search, navigate }: { membership: NonNu
           <div className="flex items-center gap-2 pb-2"><Switch id="report-compare" checked={!!search.compare} onCheckedChange={compare => updateSearch({ compare })} /><Label htmlFor="report-compare">Compare with previous period</Label></div>
         </div>
       </div>
-      <p className="text-sm text-muted-foreground">{search.scope ? `${REPORT_SCOPES[search.scope as ReportScope]} · ` : ''}{from} to {to}{search.compare ? ` · Compared with ${priorRange.from} to ${priorRange.to}` : ''}</p>
+      <p className="text-sm text-muted-foreground">{search.scope ? `${REPORT_SCOPES[search.scope as ReportScope]} · ` : ''}{formatDay(from)} to {formatDay(to)}{search.compare ? ` · Compared with ${formatDay(priorRange.from)} to ${formatDay(priorRange.to)}` : ''}</p>
       <div className="flex flex-wrap gap-3"><Button variant="outline" onClick={exportPackCsv} disabled={isLoading || failed}><Download aria-hidden="true" className="h-4 w-4" /> Export CSV</Button><Button variant="outline" onClick={exportPackPdf} disabled={isLoading || failed}><FileText aria-hidden="true" className="h-4 w-4" /> Export PDF</Button><Button variant="outline" asChild><Link to="/app/qa" search={{...search,view:'analytics'}}>QA analytics</Link></Button></div>
       {failed && <p role="alert" className="text-destructive">Could not load the reporting period. Please try again.</p>}
 

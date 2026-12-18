@@ -37,6 +37,18 @@ export function redactMessage(input:string) {
   return {text,redactions};
 }
 
+/** Word stems of a signal ("lost my job" → los, job), so "Job loss" from the AI is recognised as the same thing. */
+const stems=(s:string)=>[...new Set((s.toLocaleLowerCase().match(/[\p{L}\p{N}]{3,}/gu)??[]).map(w=>w.slice(0,3)))];
+/** Keyword signals first, then the AI's, leaving out an AI signal that only repeats one already listed. */
+export function mergeSignals(fromRules:readonly string[],fromAi:readonly string[]):string[]{
+  const out=[...new Set(fromRules)];
+  for(const signal of fromAi){
+    const a=stems(signal);
+    const repeat=out.some(o=>{const b=stems(o);const [small,big]=a.length<=b.length?[a,b]:[b,a];return o.toLocaleLowerCase()===signal.toLocaleLowerCase()||(small.length>0&&small.every(x=>big.includes(x)));});
+    if(!repeat)out.push(signal);
+  }
+  return out;
+}
 const terms = {
   explicit:['complaint','complain*','réclamation*','plainte*','reclamación*','queja*','reclamação','queixa*','reklamacj*','skarg*','klacht*','beschwerde*','reclamo*','skund*','klagomål*','klage*','stížnost*','reklamac*','reclamație*','plângere*','gearán*'],
   escalation:['ombudsman','médiateur','regulator','acpr','fspo','knf','afm','kifid','bafin','banco de portugal','banco de españa','central bank','lawyer','avocat*','abogado*','anwalt*','prawnik*','advocaat*','avvocato*','court','tribunal*','legal action'],
@@ -71,7 +83,7 @@ export function mergeAssessment(rules:RuleSignals,ai:AiTriage|null,status:'ok'|'
   if(rules.explicit.length||rules.escalation.length)verdict='complaint';
   else if(rules.dissatisfaction.length&&verdict==='not_complaint')verdict='unsure';
   const confidence=ai?Math.floor(ai.confidence*100)/100:0;
-  const vulnerability_signals=[...new Set([...rules.vulnerability,...(ai?.vulnerability_signals??[])])];
+  const vulnerability_signals=mergeSignals(rules.vulnerability,ai?.vulnerability_signals??[]);
   const needs_person_reasons:string[]=[];
   if(verdict==='complaint')needs_person_reasons.push('Identified as a complaint.');
   if(verdict==='unsure')needs_person_reasons.push('Complaint identification is uncertain.');

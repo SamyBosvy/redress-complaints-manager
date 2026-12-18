@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useRouter, useRouterState } from '@tanstack/react-router';
-import { Compass, X } from 'lucide-react';
+import { ChevronDown, Compass, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DEMO_TOUR, onStepPage, readTour, writeTour, type TourState } from '@/lib/demo-tour';
 import { DEMO_ROLE_LABELS, type DemoRole } from '@/lib/demo';
@@ -13,6 +13,9 @@ export function DemoTour({ role }: { role: DemoRole }) {
   const path = useRouterState({ select: s => s.location.pathname });
   const [state, setState] = useState<TourState | null>(null);
   useEffect(() => { setState(readTour(role, store())); }, [role]);
+  // On phones and short laptop screens the full card would sit on top of the page it describes, so it starts as a one-line button.
+  const [open, setOpen] = useState(false);
+  useEffect(() => { setOpen(window.innerWidth >= 768 && window.innerHeight >= 800); }, []);
   if (!state) return null;
   const steps = DEMO_TOUR[role];
   const save = (next: TourState) => { setState(next); writeTour(role, next, store()); };
@@ -20,11 +23,13 @@ export function DemoTour({ role }: { role: DemoRole }) {
   const step = steps[state.step]!;
   const here = onStepPage(step, path);
   const last = state.step === steps.length - 1;
+  if (!open) return <Button size="sm" aria-expanded={false} className="fixed bottom-4 right-4 z-40 max-w-[calc(100vw-2rem)] shadow-md print:hidden" onClick={() => setOpen(true)}><Compass aria-hidden="true" className="size-4 shrink-0" /><span className="truncate">Tour {state.step + 1} of {steps.length}: {step.title}</span></Button>;
   return (
     <aside aria-label="Demo tour" className="fixed bottom-4 right-4 z-40 w-[min(22rem,calc(100vw-2rem))] rounded-lg border bg-card p-4 text-sm shadow-lg print:hidden">
       <div className="flex items-start justify-between gap-2">
         <p className="text-xs font-medium text-primary">{DEMO_ROLE_LABELS[role].label} tour · {state.step + 1} of {steps.length}</p>
-        <Button variant="ghost" size="icon" className="-mr-2 -mt-2 size-7" aria-label="Close the tour" onClick={() => save({ ...state, done: true })}><X aria-hidden="true" className="size-4" /></Button>
+        <span className="-mr-2 -mt-2 flex shrink-0"><Button variant="ghost" size="icon" className="size-7" aria-label="Minimise the tour" onClick={() => setOpen(false)}><ChevronDown aria-hidden="true" className="size-4" /></Button>
+        <Button variant="ghost" size="icon" className="size-7" aria-label="Close the tour" onClick={() => save({ ...state, done: true })}><X aria-hidden="true" className="size-4" /></Button></span>
       </div>
       <h2 className="mt-1 font-semibold">{step.title}</h2>
       <p className="mt-1 text-muted-foreground">{step.body}</p>

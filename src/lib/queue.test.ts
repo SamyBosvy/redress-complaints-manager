@@ -121,11 +121,16 @@ describe("clockProgress", () => {
   });
   it("is 0 at receipt and approaches 1 at the deadline", () => {
     const total = businessDaysBetween("2026-10-01", "2026-11-05"); // 25 business days
-    expect(clockProgress("2026-10-01", "2026-11-05", total, "received")).toBe(0);
-    expect(clockProgress("2026-10-01", "2026-11-05", 0, "received")).toBe(1);
+    expect(clockProgress("2026-10-01", "2026-11-05", total, "received", "2026-10-01")).toBe(0);
+    expect(clockProgress("2026-10-01", "2026-11-05", 0, "received", "2026-11-05")).toBe(1);
+    expect(clockProgress("2026-10-01", "2026-11-05", 15, "received", "2026-10-15")).toBe(0.4); // 10 used, 15 left
+  });
+  it("shows nothing used on the day a complaint arrives, even with holidays before the deadline", () => {
+    // Received Fri 18 Dec 2026, due 12 Jan 2027: 15 business days left once Christmas and New Year are taken out.
+    expect(clockProgress("2026-12-18T09:00:00Z", "2027-01-12", 15, "received", "2026-12-18")).toBe(0);
   });
   it("clamps overdue clocks to 1", () => {
-    expect(clockProgress("2026-10-01", "2026-11-05", -4, "received")).toBe(1);
+    expect(clockProgress("2026-10-01", "2026-11-05", -4, "received", "2026-11-11")).toBe(1);
   });
 });
 

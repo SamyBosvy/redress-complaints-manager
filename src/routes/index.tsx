@@ -57,6 +57,20 @@ const faqs = [
 const PROOF = ["Over 1,400 tests", "UK · IE · FR · ES · NL · PL rules", "PSD2, DISP and CPC 2025 clocks", "Four-eyes QA and audit trail"];
 
 /** Loom share link → embeddable player URL (null when there is no Loom yet). */
+/** The video player comes from Loom, so nothing is requested from Loom until the visitor presses play. */
+function Walkthrough({ src }: { src: string }) {
+  const [playing, setPlaying] = useState(false);
+  return <div className="overflow-hidden rounded-xl border bg-card shadow-sm"><div className="relative aspect-video">
+    {playing
+      ? <iframe src={`${src}&autoplay=1`} title={`Redress walkthrough by ${PORTFOLIO.author}`} allow="autoplay; fullscreen" allowFullScreen className="absolute inset-0 h-full w-full" />
+      : <button type="button" onClick={() => setPlaying(true)} className="group absolute inset-0 flex h-full w-full flex-col items-center justify-center gap-3 p-4 text-center">
+          <img src="/screenshots/queue.webp" alt="" width={1370} height={756} loading="lazy" className="absolute inset-0 h-full w-full object-cover object-left-top opacity-30" />
+          <span className="relative flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform group-hover:scale-105"><PlayCircle aria-hidden="true" className="size-8" /></span>
+          <span className="relative rounded-md bg-background px-3 py-1 text-sm font-semibold text-foreground">Play the 2-minute walkthrough</span>
+          <span className="relative rounded-md bg-background px-2 py-0.5 text-xs text-muted-foreground">The video loads from Loom when you press play</span>
+        </button>}
+  </div></div>;
+}
 function loomEmbed(url: string | null): string | null {
   const id = url?.match(/loom\.com\/(?:share|embed)\/([a-f0-9]{16,})/i)?.[1];
   return id ? `https://www.loom.com/embed/${id}?hide_owner=true&hide_share=true&hideEmbedTopBar=true` : null;
@@ -109,7 +123,7 @@ function Index() {
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">Redress helps complaints teams log, track and resolve customer complaints within regulatory deadlines, with a full audit trail. A portfolio project by {PORTFOLIO.author}, with a live demo you can use right now.</p>
           <ul aria-label="At a glance" className="mt-6 flex flex-wrap gap-2 text-xs">{PROOF.map(p => <li key={p} className="rounded-full border bg-card px-3 py-1 text-muted-foreground">{p}</li>)}</ul>
           <div className="mt-8 flex flex-wrap gap-3"><DemoLink /><Button asChild variant="outline" size="lg" className="min-h-11"><Link to="/case-study"><FileText aria-hidden="true" className="size-4" />Read the case study</Link></Button><ProjectLinks /></div>
-        </div>{loomEmbed(PORTFOLIO.loomUrl) && <div className="overflow-hidden rounded-xl border bg-card shadow-sm"><div className="relative aspect-video"><iframe src={loomEmbed(PORTFOLIO.loomUrl)!} title={`Redress walkthrough by ${PORTFOLIO.author}`} loading="lazy" allow="fullscreen" allowFullScreen className="absolute inset-0 h-full w-full" /></div></div>}
+        </div>{loomEmbed(PORTFOLIO.loomUrl) && <Walkthrough src={loomEmbed(PORTFOLIO.loomUrl)!} />}
         </section>
         <section id="demo" aria-labelledby="demo-heading" className="scroll-mt-6 border-y bg-accent px-4 py-14 sm:px-6">
           <div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-2">

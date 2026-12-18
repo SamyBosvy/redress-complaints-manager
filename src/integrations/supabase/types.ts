@@ -3665,6 +3665,7 @@ export type Database = {
         Args: { _id: string; _language: string }
         Returns: Json
       }
+      public_form_link: { Args: { _org: string }; Returns: string }
       public_form_notice_receipt: {
         Args: { _case: string; _org: string }
         Returns: Json

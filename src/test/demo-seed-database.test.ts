@@ -197,7 +197,8 @@ describe('demo seed (0047)',()=>{
   });
   it('builds a fresh firm on the next stale reset',async()=>{
     // The Spain test above re-ran 0062, which put back its own demo_seed; re-apply the later patches first.
-    for(const f of migrationFiles().filter(f=>f>'0062'))await db.exec(readFileSync(resolve(__dirname,'../../drizzle/migrations/'+f),'utf8'));
+    // 0100 only adds a lookup function with a plain CREATE (nothing to do with the demo seed), so it is not re-run.
+    for(const f of migrationFiles().filter(f=>f>'0062'&&!f.startsWith('0100_')))await db.exec(readFileSync(resolve(__dirname,'../../drizzle/migrations/'+f),'utf8'));
     await db.exec("UPDATE public.demo_state SET reset_at=now()-interval '25 hours'");
     await db.query('SELECT public.demo_reset_if_stale()');
     const next=(await one<{org_id:string}>('SELECT org_id FROM public.demo_state')).org_id;

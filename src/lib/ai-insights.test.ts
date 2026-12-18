@@ -21,6 +21,12 @@ describe('AI case summary', () => {
     const s = validateCaseSummary({ about: 'Double charge.', done: ['Acknowledged 01 Dec'], outstanding: ['Decide refund', 'Final response'], watch: [] });
     expect(caseSummaryResult(s)).toEqual({ done: 1, outstanding: 2, watch: 0 });
     expect(() => validateCaseSummary({ about: 'x', done: [], outstanding: [] })).toThrow();
+  });
+  it('trims an over-long summary instead of failing (long ombudsman cases)', () => {
+    const lines = (n: number) => Array.from({ length: n }, (_, i) => `step ${i + 1}`);
+    const r = validateCaseSummary({ about: 'a'.repeat(900), done: lines(14), outstanding: [...lines(9), ''], watch: lines(6) });
+    expect(r.about.length).toBe(500);
+    expect([r.done.length, r.outstanding.length, r.watch.length]).toEqual([8, 6, 4]);
     expect(describeResult({ feature: 'case_summary', status: 'ok', result: { done: 1, outstanding: 2, watch: 0 } })).toBe('1 done, 2 outstanding, 0 to watch');
   });
 });

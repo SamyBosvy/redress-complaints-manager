@@ -2,6 +2,7 @@
 //   FCA Consumer Duty consumer understanding (PRIN 2A.5), DISP 1.6 / PSD2 art. 101: a final response must
 //   address every point raised, in plain language. The AI only reads; it never blocks, edits or sends.
 import { z } from 'zod';
+import { fitOptText, fitText, firstN } from './ai-fit';
 import type { Json } from '@/integrations/supabase/types';
 import { redactMessage } from './triage';
 
@@ -24,14 +25,14 @@ export const letterCheckInput = z.object({
 }).strict();
 
 export const aiLetterCheckSchema = z.object({
-  summary: z.string().min(1).max(600),
-  findings: z.array(z.object({
+  summary: fitText(600),
+  findings: firstN(z.object({
     severity: z.enum(['fix', 'consider']),
     topic: z.enum(Object.keys(TOPICS) as [Topic, ...Topic[]]),
     quote: z.string().max(600),
-    issue: z.string().min(1).max(500),
-    suggestion: z.string().max(800),
-  }).strict()).max(12),
+    issue: fitText(500),
+    suggestion: fitOptText(800),
+  }).strict(), 12),
 }).strict();
 export type LetterCheck = z.infer<typeof aiLetterCheckSchema>;
 

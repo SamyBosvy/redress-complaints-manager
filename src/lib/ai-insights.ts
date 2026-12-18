@@ -1,20 +1,20 @@
 // AI case summary and complaint themes (upgrade 30, migration 0085). Advisory reading aids only:
 //   nothing the AI writes is stored, sent or used to decide anything. Inputs are redacted first.
 import { z } from 'zod';
+import { fitLines, fitOptText, fitText, firstN } from './ai-fit';
 import type { Json } from '@/integrations/supabase/types';
 import { redactMessage } from './triage';
 import { customerHider } from './letter-check';
 
-const text = (max: number) => z.string().min(1).max(max);
 const clean = (s: string) => redactMessage(s).text;
 
 // ---------- Case summary ----------
 export const caseSummaryInput = z.object({ orgId: z.string().uuid(), caseId: z.string().uuid() }).strict();
 export const aiCaseSummarySchema = z.object({
-  about: text(500),
-  done: z.array(text(300)).max(8),
-  outstanding: z.array(text(300)).max(6),
-  watch: z.array(text(300)).max(4),
+  about: fitText(500),
+  done: fitLines(8, 300),
+  outstanding: fitLines(6, 300),
+  watch: fitLines(4, 300),
 }).strict();
 export type CaseSummary = z.infer<typeof aiCaseSummarySchema>;
 
@@ -58,8 +58,8 @@ export const caseSummaryResult = (r: CaseSummary): Record<string, Json> => ({ do
 export const themesInput = z.object({ orgId: z.string().uuid(), from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).strict();
 export const THEMES_MAX_COMPLAINTS = 200;
 export const aiThemesSchema = z.object({
-  overview: text(700),
-  themes: z.array(z.object({ title: text(100), description: text(500), references: z.array(z.string().max(40)).max(200), suggested_action: z.string().max(400) }).strict()).max(8),
+  overview: fitText(700),
+  themes: firstN(z.object({ title: fitText(100), description: fitText(500), references: z.array(z.string().max(40)).max(200), suggested_action: fitOptText(400) }).strict(), 8),
 }).strict();
 export type Theme = { title: string; description: string; suggestedAction: string; references: string[]; ids: string[] };
 export type ThemesResult = { overview: string; themes: Theme[]; analysed: number; capped: boolean };
@@ -89,7 +89,7 @@ export const themesResult = (r: ThemesResult): Record<string, Json> => ({ compla
 
 // ---------- Translation (upgrade 29) ----------
 export const translateInput = z.object({ orgId: z.string().uuid(), caseId: z.string().uuid() }).strict();
-export const aiTranslationSchema = z.object({ from_language: text(60), summary: text(4000), desired_outcome: z.string().max(2000) }).strict();
+export const aiTranslationSchema = z.object({ from_language: fitText(60), summary: fitText(4000), desired_outcome: fitOptText(2000) }).strict();
 export type CaseTranslation = { from_language: string; summary: string; desired_outcome: string; original: { summary: string; desired_outcome: string } };
 /** The complaint text exactly as sent to the AI: the customer's name and identifiers replaced. */
 export function prepareTranslation(c: { complainant_name: string | null; summary: string | null; desired_outcome: string | null; language: string | null }) {

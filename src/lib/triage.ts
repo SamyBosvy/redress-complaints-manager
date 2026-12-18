@@ -1,13 +1,14 @@
 import { z } from 'zod';
+import { fitLines, fitText, firstN } from './ai-fit';
 
 export const triageRoles = ['org_admin', 'complaints_manager', 'agent', 'qa_reviewer'] as const;
 export const triageInput = z.object({orgId:z.string().uuid(),channel:z.enum(['email','phone','chat','letter','web_form','social_media','in_person']),language:z.string().regex(/^[a-z]{2}$/),text:z.string().trim().min(1).max(20000)}).strict();
 export const aiTriageSchema = z.object({
   verdict:z.enum(['complaint','not_complaint','unsure']), confidence:z.number().min(0).max(1),
-  reasons:z.array(z.object({quote:z.string().min(1).max(2000),why:z.string().min(1).max(500)}).strict()).max(12),
+  reasons:firstN(z.object({quote:z.string().min(1).max(2000),why:fitText(500)}).strict(),12),
   product:z.enum(['payment_account','card','credit_transfer','direct_debit','e_money_wallet','merchant_acquiring','other']).nullable(),
   category:z.enum(['unauthorised_transaction','fraud_or_scam','fees_and_charges','account_blocked_or_closed','payment_delay_or_failure','refund_or_chargeback','customer_service','data_protection','other']).nullable(),
-  root_cause_id:z.string().uuid().nullable(), vulnerability_signals:z.array(z.string().min(1).max(300)).max(12),
+  root_cause_id:z.string().uuid().nullable(), vulnerability_signals:fitLines(12,300),
 }).strict();
 export type AiTriage = z.infer<typeof aiTriageSchema>;
 

@@ -694,6 +694,13 @@
       "when": 1797339217873,
       "tag": "0098_click_through_fixes",
       "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "7",
+      "when": 1797592108817,
+      "tag": "0099_scan_access_tightening",
+      "breakpoints": true
     }
   ]
 }

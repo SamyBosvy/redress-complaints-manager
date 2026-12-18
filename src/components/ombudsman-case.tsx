@@ -26,9 +26,10 @@ type Case = { id: string; org_id: string; status: string | null; assigned_to: st
 
 /** Case page: the ombudsman cases on this complaint, with the editor and the case-file builder. */
 export function CaseOmbudsman({ c, role, userId, today, firm, onSaved }: { c: Case; role: string | null | undefined; userId: string; today: string; firm: string; onSaved: () => Promise<unknown> }) {
-  const q = useQuery(caseOmbudsmanQuery(c.org_id, c.id));
+  const q = useQuery({ ...caseOmbudsmanQuery(c.org_id, c.id), enabled: canSeeOmbudsman(role) });
   const manage = canManageOmbudsman(role, userId, c.assigned_to) && !c.anonymised_at && !c.privacy_processing;
   const rows = q.data ?? [];
+  if (!canSeeOmbudsman(role)) return <p className="text-sm text-muted-foreground">Ombudsman cases are available to Complaints Managers, Team Leads, Org Admins and Compliance.</p>;
   if (q.isPending) return <p className="text-sm text-muted-foreground">Loading…</p>;
   if (!rows.length) return <p className="text-sm text-muted-foreground">No ombudsman case.{canSeeOmbudsman(role) && role !== 'read_only' ? <> Register one from the <Link to="/app/ombudsman" className="text-primary hover:underline">Ombudsman cases</Link> page when the ombudsman contacts you about this complaint.</> : null}</p>;
   return <div className="space-y-4">{rows.map(o => <OmbudsmanEditor key={o.id} o={o} c={c} manage={manage} today={today} firm={firm} onSaved={onSaved} />)}</div>;

@@ -687,6 +687,13 @@
       "when": 1797339157873,
       "tag": "0097_extension_wording",
       "breakpoints": true
+    },
+    {
+      "idx": 98,
+      "version": "7",
+      "when": 1797339217873,
+      "tag": "0098_click_through_fixes",
+      "breakpoints": true
     }
   ]
 }

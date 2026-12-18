@@ -289,7 +289,7 @@ function CaseView() {
               <Row k="Acknowledgement due" v={formatDate(c.ack_due)} />
               {updateInfo && updateDue && <div className="flex justify-between gap-4"><dt className={updateInfo.tone==='muted'?'text-muted-foreground':updateInfo.tone==='warning'?'font-medium text-warning':'font-medium text-destructive'}>{updateInfo.label}</dt><dd className="text-right">{formatDate(updateDue)}</dd></div>}
               <Row k="Final response due" v={formatDate(c.final_due)} strike={!!c.holding_sent_at} />
-              <Row k="Extended deadline" v={c.holding_sent_at ? formatDate(c.extended_due) : `${formatDate(c.extended_due)} if holding sent`} />
+              <Row k="Extended deadline" v={!c.extended_due || c.extended_due === c.final_due ? "None under this rule" : c.holding_sent_at ? formatDate(c.extended_due) : `${formatDate(c.extended_due)} if a holding response is justified`} />
               {c.holding_reason && <Row k="Reason for delay" v={c.holding_reason} />}
             </dl>
             <div className="mt-4 flex items-center justify-between border-t pt-3 text-sm">
@@ -528,7 +528,9 @@ function LetterDialog({ c, onClose, onSent }: { c: CaseRecord; onClose: () => vo
             <div className="space-y-1.5">
               <Label htmlFor="letter-delay-reason">Reason for the delay *</Label>
               <Input id="letter-delay-reason" value={reason} maxLength={1000} onChange={(e) => { const next = e.target.value; setBody((b) => withDelayReason(b, reason, next)); setReason(next); }} />
-              <p className="text-xs text-muted-foreground">Use a holding response only when the delay is caused by exceptional circumstances beyond the firm's control (PSD2 art. 101, FCA DISP 1.6.2AR). Give that reason here; the letter must also state the new deadline, {formatDate(c.extended_due)}.</p>
+              <p className="text-xs text-muted-foreground">{!c.extended_due || c.extended_due === c.final_due
+                ? <>This rule gives no extra time: the holding response explains the delay, but the final response is still due {formatDate(c.final_due)}.</>
+                : <>Use a holding response only when the delay is caused by exceptional circumstances beyond the firm's control (PSD2 art. 101, FCA DISP 1.6.2AR). Give that reason here; the letter must also state the new deadline, {formatDate(c.extended_due)}.</>}</p>
             </div>
           )}
         </div>

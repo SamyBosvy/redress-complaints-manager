@@ -3320,6 +3320,16 @@ export type Database = {
         Args: { _case: string; _org: string }
         Returns: boolean
       }
+      can_view_audit_entry: {
+        Args: {
+          _after: Json
+          _before: Json
+          _org: string
+          _row: string
+          _table: string
+        }
+        Returns: boolean
+      }
       can_view_case: { Args: { _case: string; _org: string }; Returns: boolean }
       case_mention_members: {
         Args: { _complaint_id: string }
@@ -3459,6 +3469,15 @@ export type Database = {
         Args: { _case: string; _org: string }
         Returns: string
       }
+      credit_clock_pauses: {
+        Args: {
+          _case: string
+          _country: string
+          _deadlines: Json
+          _org: string
+        }
+        Returns: Json
+      }
       decide_reopen_request: {
         Args: {
           _decision: string
@@ -3482,6 +3501,11 @@ export type Database = {
         Args: { _case: string; _org: string; _patch: Json; _reason: string }
         Returns: undefined
       }
+      erased_event_detail: {
+        Args: { _detail: Json; _kind: string }
+        Returns: Json
+      }
+      erasing_case: { Args: { _case: string }; Returns: boolean }
       extended_due_date: {
         Args: {
           _country: string

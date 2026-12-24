@@ -8,6 +8,11 @@ describe('triage redaction',()=>{
   it('only labels Luhn-valid cards as CARD',()=>{expect(redactMessage('4111111111111112').text).toBe('[NUMBER]');expect(redactMessage('4111111111111111').text).toBe('[CARD]');expect(redactMessage('0000000000000000').text).toBe('[NUMBER]');});
   it.each(['+1 (202) 555-0123','(020) 7123 4567','202-555-0123','0612345678'])('redacts phone %s',phone=>expect(redactMessage(phone).text).toBe('[PHONE]'));
   it('preserves amounts, dates, references and names',()=>{const input='Sam owes €12345678.90 on 2026-12-01 or 01/12/2026; RDR-2026-000123; 10000000 EUR.';expect(redactMessage(input).text).toBe(input);});
+  it.each([
+    ['£50. 4111 1111 1111 1111','£50. [CARD]'],['£20 4111111111111111','£20 [CARD]'],['4111 1111 1111 1111 EUR 20','[CARD] EUR 20'],['4111-1111-1111-1111 20 EUR','[CARD] 20 EUR'],
+    ['in 2026 4111 1111 1111 1111','in 2026 [CARD]'],['4111 1111 1111 1111 123 £5','[CARD] 123 £5'],['Amex 3782 822463 10005, €12','Amex [CARD], €12'],['£50 12345678','£50 [NUMBER]'],
+  ])('finds an identifier next to an amount: %s',(input,output)=>expect(redactMessage(input).text).toBe(output));
+  it.each(['£1,234.56','€1.234,56','1 234 567,89 EUR','£5','$ 20.00','250 PLN, 12,50 GBP','2026-12-01 to 2026-12-31'])('keeps the amount or date: %s',input=>expect(redactMessage(input).text).toBe(input));
   it('redacts Unicode email addresses',()=>expect(redactMessage('józef@exemple.fr').text).toBe('[EMAIL]'));
 });
 describe('Unicode multilingual keyword rules',()=>{
@@ -15,6 +20,7 @@ describe('Unicode multilingual keyword rules',()=>{
   it('handles decomposed accents',()=>expect(ruleSignals('réclamation').explicit).toContain('réclamation'));
   it.each(['ACPR','FSPO','ombudsman','médiateur','Banco de España','Central Bank','prawnik','avvocato','legal action'])('identifies escalation: %s',text=>expect(ruleSignals(text).escalation.length).toBeGreaterThan(0));
   it.each(['hospital and depression','dépression et chômage','no puedo pagar','Krankenhaus','szpital','kan niet betalen','não posso pagar','non posso pagare'])('flags vulnerability: %s',text=>expect(ruleSignals(text).vulnerability.length).toBeGreaterThan(0));
+  it.each([["I can't afford this","can't afford"],['I can’t afford this',"can't afford"],["j'ai perdu mon emploi",'j’ai perdu mon emploi'],['j’ai perdu mon emploi','j’ai perdu mon emploi']])('matches either apostrophe: %s',(text,signal)=>expect(ruleSignals(text).vulnerability).toContain(signal));
   it('does not match substrings or payment terminology',()=>{const r=ruleSignals('payment terminal, uncourteous, studied, direct debit, hospitality');expect(r.escalation).toEqual([]);expect(r.vulnerability).toEqual([]);expect(r.explicit).toEqual([]);});
 });
 describe('advisory guardrails',()=>{

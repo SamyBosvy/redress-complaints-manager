@@ -10,7 +10,7 @@ export const MAX_IMPORT_BYTES = 10 * 1024 * 1024;
 export const MAX_IMPORT_ROWS = 5000;
 export const IMPORT_FIELDS = {
   received_at: 'Received date', complainant_name: 'Customer name', country_code: 'Country', product: 'Product', category: 'Category', summary: 'Summary',
-  channel: 'Channel', language: 'Language', complainant_email: 'Email', complainant_phone: 'Phone', customer_ref: 'Customer ID', desired_outcome: 'Desired outcome', vulnerable: 'Vulnerable', status: 'Status', agent_email: 'Assigned handler email', priority: 'Priority', external_reference: 'External reference',
+  channel: 'Channel', language: 'Language', complainant_email: 'Email', complainant_phone: 'Phone', customer_ref: 'Customer ID', desired_outcome: 'Desired outcome', vulnerable: 'Vulnerable', status: 'Status', agent_email: 'Assigned handler email', priority: 'Priority', closed_at: 'Closed date', external_reference: 'External reference',
 } as const;
 export type ImportField = keyof typeof IMPORT_FIELDS;
 export const REQUIRED_FIELDS: ImportField[] = ['received_at', 'complainant_name', 'country_code', 'product', 'category', 'summary'];
@@ -30,7 +30,7 @@ const headerAliases: Partial<Record<ImportField, string[]>> = {
   summary: ['Summary','Résumé','Resumen','Resumo','Opis','Samenvatting','Description','Description de la réclamation','Descripción','Descrição','Omschrijving','Beschrijving','Details','Complaint details','Complaint description'], channel: ['Channel','Canal','Kanał','Kanaal'], language: ['Language','Langue','Idioma','Język','Taal'],
   complainant_email: ['Email','E-mail','Correo electrónico'], complainant_phone: ['Phone','Téléphone','Teléfono','Telefone','Telefon','Telefoon'],
   customer_ref: ['Customer ID','Identifiant client','ID cliente','Identificador cliente','Identyfikator klienta','Klantnummer'], desired_outcome: ['Desired outcome','Résultat souhaité','Resultado deseado','Resultado pretendido','Oczekiwany wynik','Gewenste uitkomst'],
-  vulnerable: ['Vulnerable','Vulnérable','Vulnerável','Wrażliwy','Kwetsbaar'], status: ['Status','Statut','Estado'], agent_email: ['Assigned handler email','Handler email','Assigned agent email','Email agent','Correo del agente','Email do agente','Email agenta','E-mail behandelaar'], priority: ['Priority','Priorité','Prioridad','Prioridade','Priorytet','Prioriteit'], external_reference: ['External reference','Référence externe','Referencia externa','Referência externa','Zewnętrzny numer referencyjny','Externe referentie'],
+  vulnerable: ['Vulnerable','Vulnérable','Vulnerável','Wrażliwy','Kwetsbaar'], status: ['Status','Statut','Estado'], agent_email: ['Assigned handler email','Handler email','Assigned agent email','Email agent','Correo del agente','Email do agente','Email agenta','E-mail behandelaar'], priority: ['Priority','Priorité','Prioridad','Prioridade','Priorytet','Prioriteit'], closed_at: ['Closed date','Date closed','Closing date','Closure date','Date de clôture','Fecha de cierre','Data de encerramento','Data zamknięcia','Sluitingsdatum'], external_reference: ['External reference','Référence externe','Referencia externa','Referência externa','Zewnętrzny numer referencyjny','Externe referentie'],
 };
 export function suggestColumns(headers: string[]): ColumnMap {
   const result: ColumnMap = {};
@@ -102,6 +102,14 @@ export function validateImport(rows: Record<string, string>[], columns: ColumnMa
     };
     const country = mapped('country_code'), product = mapped('product'), category = mapped('category');
     const channel = mapped('channel', 'email', true), language = mapped('language', 'en', true), status = mapped('status', 'received', true);
+    // Never invent a closing date: retention and reports count from it.
+    const closedRaw = get('closed_at'), closed = closedRaw ? parseImportDate(closedRaw, format) : null;
+    if (status === 'closed') {
+      if (!closedRaw) errors.push('Closed date is required for closed complaints.');
+      else if (!closed) errors.push('Closed date is invalid for the selected format.');
+      else if (closed.slice(0, 10) > now.slice(0, 10)) errors.push('Closed date is in the future.');
+      else if (date && closed < date) errors.push('Closed date is before the received date.');
+    } else if (closedRaw) warnings.push('Closed date is ignored because the status is not Closed.');
     if (get('complainant_email') && !z.string().email().safeParse(get('complainant_email')).success) errors.push('Email is invalid.');
     const limits: Partial<Record<ImportField, number>> = { complainant_name: 200, complainant_email: 255, complainant_phone: 50, customer_ref: 100, summary: 10000, desired_outcome: 5000 };
     for (const [field, limit] of Object.entries(limits)) if (get(field as ImportField).length > limit) errors.push(`${IMPORT_FIELDS[field as ImportField]} exceeds ${limit} characters.`);
@@ -124,7 +132,7 @@ export function validateImport(rows: Record<string, string>[], columns: ColumnMa
       org_id: orgId, created_by: userId, received_at: date, complainant_name: get('complainant_name'), country_code: country,
       product: product as Insert['product'], category: category as Insert['category'], channel: channel as Insert['channel'], language, status: status as NonNullable<Insert['status']>,
       summary, complainant_email: get('complainant_email') || null, complainant_phone: get('complainant_phone') || null, customer_ref: get('customer_ref') || null,
-      desired_outcome: get('desired_outcome') || null, vulnerable: truth.includes(vulnerable), assigned_to: agent?.user_id ?? null, priority: priority === 'high' ? 'high' : 'standard',
+      desired_outcome: get('desired_outcome') || null, vulnerable: truth.includes(vulnerable), assigned_to: agent?.user_id ?? null, priority: priority === 'high' ? 'high' : 'standard', closed_at: status === 'closed' ? closed : null,
     };
     return { row: index + 2, state: errors.length ? 'blocked' : warnings.length ? 'warnings' : 'ready', problems: [...errors, ...warnings], data, externalReference };
   });

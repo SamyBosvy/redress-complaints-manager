@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { formatDay } from '@/lib/dates';
+import { firmToday, formatDay } from '@/lib/dates';
 import { deadlineTrack, type TrackInput, type TrackItem } from '@/lib/deadline-track';
 
 const dot: Record<TrackItem['tone'], string> = { ok: 'bg-success border-success', late: 'bg-destructive border-destructive', neutral: 'bg-primary border-primary' };
@@ -10,7 +10,7 @@ const word: Record<TrackItem['tone'], string> = { ok: 'on time', late: 'late', n
 const anchor = (pos: number) => (pos < 8 ? 'translate-x-0 text-left' : pos > 92 ? '-translate-x-full text-right' : '-translate-x-1/2 text-center');
 
 /** Case journey: events below the line, deadlines above, today as a dashed marker. */
-export function DeadlineTrack({ c, today = new Date().toISOString().slice(0, 10) }: { c: TrackInput; today?: string }) {
+export function DeadlineTrack({ c, today = firmToday() }: { c: TrackInput; today?: string }) {
   // Folded to one line by default so the case details show without scrolling on a laptop; the choice is remembered.
   const [open, setOpen] = useState(false);
   useEffect(() => { try { setOpen(window.localStorage.getItem('redress-journey') === 'open'); } catch { /* folded */ } }, []);

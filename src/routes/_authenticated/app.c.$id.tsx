@@ -1,4 +1,4 @@
-import { formatDateTime, formatDay } from '@/lib/dates';
+import { firmToday, formatDateTime, formatDay } from '@/lib/dates';
 import { STAGES as STAGE_LABELS } from '@/lib/ombudsman';
 import { CountryBadge } from '@/components/country-flag';
 import { DeadlineTrack } from '@/components/deadline-track';
@@ -67,7 +67,7 @@ import { membershipQuery, useMembership } from "@/lib/org";
 import { COUNTRIES } from "@/lib/countries";
 import { letterTemplateFor } from "@/lib/template-language";
 import { CATEGORIES, CHANNELS, LANGUAGES, PRODUCTS, STATUSES, countriesQuery, membersQuery, type Status } from "@/lib/complaints";
-import { CUSTOM_LETTER_NOTE, DELAY_PLACEHOLDER, editLetterDraft, letterDraft, withDelayReason, adrScheme, caseMergeValues, composerGroups, formatDate, hasAdrBlock, isFinal, letterTypeLabel, mergeTemplate, needsAdrBlock, parseChoice, statusAfterLetter, type CustomLetterType } from "@/lib/letters";
+import { openGaps, CUSTOM_LETTER_NOTE, DELAY_PLACEHOLDER, editLetterDraft, letterDraft, withDelayReason, adrScheme, caseMergeValues, composerGroups, formatDate, hasAdrBlock, isFinal, letterTypeLabel, mergeTemplate, needsAdrBlock, parseChoice, statusAfterLetter, type CustomLetterType } from "@/lib/letters";
 import { customLetterTypesQuery } from "@/lib/custom-letter-types";
 import { SelectGroup, SelectLabel } from "@/components/ui/select";
 import { templatesQuery } from "./app.templates";
@@ -150,7 +150,7 @@ function CaseView() {
   const { data: letterTypes = [] } = useQuery(customLetterTypesQuery(orgId));
   const letters = c.anonymised_at ? [] : lettersResult.data ?? [];
   const {data:updateDue=null}=useQuery({queryKey:['progress-update-due',orgId,id,c.status,letters.length],enabled:!!deadlineRule?.update_days,queryFn:async()=>{const {data,error}=await supabase.rpc('progress_update_due',{_org:orgId,_case:id});if(error)throw error;return (data as string|null)??null;}});
-  const updateInfo=updateState(updateDue,new Date().toISOString().slice(0,10));
+  const updateInfo=updateState(updateDue,firmToday());
   const toggleLetter = (letterId: string) => setExpandedLetters(current => {
     const next = new Set(current);
     if (next.has(letterId)) next.delete(letterId); else next.add(letterId);
@@ -207,7 +207,7 @@ function CaseView() {
             {['org_admin', 'complaints_manager', 'read_only'].includes(m.role ?? '') && <TabsTrigger value="audit">Audit</TabsTrigger>}
           </TabsList>
           {/* forceMount keeps every section in the page, so printing the case still prints all of it. */}
-          <TabsContent forceMount value="overview" className="data-[state=inactive]:hidden print:data-[state=inactive]:block space-y-6 pt-4">
+          <TabsContent forceMount value="overview" className="print-values data-[state=inactive]:hidden print:data-[state=inactive]:block space-y-6 pt-4">
           <Card title="Handling">
             <div className="grid gap-4 sm:grid-cols-3">
               {m.role!=="read_only"&&<div className="space-y-2"><Button variant="outline" disabled={!canEdit || !nextStatuses(status,m.role,m.org?.qa_required ?? false,canEdit).length} onClick={()=>setNextOpen(true)}>Next step</Button></div>}
@@ -268,16 +268,16 @@ function CaseView() {
           <CaseAttachments org={orgId} id={id} user={m.user.id} role={m.role} assigned={c.assigned_to} anonymised={Boolean(c.anonymised_at)} processing={Boolean(c.privacy_processing)} legalHold={Boolean(c.legal_hold)} members={members} onSaved={refresh}/>
           </TabsContent>
           <TabsContent forceMount value="notes" className="data-[state=inactive]:hidden print:data-[state=inactive]:block space-y-6 pt-4">
-          <Card title="Internal notes">
+          <div className="print:hidden"><Card title="Internal notes">
             <p className="mb-2 text-xs text-muted-foreground">Never shown to the customer. Notes appear in the timeline; filter it with Notes.</p>
             {((canEdit && (m.role !== 'agent' || c.assigned_to === m.user.id)) || (m.role === 'read_only' && !c.anonymised_at && !c.privacy_processing)) && <NoteComposer org={orgId} id={id} onSaved={refresh}/>}
-          </Card>
+          </Card></div>
           </TabsContent>
           {['org_admin', 'complaints_manager', 'read_only'].includes(m.role ?? '') && <TabsContent forceMount value="audit" className="data-[state=inactive]:hidden print:data-[state=inactive]:block space-y-6 pt-4"><AuditHistory orgId={orgId} role={m.role} zone={m.org?.time_zone ?? 'Europe/Dublin'} filters={{}} caseId={id} /></TabsContent>}
         </Tabs>
 
         <aside aria-label="Deadlines, customer history and timeline" className="space-y-6 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto lg:pr-1 print:static print:max-h-none print:overflow-visible">
-          {c.id && c.org_id && m.org?.copilot_enabled && !c.anonymised_at && !c.privacy_processing && <Card title="AI summary"><CaseSummary orgId={c.org_id} caseId={c.id} /></Card>}
+          {c.id && c.org_id && m.org?.copilot_enabled && !c.anonymised_at && !c.privacy_processing && <div className="print:hidden"><Card title="AI summary"><CaseSummary orgId={c.org_id} caseId={c.id} /></Card></div>}
           {c.id && c.org_id && m.org?.copilot_enabled && !c.anonymised_at && !c.privacy_processing && c.language && c.language !== 'en' && <Card title="Translation (AI)"><CaseTranslationCard orgId={c.org_id} caseId={c.id} /></Card>}
           {c.id && c.org_id && <CaseRestrictionCard c={{...c,id:c.id,org_id:c.org_id}} role={m.role} members={members} onSaved={refresh} />}
           {c.id && c.org_id && <Card title="Customer link and messages"><CustomerPortal orgId={c.org_id} caseId={c.id} canManage={!c.anonymised_at && !c.privacy_processing && (m.role === "org_admin" || m.role === "complaints_manager" || (m.role === "agent" && c.assigned_to === m.user.id))} /></Card>}
@@ -453,6 +453,9 @@ function LetterDialog({ c, onClose, onSent }: { c: CaseRecord; onClose: () => vo
   const fortyDay = kind === "holding" && !!letterRule?.update_days ? fortyDayIssues(body, { adrName: adr?.adr_name, adrContact: values.adr_body_contact, routeOpen: route.open }) : [];
   const mediator = isFinal(kind) && c.country_code === "FR" ? mediatorIssues(body, { adrName: adr?.adr_name, adrContact: values.adr_body_contact, routeOpen: route.open }) : [];
   const ackProblems = kind === "acknowledgement" ? ackIssues(body, { country: c.country_code, reference: c.reference, dateReceived: values.date_received, finalDeadline: values.final_deadline, procedureUrl: m.org?.complaints_procedure_url, adrName: adr?.adr_name, adrContact: values.adr_body_contact, routeOpen: route.open }) : [];
+  const used = tpl ?? templates.find((x) => sameType(x) && x.language === "en");
+  // The delay reason and the customer link have their own field and button below; everything else is written in the letter.
+  const gaps = openGaps(`${subject}\n${body}`, `${used?.subject ?? ""}\n${used?.body ?? ""}`).filter(g => g !== DELAY_PLACEHOLDER && g !== "{portal_link}");
   const finalBlocked = isFinal(kind) && !["acknowledged","under_investigation","holding_response_sent","reopened"].includes(c.status ?? "");
   const draft = isFinal(kind) && m.org?.qa_required;
   async function markSent() {
@@ -465,6 +468,7 @@ function LetterDialog({ c, onClose, onSent }: { c: CaseRecord; onClose: () => vo
     if (ackProblems.length) { toast.error(`This acknowledgement is missing: ${ackProblems.map(p => p.label.toLowerCase()).join('; ')}.`); return; }
     if ((stripReferral || stripAckReferral) && offersReferral(body, adr?.adr_name)) { toast.error(`This complaint has no ombudsman route: remove the referral to ${adr?.adr_name} before sending.`); return; }
     if (kind === "holding" && body.includes(DELAY_PLACEHOLDER)) { toast.error(`Replace ${DELAY_PLACEHOLDER} in the letter before sending.`); return; }
+    if (gaps.length) { toast.error(`Replace ${gaps.join(", ")} in the letter before sending.`); return; }
     // One database step (0088 send_letter): the letter and the case's status / holding date are saved together or not at all.
     const { error } = await supabase.rpc("send_letter", { _org: orgId, _case: c.id!, _kind: kind, _custom_type_id: (customTypeId ?? null) as string, _language: lang, _subject: subject, _body: body, _holding_reason: (kind === "holding" ? reason.trim().slice(0, 1000) : null) as string });
     if (error) { toast.error(workflowError(error.message)); return; }
@@ -522,11 +526,6 @@ function LetterDialog({ c, onClose, onSent }: { c: CaseRecord; onClose: () => vo
           {!adr?.adr_name && isFinal(kind) && <p className="text-sm text-warning">No ADR body is set for this customer's country.</p>}
           {adrScheme(adr?.adr_name) === "fos" && isFinal(kind) && <p className="text-sm text-warning">Enclose the Financial Ombudsman Service consumer leaflet with this final response.</p>}
           <Input aria-label="Letter subject" value={subject} onChange={(e) => setSubject(e.target.value)} />
-          <Textarea aria-label="Letter body" rows={14} value={body} onChange={(e) => { const next = e.target.value; setBody(() => next); }} />
-          {m.org?.copilot_enabled && c.id && canCheckLetter(m.role, m.user.id, c.assigned_to) && <LetterCheck orgId={orgId} caseId={c.id} kind={(kind === "custom" ? (customType?.name ?? "custom") : kind).slice(0, 40)} language={lang} subject={subject} body={body} />}
-          {m.org && (letterFooter(m.org, lang).length
-            ? <p className="whitespace-pre-wrap border-t pt-2 text-xs text-muted-foreground"><span className="font-medium">Footer on the PDF and copied text:</span>{"\n"}{letterFooter(m.org, lang).join("\n")}</p>
-            : <p className="text-sm text-warning">No firm identity footer: an Org Admin can add the registered office, company number, regulator and reference in Settings → Organisation.</p>)}
           {kind === "holding" && (
             <div className="space-y-1.5">
               <Label htmlFor="letter-delay-reason">Reason for the delay *</Label>
@@ -536,6 +535,12 @@ function LetterDialog({ c, onClose, onSent }: { c: CaseRecord; onClose: () => vo
                 : <>Use a holding response only when the delay is caused by exceptional circumstances beyond the firm's control (PSD2 art. 101, FCA DISP 1.6.2AR). Give that reason here; the letter must also state the new deadline, {formatDate(c.extended_due)}.</>}</p>
             </div>
           )}
+          {gaps.length > 0 && <p role="note" className="border-l-4 border-warning bg-muted p-3 text-sm"><span className="font-medium">Still to write:</span> {gaps.join(", ")}. The letter can't be sent until {gaps.length === 1 ? "this is" : "these are"} replaced with your own text.</p>}
+          <Textarea aria-label="Letter body" rows={14} value={body} onChange={(e) => { const next = e.target.value; setBody(() => next); }} />
+          {m.org?.copilot_enabled && c.id && canCheckLetter(m.role, m.user.id, c.assigned_to) && <LetterCheck orgId={orgId} caseId={c.id} kind={(kind === "custom" ? (customType?.name ?? "custom") : kind).slice(0, 40)} language={lang} subject={subject} body={body} />}
+          {m.org && (letterFooter(m.org, lang).length
+            ? <p className="whitespace-pre-wrap border-t pt-2 text-xs text-muted-foreground"><span className="font-medium">Footer on the PDF and copied text:</span>{"\n"}{letterFooter(m.org, lang).join("\n")}</p>
+            : <p className="text-sm text-warning">No firm identity footer: an Org Admin can add the registered office, company number, regulator and reference in Settings → Organisation.</p>)}
         </div>
         <DialogFooter className="flex-wrap gap-2">
           <Button disabled={!!draft} variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(`${subject}\n\n${withFooter(body, m.org, lang)}`); toast.success("Copied."); } catch { toast.error("Copy unavailable. Select and copy the text."); } }}><Copy aria-hidden="true" className="h-4 w-4" /> Copy</Button>

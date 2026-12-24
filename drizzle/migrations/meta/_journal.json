@@ -715,6 +715,13 @@
       "when": 1797592746623,
       "tag": "0101_review_fixes",
       "breakpoints": true
+    },
+    {
+      "idx": 102,
+      "version": "7",
+      "when": 1797592806623,
+      "tag": "0102_app_walkthrough_fixes",
+      "breakpoints": true
     }
   ]
 }

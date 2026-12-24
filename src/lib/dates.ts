@@ -9,6 +9,21 @@ const EMPTY = '—';
 let firmZone: string | undefined;
 export function setFirmTimeZone(zone: string | null | undefined) { firmZone = zone || undefined; }
 export function firmTimeZone() { return firmZone; }
+
+/** A timestamp as wall-clock time in the firm's zone, "YYYY-MM-DDTHH:mm" (the value of a date-and-time field). */
+export function toFirmLocal(value: string | Date, zone: string | undefined = firmZone): string {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(value)).map(x => [x.type, x.value]));
+  return `${p['year']}-${p['month']}-${p['day']}T${p['hour']}:${p['minute']}`;
+}
+/** The reverse: wall-clock time in the firm's zone to a UTC timestamp. */
+export function firmLocalToIso(local: string, zone: string | undefined = firmZone): string {
+  const target = Date.parse(`${local}:00Z`);
+  let guess = target;
+  for (let i = 0; i < 3; i++) guess += target - Date.parse(`${toFirmLocal(new Date(guess), zone)}:00Z`);
+  return new Date(guess).toISOString();
+}
+/** Today's calendar date for the firm (YYYY-MM-DD), so "overdue" turns over at the firm's midnight, not at midnight UTC. */
+export function firmToday(now: Date = new Date()): string { return toFirmLocal(now).slice(0, 10); }
 const DAY: Intl.DateTimeFormatOptions = { day: '2-digit', month: 'short', year: 'numeric' };
 
 function toDate(value: string | Date): Date | null {

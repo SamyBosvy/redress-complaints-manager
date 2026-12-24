@@ -1,3 +1,4 @@
+import { money } from '@/lib/format';
 import { supabase } from '@/integrations/supabase/client';
 import { satisfactionSummary } from '@/lib/satisfaction';
 import { complaintsPolicy } from '@/lib/complaints-policy';
@@ -148,50 +149,6 @@ function ReportsContent({ membership: m, search, navigate }: { membership: NonNu
             {HEADLINE.map(label=>{const h=headline.find(x=>x.label===label);return <Headline key={label} label={label} value={h?.value??null} unit={h?.unit} delta={h?.absolute??null} good={HEADLINE_GOOD[label]} previous={priorQuery.data?h?.previous??null:undefined} search={label==='Acknowledged on time'?acknowledgementSearch('on_time',range,zone,today):reportLink(allRows,label,undefined,range)}/>;})}
           </div>
           {!rows.length && <EmptyState icon={FileText} title="No complaints in this period" description="No complaints were received between the selected dates." />}
-          <Group id="policy" title="Complaints handling policy (draft)" description="A draft policy written from this firm's own settings: deadlines per country, ombudsman bodies, QA and record keeping. Review and approve it before use.">
-            <PolicyDraft orgId={m.org.id} firm={m.org} />
-          </Group>
-          <Group id="calendar" title="Regulatory calendar" description="Dates coming up under the rules for the countries this firm serves.">
-            <ul className="divide-y text-sm">{upcoming(countries.map(c => c.country_code), firmDate(new Date(), m.org.time_zone)).map(d => <li key={d.date + d.title} className="flex flex-wrap gap-x-4 gap-y-1 py-2"><span className="w-28 shrink-0 tabular font-medium">{formatDay(d.date)}</span><span className="min-w-0 flex-1"><span className="font-medium">{d.title}</span> <span className="text-xs text-muted-foreground tabular">· in {d.days} {d.days === 1 ? 'day' : 'days'}</span><span className="block text-muted-foreground">{d.detail}</span></span></li>)}</ul>
-          </Group>
-          {canSeeSystemic(m.role) && <Group id="systemic" title="Possible systemic issues" description="Clusters of complaints with the same cause, and what the team decided (DISP 1.3.3R).">
-            <SystemicIssues orgId={orgId} role={m.role} currency={m.org.base_currency} />
-          </Group>}
-          {m.org.copilot_enabled && rows.length >= 3 && <Group title="Complaint themes (AI)" description="Recurring problems across this period's complaints, found by AI and linked to the complaints behind each one.">
-            <ComplaintThemes orgId={orgId} from={from} to={to} />
-          </Group>}
-          <Group title="Unauthorised payments and chargebacks" description="Refunds against the end-of-next-business-day rule, and card-scheme dispute outcomes.">
-            <DisputesReport orgId={orgId} zone={zone} />
-          </Group>
-          <Group title="All metrics" description="Every figure in the reporting pack for this period." >
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            {summary.filter(s=>!HEADLINE.includes(s.label)).map(s => <Stat search={s.label==='Acknowledged on time'?acknowledgementSearch('on_time',range,zone,today):s.label==='Acknowledgement overdue now'?acknowledgementSearch('overdue',range,zone,today):s.label==='% of cases needing a holding response'?{tab:'all',holding:'yes',holding_by:auditDateBoundary(to,zone,true),receipt_start:auditDateBoundary(from,zone),receipt_end:auditDateBoundary(to,zone,true)}:isResponse(s.label)?undefined:reportLink(allRows,s.label,undefined,range)} key={s.label} label={s.label} value={s.value === null ? 'n/a' : `${s.value}${s.unit === '%' ? '%' : s.unit ? ` ${s.unit}` : ''}`} comparisonText={search.compare ? `Previous: ${s.previous ?? 'n/a'} · Change: ${s.absolute ?? 'n/a'} (${s.percent === null ? 'n/a' : s.percent.toFixed(1) + '%'})` : undefined} />)}
-            </div>
-          </Group>
-          <Group title="Acknowledgement and holding responses" description="Acknowledgement timeliness, holding responses and the method behind them.">
-          <div className="flex flex-wrap gap-4"><Button variant="link" asChild><Link to="/app" search={acknowledgementSearch('on_time',range,zone,today)}>Acknowledged on time</Link></Button><Button variant="link" asChild><Link to="/app" search={acknowledgementSearch('late',range,zone,today)}>Acknowledged late</Link></Button><Button variant="link" asChild><Link to="/app" search={acknowledgementSearch('overdue',range,zone,today)}>Acknowledgement overdue</Link></Button></div>
-          {(report.responseTables??[]).map(t=><section key={t.title} className="space-y-3 border-t pt-5"><h2 className="font-semibold">{t.title}</h2><div className="max-w-full overflow-x-auto"><table className="w-full text-sm"><thead><tr>{t.headers.map(h=><th key={h} scope="col" className="px-2 text-left">{h}</th>)}{search.compare&&<th scope="col">Previous (same metrics)</th>}</tr></thead><tbody>{t.rows.map(r=><tr key={String(r[0])} className="border-t">{r.map((v,i)=><td key={i} className="px-2 py-3">{i===0?(t.title.endsWith('agent')?nameOf(v==='Unassigned'?null:String(v)):countryName(String(v))):v}</td>)}{search.compare&&<td>{previous.responseTables?.find(p=>p.title===t.title)?.rows.find(p=>p[0]===r[0])?.slice(1).join(' / ')??'n/a'}</td>}</tr>)}</tbody></table></div></section>)}
-          <details><summary className="cursor-pointer font-semibold">Response methodology</summary>{report.methodology?.map(text=><p key={text} className="mt-3 text-sm text-muted-foreground">{text}</p>)}</details>
-          </Group>
-          <Group title="Support needs" description="Outcomes for customers with and without recorded support needs.">
-          {['By support needs','By support adjustment'].map(title=><section key={title} className="border-t pt-5"><h2 className="mb-3 font-semibold">{title}</h2>{title==='By support adjustment'&&m.role==='read_only'?<p className="text-sm text-muted-foreground">Adjustment details are restricted.</p>:<div className="max-w-full overflow-x-auto"><table className="w-full text-sm"><thead><tr>{['Group','Count','Share','Upheld / partial','Within deadline'].map(h=><th key={h} scope="col" className="text-left">{h}</th>)}</tr></thead><tbody>{report.tables.find(t=>t.title===title)?.rows.map(r=><tr key={r.label} className="border-t"><td className="py-3">{r.label}{title==='By support needs'&&<ViewComplaints search={reportLink(allRows,title,r.label,range)}/>}</td><td>{r.count}</td><td>{r.share}%</td><td>{r.upheld??'n/a'}</td><td>{r.within??'n/a'}</td></tr>)}</tbody></table></div>}</section>)}
-          </Group>
-          <Group title="Customer satisfaction" description="What customers said on their status page after the final response (1 = very unhappy, 5 = very happy).">
-            <Satisfaction orgId={m.org.id} from={from} to={to} zone={m.org.time_zone} />
-          </Group>
-          <Group title="Ombudsman and reopened complaints" description="ADR decisions and why complaints were reopened.">
-          <section className="border-t pt-5"><h2 className="mb-3 font-semibold">By ADR outcome</h2><p className="mb-3 text-sm text-muted-foreground tabular">Escalated in this period: {summary.find(x=>x.label==='Escalated to ADR')?.value ?? 0} · still waiting for a decision: {summary.find(x=>x.label==='ADR awaiting a decision')?.value ?? 0}. The table counts decisions made in the period.</p><div className="max-w-full overflow-x-auto"><table className="w-full text-sm"><thead><tr><th scope="col" className="text-left">Decision</th><th scope="col">Count</th><th scope="col">Share</th>{search.compare && <th scope="col">Previous</th>}</tr></thead><tbody>{(report.tables.find(t=>t.title==='By ADR outcome')?.rows ?? []).map(r=><tr key={r.label} className="border-t"><td className="py-3">{r.label}<ViewComplaints search={reportLink(allRows,'By ADR outcome',r.label,range)}/></td><td className="text-center">{r.count}</td><td className="text-center">{r.share}%</td>{search.compare && <td className="text-center">{previous.tables.find(t=>t.title==='By ADR outcome')?.rows.find(p=>p.label===r.label)?.count ?? 0}</td>}</tr>)}</tbody></table></div>{!report.tables.find(t=>t.title==='By ADR outcome')?.rows.length && <p className="text-sm text-muted-foreground">No ADR decisions in this period.</p>}</section>
-          <section className="border-t pt-5"><h2 className="mb-3 font-semibold">By reopen reason</h2><table className="w-full text-sm"><thead><tr><th className="text-left">Reason</th><th>Count</th>{search.compare&&<th>Previous</th>}</tr></thead><tbody>{(report.tables.find(t=>t.title==='By reopen reason')?.rows??[]).map(r=><tr key={r.label} className="border-t"><td className="py-3">{r.label}<ViewComplaints search={reportLink(allRows,'By reopen reason',r.label,range)}/></td><td className="text-center">{r.count}</td>{search.compare&&<td className="text-center">{previous.tables.find(t=>t.title==='By reopen reason')?.rows.find(p=>p.label===r.label)?.count??0}</td>}</tr>)}</tbody></table>{!report.tables.find(t=>t.title==='By reopen reason')?.rows.length && <p className="text-sm text-muted-foreground">No complaints reopened in this period.</p>}</section>
-          </Group>
-          {servesUk && <Group title="Consumer Duty outcomes (UK)" description="Complaints linked to the four Consumer Duty outcomes, and vulnerable customers compared with others (PRIN 2A.9), for the annual board report.">
-            <ConsumerDuty orgId={orgId} firm={m.org.legal_name} zone={zone} />
-          </Group>}
-          {servesNl && <Group title="Netherlands AFM complaints report (KUR)" description="The AFM's yearly Klachtenuitvraag Retail as an XML file for the AFM Portaal.">
-            <AfmKurReport orgId={orgId} zone={zone} licenceHint={m.org.regulator_reference} />
-          </Group>}
-          {servesUk && <Group title="UK complaints return (FCA COM001)" description="Half-yearly from 1 January 2027: payment services and e-money section, due 30 business days after each period.">
-            <FcaReturn orgId={orgId} firm={m.org.legal_name} zone={zone} />
-          </Group>}
           <MiDashboard orgId={orgId} from={from} to={to} />
           <ReportCharts rows={allRows} previousRows={priorQuery.data?.rows ?? []} range={range} previousRange={priorRange} compare={!!search.compare} ackOnTime={b=>responseMetrics(allRows,b,currentQuery.data?.holidays,zone).onTimePct}/>
           <Card>
@@ -212,7 +169,7 @@ function ReportsContent({ membership: m, search, navigate }: { membership: NonNu
               <table className="w-full text-sm">
                 <thead className="border-b text-left text-xs uppercase tracking-wide text-muted-foreground">
                   <tr>
-                    <th scope="col" className="py-2 pr-4 font-medium">{{ product: "Product", category: "Category", country: "Country", channel: "Channel", agent: "Agent" }[dim]}</th>
+                    <th scope="col" className="py-2 pr-4 font-medium">{{ product: "Product", category: "Category", country: "Country", channel: "Channel", agent: "Handler" }[dim]}</th>
                     <th scope="col" className="py-2 pr-4 font-medium">Total</th>
                     <th scope="col" className="py-2 pr-4 font-medium">Resolved</th>
                     <th scope="col" className="py-2 pr-4 font-medium">Within deadline</th>
@@ -236,8 +193,50 @@ function ReportsContent({ membership: m, search, navigate }: { membership: NonNu
               </table>
             </CardContent>
           </Card>
-
-
+          {canSeeSystemic(m.role) && <Group id="systemic" title="Possible systemic issues" description="Clusters of complaints with the same cause, and what the team decided (DISP 1.3.3R).">
+            <SystemicIssues orgId={orgId} role={m.role} currency={m.org.base_currency} />
+          </Group>}
+          {m.org.copilot_enabled && rows.length >= 3 && <Group title="Complaint themes (AI)" description="Recurring problems across this period's complaints, found by AI and linked to the complaints behind each one.">
+            <ComplaintThemes orgId={orgId} from={from} to={to} />
+          </Group>}
+          <Group title="Unauthorised payments and chargebacks" description="Refunds against the end-of-next-business-day rule, and card-scheme dispute outcomes.">
+            <DisputesReport orgId={orgId} zone={zone} />
+          </Group>
+          <Group title="All metrics" description="Every figure in the reporting pack for this period." >
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            {summary.filter(s=>!HEADLINE.includes(s.label)).map(s => <Stat search={s.label==='Acknowledged on time'?acknowledgementSearch('on_time',range,zone,today):s.label==='Acknowledgement overdue now'?acknowledgementSearch('overdue',range,zone,today):s.label==='% of cases needing a holding response'?{tab:'all',holding:'yes',holding_by:auditDateBoundary(to,zone,true),receipt_start:auditDateBoundary(from,zone),receipt_end:auditDateBoundary(to,zone,true)}:isResponse(s.label)?undefined:reportLink(allRows,s.label,undefined,range)} key={s.label} label={s.label} value={s.value === null ? 'n/a' : figure(s.value, s.unit)} comparisonText={search.compare ? `Previous: ${s.previous ?? 'n/a'} · Change: ${s.absolute ?? 'n/a'} (${s.percent === null ? 'n/a' : s.percent.toFixed(1) + '%'})` : undefined} />)}
+            </div>
+          </Group>
+          <Group title="Acknowledgement and holding responses" description="Acknowledgement timeliness, holding responses and the method behind them.">
+          <div className="flex flex-wrap gap-4"><Button variant="link" asChild><Link to="/app" search={acknowledgementSearch('on_time',range,zone,today)}>Acknowledged on time</Link></Button><Button variant="link" asChild><Link to="/app" search={acknowledgementSearch('late',range,zone,today)}>Acknowledged late</Link></Button><Button variant="link" asChild><Link to="/app" search={acknowledgementSearch('overdue',range,zone,today)}>Acknowledgement overdue</Link></Button></div>
+          {(report.responseTables??[]).map(t=><section key={t.title} className="space-y-3 border-t pt-5"><h2 className="font-semibold">{t.title.replace(/agent$/, 'handler')}</h2><div className="max-w-full overflow-x-auto"><table className="w-full text-sm"><thead><tr>{t.headers.map(h=><th key={h} scope="col" className="px-2 text-left">{h}</th>)}{search.compare&&<th scope="col">Previous (same metrics)</th>}</tr></thead><tbody>{t.rows.map(r=><tr key={String(r[0])} className="border-t">{r.map((v,i)=><td key={i} className="px-2 py-3">{i===0?(t.title.endsWith('agent')?nameOf(v==='Unassigned'?null:String(v)):countryName(String(v))):v}</td>)}{search.compare&&<td>{previous.responseTables?.find(p=>p.title===t.title)?.rows.find(p=>p[0]===r[0])?.slice(1).join(' / ')??'n/a'}</td>}</tr>)}</tbody></table></div></section>)}
+          <details><summary className="cursor-pointer font-semibold">Response methodology</summary>{report.methodology?.map(text=><p key={text} className="mt-3 text-sm text-muted-foreground">{text}</p>)}</details>
+          </Group>
+          <Group title="Support needs" description="Outcomes for customers with and without recorded support needs.">
+          {['By support needs','By support adjustment'].map(title=><section key={title} className="border-t pt-5"><h2 className="mb-3 font-semibold">{title}</h2>{title==='By support adjustment'&&m.role==='read_only'?<p className="text-sm text-muted-foreground">Adjustment details are restricted.</p>:<div className="max-w-full overflow-x-auto"><table className="w-full text-sm"><thead><tr>{['Group','Count','Share','Upheld / partial','Within deadline'].map(h=><th key={h} scope="col" className="text-left">{h}</th>)}</tr></thead><tbody>{report.tables.find(t=>t.title===title)?.rows.map(r=><tr key={r.label} className="border-t"><td className="py-3">{r.label}{title==='By support needs'&&<ViewComplaints search={reportLink(allRows,title,r.label,range)}/>}</td><td>{r.count}</td><td>{r.share}%</td><td>{r.upheld==null?'n/a':`${r.upheld}%`}</td><td>{r.within==null?'n/a':`${r.within}%`}</td></tr>)}</tbody></table></div>}</section>)}
+          </Group>
+          <Group title="Customer satisfaction" description="What customers said on their status page after the final response (1 = very unhappy, 5 = very happy).">
+            <Satisfaction orgId={m.org.id} from={from} to={to} zone={m.org.time_zone} />
+          </Group>
+          <Group title="Ombudsman and reopened complaints" description="ADR decisions and why complaints were reopened.">
+          <section className="border-t pt-5"><h2 className="mb-3 font-semibold">By ADR outcome</h2><p className="mb-3 text-sm text-muted-foreground tabular">Escalated in this period: {summary.find(x=>x.label==='Escalated to ADR')?.value ?? 0} · still waiting for a decision: {summary.find(x=>x.label==='ADR awaiting a decision')?.value ?? 0}. The table counts decisions made in the period.</p><div className="max-w-full overflow-x-auto"><table className="w-full text-sm"><thead><tr><th scope="col" className="text-left">Decision</th><th scope="col">Count</th><th scope="col">Share</th>{search.compare && <th scope="col">Previous</th>}</tr></thead><tbody>{(report.tables.find(t=>t.title==='By ADR outcome')?.rows ?? []).map(r=><tr key={r.label} className="border-t"><td className="py-3">{r.label}<ViewComplaints search={reportLink(allRows,'By ADR outcome',r.label,range)}/></td><td className="text-center">{r.count}</td><td className="text-center">{r.share}%</td>{search.compare && <td className="text-center">{previous.tables.find(t=>t.title==='By ADR outcome')?.rows.find(p=>p.label===r.label)?.count ?? 0}</td>}</tr>)}</tbody></table></div>{!report.tables.find(t=>t.title==='By ADR outcome')?.rows.length && <p className="text-sm text-muted-foreground">No ADR decisions in this period.</p>}</section>
+          <section className="border-t pt-5"><h2 className="mb-3 font-semibold">By reopen reason</h2><table className="w-full text-sm"><thead><tr><th className="text-left">Reason</th><th>Count</th>{search.compare&&<th>Previous</th>}</tr></thead><tbody>{(report.tables.find(t=>t.title==='By reopen reason')?.rows??[]).map(r=><tr key={r.label} className="border-t"><td className="py-3">{r.label}<ViewComplaints search={reportLink(allRows,'By reopen reason',r.label,range)}/></td><td className="text-center">{r.count}</td>{search.compare&&<td className="text-center">{previous.tables.find(t=>t.title==='By reopen reason')?.rows.find(p=>p.label===r.label)?.count??0}</td>}</tr>)}</tbody></table>{!report.tables.find(t=>t.title==='By reopen reason')?.rows.length && <p className="text-sm text-muted-foreground">No complaints reopened in this period.</p>}</section>
+          </Group>
+          {servesUk && <Group title="Consumer Duty outcomes (UK)" description="Complaints linked to the four Consumer Duty outcomes, and vulnerable customers compared with others (PRIN 2A.9), for the annual board report.">
+            <ConsumerDuty orgId={orgId} firm={m.org.legal_name} zone={zone} />
+          </Group>}
+          {servesNl && <Group title="Netherlands AFM complaints report (KUR)" description="The AFM's yearly Klachtenuitvraag Retail as an XML file for the AFM Portaal.">
+            <AfmKurReport orgId={orgId} zone={zone} licenceHint={m.org.regulator_reference} />
+          </Group>}
+          {servesUk && <Group title="UK complaints return (FCA COM001)" description="Half-yearly from 1 January 2027: payment services and e-money section, due 30 business days after each period.">
+            <FcaReturn orgId={orgId} firm={m.org.legal_name} zone={zone} />
+          </Group>}
+          <Group id="calendar" title="Regulatory calendar" description="Dates coming up under the rules for the countries this firm serves.">
+            <ul className="divide-y text-sm">{upcoming(countries.map(c => c.country_code), firmDate(new Date(), m.org.time_zone)).map(d => <li key={d.date + d.title} className="flex flex-wrap gap-x-4 gap-y-1 py-2"><span className="w-28 shrink-0 tabular font-medium">{formatDay(d.date)}</span><span className="min-w-0 flex-1"><span className="font-medium">{d.title}</span> <span className="text-xs text-muted-foreground tabular">· in {d.days} {d.days === 1 ? 'day' : 'days'}</span><span className="block text-muted-foreground">{d.detail}</span></span></li>)}</ul>
+          </Group>
+          <Group id="policy" title="Complaints handling policy (draft)" description="A draft policy written from this firm's own settings: deadlines per country, ombudsman bodies, QA and record keeping. Review and approve it before use.">
+            <PolicyDraft orgId={m.org.id} firm={m.org} />
+          </Group>
         </>
       )}
     </div>
@@ -256,16 +255,23 @@ function Stat({ label, value, comparisonText, search }: { label: string; value: 
   );
 }
 
+/** "60%", "EUR 428.50", "1 business day". */
+function figure(value: number, unit?: string | undefined) {
+  if (!unit) return value.toLocaleString('en-GB');
+  if (unit === '%') return `${value}%`;
+  return /^[A-Z]{3}$/.test(unit) ? money(unit, value) : `${value} ${value === 1 ? unit.replace(/s$/, '') : unit}`;
+}
+
 function isResponse(label:string){return ['Acknowledged on time','Acknowledgement overdue now','Median business days to acknowledge','Holding responses sent','Resolved after holding response within extended deadline'].includes(label);}
 
 const HEADLINE = ['Complaints received', 'Upheld or partly upheld', 'Resolved within deadline', 'Acknowledged on time'];
 /** Which direction is good for each headline figure; null = neither (volume and uphold rate are context, not targets). */
 const HEADLINE_GOOD: Record<string, 'up' | null> = { 'Complaints received': null, 'Upheld or partly upheld': null, 'Resolved within deadline': 'up', 'Acknowledged on time': 'up' };
 function Headline({ label, value, unit, delta, good, previous, search }: { label: string; value: number | null; unit?: string | undefined; delta: number | null; good: 'up' | null | undefined; previous?: number | null | undefined; search?: QueueSearch | undefined }) {
-  const shown = value === null ? 'n/a' : `${value}${unit === '%' ? '%' : unit ? ` ${unit}` : ''}`;
+  const shown = value === null ? 'n/a' : figure(value, unit);
   const tone = delta === null || delta === 0 || !good ? 'text-muted-foreground' : delta > 0 ? 'text-success' : 'text-destructive';
-  const Arrow = delta === null || delta === 0 ? Minus : delta > 0 ? ArrowUpRight : ArrowDownRight;
-  const deltaText = delta === null ? 'No previous figure' : `${delta > 0 ? '+' : ''}${Math.round(delta * 10) / 10}${unit === '%' ? ' pts' : ''} vs previous period`;
+  const deltaText = delta === null ? 'No previous figure' : good === null && previous === 0 ? 'None in the previous period' : `${delta > 0 ? '+' : ''}${Math.round(delta * 10) / 10}${unit === '%' ? ' pts' : ''} vs previous period`;
+  const Arrow = delta === null || delta === 0 || deltaText.startsWith('None') ? Minus : delta > 0 ? ArrowUpRight : ArrowDownRight;
   return (
     <Card className="overflow-hidden">
       <CardContent className="pt-5">

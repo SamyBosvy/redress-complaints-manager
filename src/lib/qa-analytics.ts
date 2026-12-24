@@ -4,7 +4,7 @@ import type { ReportSearch, PeriodRange } from './reports';
 import type { QaReview } from './qa';
 
 export const QA_CRITERIA = [['accuracy','Accuracy'],['fair_outcome','Fair outcome'],['clear_communication','Clear communication'],['deadlines_met','Deadlines met'],['adr_rights','ADR rights given']] as const;
-export type QaAnalyticsRow = QaReview & { assigned_to_at_review?: string | null; complaints: { reference: string; complainant_name: string; assigned_to: string | null } | null; letters?: { sent_by: string } | null };
+export type QaAnalyticsRow = QaReview & { assigned_to_at_review?: string | null; complaints: { reference: string; complainant_name: string; assigned_to: string | null } | null; letters?: { sent_by: string; kind?: string; language?: string; subject?: string; body?: string } | null };
 export type QaSearch = ReportSearch & { view?: 'list'|'analytics'|undefined; agent?: string|undefined; reviewer?: string|undefined; criterion?: string|undefined; criterion_result?: 'pass'|'fail'|'reviewed'|undefined; result?: 'pass'|'fail'|undefined; kind?: 'approval'|'sample'|undefined; decided?: boolean|undefined };
 export const QA_METHODOLOGY = [
   'Decided reviews are approved, returned, passed or failed with a decision timestamp, grouped by the firm-local decision date. Pass means approved or passed; rates exclude pending reviews.',

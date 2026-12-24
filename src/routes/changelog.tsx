@@ -14,6 +14,11 @@ export const Route = createFileRoute('/changelog')({
 /** Newest first. Keep each line to what a user would notice. */
 export const CHANGES: { month: string; items: string[] }[] = [
   { month: 'December 2026', items: [
+    'Letters can no longer be sent while a gap such as "[Findings and remedy]" is still open, and QA reviewers read the letter in the approval window',
+    'New complaint: each problem is shown next to its field, dates and times read day first on a 24-hour clock in the firm\'s time zone, and logging opens the new case',
+    'Reports lead with the charts and management information; outcomes have their own colours and a key; My day shows what needs attention first, including overdue ombudsman responses',
+    'Printed cases show the handler, outcome, redress, ombudsman details and the full text of every letter',
+    'Exporting all organisation data works again; settings show which section is open; phones no longer scroll sideways on New complaint and Rule sets',
     'Safer records: the outcome of a closed complaint changes only after reopening it; editing a Spanish complaint keeps its paused days; overdue notices follow the deadline in force; an erasure request also clears names and reasons from the timeline and linked records',
     'Typing the reason for a delay changes only that sentence of the holding letter; imports ask for the closing date of closed complaints and keep Excel dates on the right day',
     'The walkthrough video now loads only when you press play; the demo banner and tour take less room on phones and laptops; the demo links to the customer complaint form',

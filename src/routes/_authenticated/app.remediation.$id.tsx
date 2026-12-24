@@ -98,10 +98,10 @@ function Detail({ orgId, firm, currency, manage, programme: p, customers }: { or
           <tbody>{customers.map(c => <tr key={c.id} className="border-t align-top">
             <th scope="row" className="px-3 py-2 text-left font-normal">{c.complaint_id ? <Link to="/app/c/$id" params={{ id: c.complaint_id }} className="underline underline-offset-2">{c.customer_name}</Link> : c.customer_name}{c.customer_ref && <span className="block text-xs text-muted-foreground">{c.customer_ref}</span>}</th>
             <td className="px-3 py-2">{c.complained ? 'Yes' : 'No'}</td>
-            <td className="px-3 py-2 text-right">{c.currency} {Number(c.amount_owed).toFixed(2)}</td>
+            <td className="whitespace-nowrap px-3 py-2 text-right">{money(c.currency, Number(c.amount_owed))}</td>
             <td className="px-3 py-2">{CUSTOMER_STATUS[c.status as CustomerStatus] ?? c.status}</td>
             <td className="px-3 py-2 text-right">{c.contact_attempts}</td>
-            <td className="px-3 py-2 text-right">{c.amount_paid == null ? '–' : `${Number(c.amount_paid).toFixed(2)}${c.paid_at ? ` · ${formatDay(c.paid_at)}` : ''}`}</td>
+            <td className="px-3 py-2 text-right">{c.amount_paid == null ? '–' : <><span className="block whitespace-nowrap">{money(c.currency, Number(c.amount_paid))}</span>{c.paid_at && <span className="block whitespace-nowrap text-xs text-muted-foreground">{formatDay(c.paid_at)}</span>}</>}</td>
             <td className="max-w-xs px-3 py-2 text-xs">{c.note}</td>
             {editable && <td className="px-3 py-2"><Button size="sm" variant="outline" onClick={() => setEditing(c)} aria-label={`Update ${c.customer_name}`}>Update</Button></td>}
           </tr>)}</tbody></table></div>}

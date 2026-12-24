@@ -64,7 +64,7 @@ function Walkthrough({ src }: { src: string }) {
     {playing
       ? <iframe src={`${src}&autoplay=1`} title={`Redress walkthrough by ${PORTFOLIO.author}`} allow="autoplay; fullscreen" allowFullScreen className="absolute inset-0 h-full w-full" />
       : <button type="button" onClick={() => setPlaying(true)} className="group absolute inset-0 flex h-full w-full flex-col items-center justify-center gap-3 p-4 text-center">
-          <img src="/screenshots/queue.webp" alt="" width={1370} height={756} loading="lazy" className="absolute inset-0 h-full w-full object-cover object-left-top opacity-30" />
+          <img src="/screenshots/queue.webp" alt="" width={1370} height={755} loading="lazy" className="absolute inset-0 h-full w-full object-cover object-left-top opacity-30" />
           <span className="relative flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform group-hover:scale-105"><PlayCircle aria-hidden="true" className="size-8" /></span>
           <span className="relative rounded-md bg-background px-3 py-1 text-sm font-semibold text-foreground">Play the 2-minute walkthrough</span>
           <span className="relative rounded-md bg-background px-2 py-0.5 text-xs text-muted-foreground">The video loads from Loom when you press play</span>

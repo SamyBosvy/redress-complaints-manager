@@ -97,7 +97,7 @@ function RootCauses({ org, zone, role, userId }: { org: string; zone: string; ro
             </div>
           </li>;
         })}</ul>}
-        <p className="mt-2 text-xs"><Link to="/app" search={{ tab: 'all' }} className="text-primary underline-offset-2 hover:underline">Open the queue</Link></p>
+        <p className="mt-2 text-xs"><Link to="/app" search={{ tab: 'all', root_cause: c.name }} className="text-primary underline-offset-2 hover:underline">See the complaints<span className="sr-only"> with cause {c.name}</span></Link></p>
       </li>)}</ul>}
 
     <Dialog open={!!draft} onOpenChange={o => !o && setDraft(null)}><DialogContent>

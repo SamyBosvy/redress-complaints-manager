@@ -135,11 +135,13 @@ export const fcaReturnQuery = (orgId: string) => queryOptions({
     const page = async <T,>(fetch: (offset: number) => PromiseLike<{ data: T[] | null; error: unknown }>) => { const out: T[] = []; for (let o = 0; ; o += 500) { const { data, error } = await fetch(o); if (error) throw error; out.push(...(data ?? [])); if ((data?.length ?? 0) < 500) break; } return out; };
     const rows = await page<FcaRow>(o => supabase.from('complaints').select('id,reference,received_at,closed_at,status,product,category,outcome,vulnerable,vulnerability_failure,regulated,quick_resolution,redress_amount,redress_currency,goodwill_amount,goodwill_currency,duty_outcome,final_due,extended_due,holding_sent_at').eq('org_id', orgId).eq('country_code', 'GB').order('id').range(o, o + 499) as never);
     const ids = rows.map(r => r.id);
+    // The ids travel in the web address, so they go in groups: a few hundred at once would be refused as too long.
+    const byIds = async <T,>(fetch: (chunk: string[], offset: number) => PromiseLike<{ data: T[] | null; error: unknown }>) => { const out: T[] = []; for (let i = 0; i < ids.length; i += 100) out.push(...await page<T>(o => fetch(ids.slice(i, i + 100), o))); return out; };
     const [finals, adr, holidays, qa] = await Promise.all([
-      ids.length ? page<{ complaint_id: string; sent_at: string }>(o => supabase.from('letters').select('complaint_id,sent_at').eq('org_id', orgId).eq('status', 'sent').in('kind', ['final_upheld', 'final_partially_upheld', 'final_not_upheld']).in('complaint_id', ids).order('id').range(o, o + 499) as never) : [],
-      ids.length ? page<{ complaint_id: string; escalated_on: string }>(o => supabase.from('adr_cases').select('complaint_id,escalated_on').eq('org_id', orgId).in('complaint_id', ids).order('id').range(o, o + 499) as never) : [],
+      byIds<{ complaint_id: string; sent_at: string }>((chunk, o) => supabase.from('letters').select('complaint_id,sent_at').eq('org_id', orgId).eq('status', 'sent').in('kind', ['final_upheld', 'final_partially_upheld', 'final_not_upheld']).in('complaint_id', chunk).order('id').range(o, o + 499) as never),
+      byIds<{ complaint_id: string; escalated_on: string }>((chunk, o) => supabase.from('adr_cases').select('complaint_id,escalated_on').eq('org_id', orgId).in('complaint_id', chunk).order('id').range(o, o + 499) as never),
       page<{ holiday_date: string }>(o => supabase.from('holidays').select('holiday_date').eq('org_id', orgId).eq('country_code', 'GB').order('id').range(o, o + 499) as never),
-      ids.length ? page<{ complaint_id: string; status: string }>(o => supabase.from('qa_reviews').select('complaint_id,status').eq('org_id', orgId).in('complaint_id', ids).order('id').range(o, o + 499) as never) : [],
+      byIds<{ complaint_id: string; status: string }>((chunk, o) => supabase.from('qa_reviews').select('complaint_id,status').eq('org_id', orgId).in('complaint_id', chunk).order('id').range(o, o + 499) as never),
     ]);
     return { rows, finals: finals.filter(f => f.sent_at), adr, holidays: holidays.map(h => h.holiday_date), qa };
   },

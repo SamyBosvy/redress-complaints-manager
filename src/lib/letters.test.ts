@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DELAY_PLACEHOLDER, editLetterDraft, letterDraft, withDelayReason } from "./letters";
+import { DELAY_PLACEHOLDER, editLetterDraft, letterDraft, openGaps, withDelayReason } from "./letters";
 import { hasAdrBlock, mergeTemplate, statusAfterLetter, caseMergeValues, unknownPlaceholders, insertAtCursor, MERGE_FIELDS, MERGE_GROUPS, SAMPLE_VALUES } from "./letters";
 import { adrScheme, adrReferralText, adrReferralLanguageIssue, BDE_REFERRAL, FOS_REFERRAL, FSPO_REFERRAL } from "./letters";
 import { composerGroups, choiceValue, parseChoice, letterTypeLabel, needsAdrBlock, validateLetterTypeName } from "./letters";
@@ -144,5 +144,15 @@ describe('withDelayReason', () => {
   it('finds the placeholder again when the agent types it back', () => {
     const draft = editLetterDraft(letterDraft('Custom text.'), body);
     expect(withDelayReason(draft, 'late post').body).toBe(filled('late post'));
+  });
+});
+
+describe('openGaps', () => {
+  const template = 'Dear {customer_name},\n\n[Findings and remedy]\n\nYours, [Findings and remedy]';
+  it('lists the template prompts and merge fields still in the letter, once each', () => {
+    expect(openGaps('Dear Ann,\n[Findings and remedy]\n[Findings and remedy]\n{portal_link}', template)).toEqual(['[Findings and remedy]', '{portal_link}']);
+  });
+  it('leaves brackets the handler typed alone', () => {
+    expect(openGaps('Dear Ann, you wrote "it failed [twice]". We refund EUR 10.', template)).toEqual([]);
   });
 });

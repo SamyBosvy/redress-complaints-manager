@@ -61,10 +61,10 @@ function OmbudsmanEditor({ o, c, manage, today, firm, onSaved }: { o: OmbudsmanC
     {sw && <p className={sw.open ? 'text-warning' : 'text-muted-foreground'}>{sw.open ? `FOS proactive settlement window: an offer made by ${formatDay(sw.ends)} (${sw.daysLeft} day${sw.daysLeft === 1 ? '' : 's'} left) counts as settled early.` : `FOS proactive settlement window ended ${formatDay(sw.ends)}.`}</p>}
     {o.file_sha256 && <p className="text-xs text-muted-foreground">Case file built {o.file_built_at ? formatDateTime(o.file_built_at) : ''} · {o.file_items} item{o.file_items === 1 ? '' : 's'} · SHA-256 <span className="font-mono" title={o.file_sha256}>{o.file_sha256.slice(0, 16)}…</span>{o.file_sent_on ? ` · sent ${formatDay(o.file_sent_on)}` : ''}</p>}
     {manage && !closed ? <>
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2">
         <AccessibleField label="Stage"><Select value={v.stage} onValueChange={s => setV(x => ({ ...x, stage: s, closed_on: s === 'closed' ? (x.closed_on || today) : '' }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(STAGES).map(([k, l]) => <SelectItem key={k} value={k}>{l}</SelectItem>)}</SelectContent></Select></AccessibleField>
-        <AccessibleField label="File requested by (from the ombudsman)"><DateInput value={v.file_due} onChange={e => setV(x => ({ ...x, file_due: e.target.value }))} /></AccessibleField>
-        <AccessibleField label="Moved to investigation on"><DateInput value={v.investigation_on} max={today} onChange={e => setV(x => ({ ...x, investigation_on: e.target.value }))} /></AccessibleField>
+        <AccessibleField label="File requested by"><DateInput value={v.file_due} onChange={e => setV(x => ({ ...x, file_due: e.target.value }))} /></AccessibleField>
+        <AccessibleField label="In investigation since"><DateInput value={v.investigation_on} max={today} onChange={e => setV(x => ({ ...x, investigation_on: e.target.value }))} /></AccessibleField>
         {v.stage === 'closed' && <AccessibleField label="Closed on"><DateInput value={v.closed_on} max={today} onChange={e => setV(x => ({ ...x, closed_on: e.target.value }))} /></AccessibleField>}
       </div>
       <AccessibleField label="Firm's position summary (goes first in the case file)"><Textarea rows={6} maxLength={8000} value={v.position_summary} onChange={e => setV(x => ({ ...x, position_summary: e.target.value }))} placeholder="What happened, what we decided and why, what we offered, and anything the ombudsman should know." /></AccessibleField>
@@ -72,7 +72,7 @@ function OmbudsmanEditor({ o, c, manage, today, firm, onSaved }: { o: OmbudsmanC
         <Button size="sm" disabled={busy || !dirty} onClick={() => save({ stage: v.stage, investigation_on: v.investigation_on || null, file_due: v.file_due || null, position_summary: v.position_summary.trim() || null, closed_on: v.stage === 'closed' ? v.closed_on || today : null }, 'Ombudsman case saved')}>Save</Button>
         <Button size="sm" variant="outline" disabled={busy || dirty} onClick={() => setBuilding(true)}><FileArchive aria-hidden="true" className="h-4 w-4" />Build case file</Button>
         {!o.adr_case_id && o.referral_type === 'ready' && <Button size="sm" variant="outline" disabled={busy} onClick={async () => { setBusy(true); try { const { error } = await supabase.rpc('ombudsman_record_escalation', { _org: o.org_id, _case: o.id }); if (error) throw error; toast.success('Escalation recorded'); await refresh(); } catch (e) { toast.error(errMsg(e)); } finally { setBusy(false); } }}>Record the escalation</Button>}
-        {o.file_sha256 && !o.file_sent_on && <span className="flex items-center gap-2"><DateInput aria-label="Date the file was sent" className="w-40" value={sentOn} max={today} onChange={e => setSentOn(e.target.value)} /><Button size="sm" variant="outline" disabled={busy} onClick={() => save({ file_sent_on: sentOn }, 'Sending date recorded')}>Mark file as sent</Button></span>}
+        {o.file_sha256 && !o.file_sent_on && <span className="print:hidden flex items-center gap-2"><DateInput aria-label="Date the file was sent" className="w-40" value={sentOn} max={today} onChange={e => setSentOn(e.target.value)} /><Button size="sm" variant="outline" disabled={busy} onClick={() => save({ file_sent_on: sentOn }, 'Sending date recorded')}>Mark file as sent</Button></span>}
       </div>
       {dirty && <p className="text-xs text-muted-foreground">Save before building the case file.</p>}
     </> : <>

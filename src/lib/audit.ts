@@ -8,6 +8,9 @@ export const AUDIT_AREAS: Record<string, string> = {
   complaint_events: 'Case activity', notifications: 'Notifications (bell)', org_countries: 'Countries and ADR bodies', holidays: 'Calendar', rule_sets: 'Rule set',
   rule_set_assignments: 'Rule assignment', root_causes: 'Root cause', org_root_causes: 'Root cause', org_invitations: 'Invitation',
   org_privacy_settings: 'Privacy settings', public_complaint_forms: 'Public complaint form', profiles: 'Profile',
+  app_scam_claims: 'APP scam claim', payment_disputes: 'Payment dispute', ombudsman_cases: 'Ombudsman case', remediation_programmes: 'Remediation programme', remediation_customers: 'Remediation customer',
+  root_cause_actions: 'Root cause action', systemic_alerts: 'Systemic issue', portal_links: 'Customer link', portal_messages: 'Customer message', portal_feedback: 'Customer feedback', case_access: 'Case access',
+  complaint_attachments: 'Attachment', complaint_clock_pauses: 'Clock pause', complaint_triage: 'Triage', custom_letter_types: 'Letter type', queue_views: 'Saved queue view', reopen_requests: 'Reopen request',
 };
 export const AUDIT_ACTIONS: Record<string, string> = { insert: 'Created', update: 'Changed', delete: 'Deleted' };
 export type AuditFilters = { from?: string | undefined; to?: string | undefined; actor?: string | undefined; action?: string | undefined; area?: string | undefined; reference?: string | undefined };

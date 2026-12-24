@@ -7,6 +7,9 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     globals: true,
+    // The database tests load every migration; 5 s is too short on a busy machine.
+    testTimeout: 30_000,
+    hookTimeout: 60_000,
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
   },

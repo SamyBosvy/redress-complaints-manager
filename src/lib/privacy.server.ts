@@ -8,12 +8,14 @@ export async function privacyAdmin(client: Client, userId: string, orgId: string
   if (!data || data.role !== 'org_admin' || !data.organisations) throw new Error('Only Org Admins can manage personal data.');
   return data.organisations;
 }
+// Tables without an id column, and a column that is unique within one firm to page by.
+const ORDER_KEY: Record<string, string> = { org_privacy_settings: 'org_id', case_access: 'complaint_id,user_id' };
 export async function allRows(client: Client, table: Exclude<keyof Database['public']['Tables'], 'profiles' | 'organisations'>, orgId: string) {
   const out: PrivacyRow[] = [];
   for (let start = 0; ; start += 500) {
     // The table is chosen at run time, so the typed builder can't resolve its columns; every listed table has org_id.
     type Builder = { eq: (c: string, v: string) => { order: (c: never) => { range: (a: number, b: number) => PromiseLike<{ data: PrivacyRow[]; error: unknown }> } } };
-    const { data, error } = await (client.from(table).select('*') as unknown as Builder).eq('org_id', orgId).order((table === 'org_privacy_settings' ? 'org_id' : 'id') as never).range(start, start + 499);
+    const { data, error } = await (client.from(table).select('*') as unknown as Builder).eq('org_id', orgId).order((ORDER_KEY[table] ?? 'id') as never).range(start, start + 499);
     if (error) throw error;
     out.push(...data as unknown as PrivacyRow[]);
     if (data.length < 500) break;

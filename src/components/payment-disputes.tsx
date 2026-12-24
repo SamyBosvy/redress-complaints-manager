@@ -42,7 +42,7 @@ export function PaymentDisputes({ orgId, caseId, today, currency, canEdit, sugge
       {r.note && <p className="mt-1 text-xs">{r.note}</p>}
     </div>)}
     {canEdit && <Button size="sm" variant="outline" onClick={() => setEditing({ kind: 'chargeback' })}>Add chargeback</Button>}
-    {!canEdit && rows.length === 0 && <p className="text-muted-foreground">None recorded.</p>}
+    {rows.length === 0 && <p className={`text-muted-foreground ${canEdit ? 'hidden print:block' : ''}`}>None recorded.</p>}
     {editing && <DisputeDialog orgId={orgId} caseId={caseId} currency={currency} dispute={editing} onClose={() => setEditing(null)} />}
   </div>;
 }

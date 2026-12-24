@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { PauseCircle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { pauseState, PAUSE_MAX_DAYS } from '@/lib/spain';
-import { formatDateTime } from '@/lib/dates';
+import { firmToday, formatDateTime } from '@/lib/dates';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from './ui/dialog';
@@ -28,7 +28,7 @@ export function CaseClockPause({ c, canChange, onSaved }: { c: C; canChange: boo
     },
   });
   if (!enabled || (!pause && !OPEN.includes(c.status ?? ''))) return null;
-  const state = pause ? pauseState(pause.started_at.slice(0, 10), new Date().toISOString().slice(0, 10)) : null;
+  const state = pause ? pauseState(pause.started_at.slice(0, 10), firmToday()) : null;
 
   async function resume() {
     setBusy(true);

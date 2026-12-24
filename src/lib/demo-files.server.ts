@@ -8,7 +8,7 @@ type DemoFile = { name: string; category: 'correspondence' | 'firm_document'; te
 
 const FILES: Record<string, DemoFile[]> = {
   'Emily Carter': [
-    { name: 'Customer complaint email.txt', category: 'correspondence', text: 'From: Emily Carter (fictional demo customer)\nSubject: Fraud on my account\n\nI paid an invoice from what I thought was my builder. The payee warning only appeared after I had confirmed the second payment. I want the £3,800 back.\n' },
+    { name: 'Customer complaint email.txt', category: 'correspondence', text: 'From: Emily Carter (fictional demo customer)\nSubject: Fraud on my account\n\nI paid an invoice from what I thought was my builder. The payee warning only appeared after I had confirmed the second payment. You have since paid the money back, but the stress was awful and I want £300 and an apology.\n' },
     { name: 'Scam warning screens at the time.txt', category: 'firm_document', text: 'Northwind Payments EMI (fictional demo firm)\nConfirmation of payee and scam warning screens shown in the app between 1 and 31 October 2026.\nStep 1: payee name check. Step 2: generic scam warning before confirming a new payee.\n' },
   ],
   'Orla Fitzgerald': [

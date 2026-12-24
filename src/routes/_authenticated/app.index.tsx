@@ -1,3 +1,5 @@
+import { plural } from '@/lib/format';
+import { firmToday } from '@/lib/dates';
 import { DAY_LABELS } from '@/lib/my-day';
 import { CountryBadge } from '@/components/country-flag';
 import { QueueViews } from '@/components/queue-views';
@@ -75,7 +77,7 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
   const { data: members } = useSuspenseQuery(membersQuery(orgId));
   const { data: countries } = useSuspenseQuery(countriesQuery(orgId));
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = firmToday();
   const nameOf = (id: string | null) => (id ? members.find((x) => x.user_id === id)?.name ?? "—" : "Unassigned");
   const update = (patch: Partial<QueueSearch>) =>
     navigate({ search: (prev) => ({ ...prev, ...patch, day_section: Object.keys(patch).some(k=>k==='tab'||(FILTER_KEYS.includes(k as typeof FILTER_KEYS[number])&&k!=='day_section')) ? undefined : patch.day_section ?? (Object.hasOwn(patch,'day_section') ? undefined : search.day_section), report_ids: Object.keys(patch).some(k => FILTER_KEYS.includes(k as typeof FILTER_KEYS[number])) ? undefined : search.report_ids, report_basis: Object.keys(patch).some(k => FILTER_KEYS.includes(k as typeof FILTER_KEYS[number])) ? undefined : search.report_basis, page: patch.page ?? 1 }), replace: true });
@@ -173,8 +175,8 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
           <h1 className="text-2xl font-semibold">Queue</h1>
           <p className="mt-1 text-sm text-muted-foreground tabular">
             {counts.overdue > 0 ? `${counts.overdue} overdue. ` : ""}
-            {counts.atRisk} complaints due within 3 business days.
-            {counts.ackOverdue > 0 ? ` ${counts.ackOverdue} acknowledgements overdue.` : ""}
+            {plural(counts.atRisk, 'complaint')} due within 3 business days.
+            {counts.ackOverdue > 0 ? ` ${plural(counts.ackOverdue, 'acknowledgement')} overdue.` : ""}
           </p>
         </div>
         {canLog && <Button asChild><Link to="/app/new"><Plus aria-hidden="true" className="h-4 w-4" /> New complaint</Link></Button>}
@@ -256,10 +258,10 @@ function QueueContent({m,orgId}:{m:NonNullable<ReturnType<typeof useMembership>>
               }}/></th>
               <SortTh label="Reference" sortKey="reference" search={search} update={update} className="w-[10.5rem]" />
               <SortTh label="Customer" sortKey="customer" search={search} update={update} className="w-auto" />
-              <th scope="col" className="hidden w-[13%] px-3 py-2 font-medium md:table-cell">Category</th>
+              <th scope="col" className="hidden w-[13%] xl:w-[12.5rem] px-3 py-2 font-medium md:table-cell">Category</th>
               <SortTh label="Status" sortKey="status" search={search} update={update} className="w-[9.5rem]" />
               <SortTh label="Handler" sortKey="agent" search={search} update={update} className="hidden w-[11%] lg:table-cell" />
-              <SortTh label="Time left" sortKey="time_left" search={search} update={update} className="w-[12rem]" />
+              <SortTh label="Time left" sortKey="time_left" search={search} update={update} className="w-[13rem]" />
             </tr>
           </thead>
           <tbody>
@@ -349,12 +351,13 @@ function SortTh({ label, sortKey, search, update, className }: {
   );
 }
 
+const FILTER_ALL: Record<string, string> = { Status: 'All statuses', Category: 'All categories', Country: 'All countries', Product: 'All products', Handler: 'All handlers' };
 function Filter({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: Record<string, string> }) {
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger aria-label={label} className="w-auto min-w-32"><SelectValue placeholder={label} /></SelectTrigger>
       <SelectContent>
-        <SelectItem value={ALL}>All {label.toLowerCase()}</SelectItem>
+        <SelectItem value={ALL}>{FILTER_ALL[label] ?? `Any ${label.toLowerCase()}`}</SelectItem>
         {Object.entries(options).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
       </SelectContent>
     </Select>

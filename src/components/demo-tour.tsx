@@ -19,13 +19,13 @@ export function DemoTour({ role }: { role: DemoRole }) {
   if (!state) return null;
   const steps = DEMO_TOUR[role];
   const save = (next: TourState) => { setState(next); writeTour(role, next, store()); };
-  if (state.done) return <Button variant="outline" size="sm" className="fixed bottom-4 right-4 z-40 shadow-md print:hidden" onClick={() => save({ step: 0, done: false })}><Compass aria-hidden="true" className="size-4" />Show the tour</Button>;
+  if (state.done) return <Button variant="outline" size="sm" data-demo-tour className="fixed bottom-4 right-4 z-40 shadow-md print:hidden" onClick={() => save({ step: 0, done: false })}><Compass aria-hidden="true" className="size-4" />Show the tour</Button>;
   const step = steps[state.step]!;
   const here = onStepPage(step, path);
   const last = state.step === steps.length - 1;
-  if (!open) return <Button size="sm" aria-expanded={false} className="fixed bottom-4 right-4 z-40 max-w-[calc(100vw-2rem)] shadow-md print:hidden" onClick={() => setOpen(true)}><Compass aria-hidden="true" className="size-4 shrink-0" /><span className="truncate">Tour {state.step + 1} of {steps.length}: {step.title}</span></Button>;
+  if (!open) return <Button size="sm" aria-expanded={false} data-demo-tour className="fixed bottom-4 right-4 z-40 max-w-[calc(100vw-2rem)] shadow-md print:hidden" onClick={() => setOpen(true)}><Compass aria-hidden="true" className="size-4 shrink-0" /><span className="truncate">Tour {state.step + 1} of {steps.length}: {step.title}</span></Button>;
   return (
-    <aside aria-label="Demo tour" className="fixed bottom-4 right-4 z-40 w-[min(22rem,calc(100vw-2rem))] rounded-lg border bg-card p-4 text-sm shadow-lg print:hidden">
+    <aside aria-label="Demo tour" data-demo-tour className="fixed bottom-4 right-4 z-40 w-[min(22rem,calc(100vw-2rem))] rounded-lg border bg-card p-4 text-sm shadow-lg print:hidden">
       <div className="flex items-start justify-between gap-2">
         <p className="text-xs font-medium text-primary">{DEMO_ROLE_LABELS[role].label} tour · {state.step + 1} of {steps.length}</p>
         <span className="-mr-2 -mt-2 flex shrink-0"><Button variant="ghost" size="icon" className="size-7" aria-label="Minimise the tour" onClick={() => setOpen(false)}><ChevronDown aria-hidden="true" className="size-4" /></Button>

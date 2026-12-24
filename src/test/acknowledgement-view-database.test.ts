@@ -11,7 +11,7 @@ beforeAll(async () => {
   await db.exec(`SET TIME ZONE 'UTC'; CREATE ROLE anon; CREATE ROLE authenticated;
     CREATE TABLE organisations(id uuid PRIMARY KEY,time_zone text);
     INSERT INTO organisations VALUES('10000000-0000-4000-8000-000000000001','Europe/Paris');
-    CREATE TABLE complaints(id uuid PRIMARY KEY,org_id uuid,ack_due date,reference text);
+    CREATE TABLE complaints(id uuid PRIMARY KEY,org_id uuid,ack_due date,reference text,closed_at timestamptz);
     CREATE TABLE letters(complaint_id uuid,org_id uuid,kind text,sent_at timestamptz);
     CREATE TABLE complaint_events(complaint_id uuid,org_id uuid,created_at timestamptz,detail jsonb);
     CREATE TABLE template_versions(id uuid); GRANT ALL ON template_versions TO anon; GRANT SELECT ON template_versions TO authenticated;
@@ -34,15 +34,17 @@ it('matches earliest letter, event fallback and unknown evidence exactly',async(
   expect(acknowledgedAt('1',[{complaint_id:'1',kind:'acknowledgement',sent_at:rows[0]?.acknowledged_at??null}],[])).toBe(rows[0]?.acknowledged_at);
 });
 it('preserves every old column in order and invoker RLS',async()=>{
-  expect((await db.query<{column_name:string}>("SELECT column_name FROM information_schema.columns WHERE table_name='complaint_queue' ORDER BY ordinal_position")).rows.map(r=>r.column_name)).toEqual(['id','org_id','ack_due','reference','has_reopened','adr_decision','acknowledged_at']);
+  expect((await db.query<{column_name:string}>("SELECT column_name FROM information_schema.columns WHERE table_name='complaint_queue' ORDER BY ordinal_position")).rows.map(r=>r.column_name)).toEqual(['id','org_id','ack_due','reference','closed_at','has_reopened','adr_decision','acknowledged_at']);
   expect((await db.query<{reloptions:string[]}>("SELECT reloptions FROM pg_class WHERE relname='complaint_queue'")).rows[0]?.reloptions).toContain('security_invoker=true');
   await db.exec("INSERT INTO complaints VALUES(gen_random_uuid(),'10000000-0000-4000-8000-000000000002','2026-01-01','hidden'); SET ROLE authenticated");
   expect((await db.query('SELECT * FROM complaint_queue')).rows).toHaveLength(5);
   await db.exec('RESET ROLE');
 });
 it('runs the generated filter-only drill-down predicates with exact Paris boundaries',async()=>{
+  // Closed without an acknowledgement (fast resolution): no longer overdue.
+  await db.exec("INSERT INTO complaints VALUES('20000000-0000-4000-8000-000000000006','10000000-0000-4000-8000-000000000001','2026-01-01','6','2026-01-02T10:00:00Z')");
   const range={from:'2026-01-01',to:'2026-01-31'}, zone='Europe/Paris';
-  const rows=(await db.query<{reference:string;ack_due:string;acknowledged_at:string|null}>('SELECT reference,ack_due::text,acknowledged_at::text FROM complaint_queue WHERE reference<>\'hidden\'')).rows;
+  const rows=(await db.query<{reference:string;ack_due:string;acknowledged_at:string|null;closed_at:string|null}>('SELECT reference,ack_due::text,acknowledged_at::text,closed_at::text FROM complaint_queue WHERE reference<>\'hidden\'')).rows;
   for(const metric of ['on_time','late','overdue'] as const){
     const search=parseQueueSearch(acknowledgementSearch(metric,range,zone,'2026-02-01') as Record<string,unknown>);
     const parameters:unknown[]=[];

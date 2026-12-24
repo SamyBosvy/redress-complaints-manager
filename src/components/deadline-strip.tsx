@@ -1,6 +1,6 @@
 import { CircleCheck, Clock, CircleAlert, CirclePause } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { formatDay } from '@/lib/dates';
+import { firmToday, formatDay } from '@/lib/dates';
 import { clockProgress } from '@/lib/queue';
 import { deadlineSummary, type DeadlineSummaryInput } from '@/lib/deadline-summary';
 import type { ClockTone } from '@/lib/complaints';
@@ -13,7 +13,7 @@ const text: Record<ClockTone, string> = { ok: 'text-success', risk: 'text-warnin
 const bar: Record<ClockTone, string> = { ok: 'bg-success', risk: 'bg-warning', overdue: 'bg-destructive', stopped: 'bg-muted-foreground' };
 
 /** Case-page summary of the regulatory clock: the first thing a handler sees under the customer's name. */
-export function DeadlineStrip({ c, receivedAt, paused = false, today = new Date().toISOString().slice(0, 10) }: { c: DeadlineSummaryInput; receivedAt: string | null; paused?: boolean; today?: string }) {
+export function DeadlineStrip({ c, receivedAt, paused = false, today = firmToday() }: { c: DeadlineSummaryInput; receivedAt: string | null; paused?: boolean; today?: string }) {
   const base = deadlineSummary(c, today);
   // An open pause (Spain) freezes the countdown: say so instead of showing it running.
   const s = paused && base.tone !== 'stopped' ? { ...base, tone: 'stopped' as const, headline: 'Clock paused', detail: `${base.headline} when it resumes · ${base.detail} (moves by the days paused)` } : base;

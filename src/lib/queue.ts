@@ -1,3 +1,4 @@
+import { firmToday } from '@/lib/dates';
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { CLOCK_RUNNING, STATUSES, type QueueRow, type Status } from "./complaints";
@@ -196,7 +197,7 @@ export function businessDaysBetween(start: string, end: string): number {
 }
 
 /** Share of the deadline already consumed, 0–1; null when the clock is stopped or dates are missing. */
-export function clockProgress(receivedAt: string | null, due: string | null, daysLeft: number | null, status: Status, today: string = new Date().toISOString().slice(0, 10)): number | null {
+export function clockProgress(receivedAt: string | null, due: string | null, daysLeft: number | null, status: Status, today: string = firmToday()): number | null {
   if (!CLOCK_RUNNING.includes(status) || !receivedAt || !due || daysLeft === null) return null;
   if (daysLeft <= 0) return 1;
   // Days used are counted up to today; days left come from the database, which knows the holidays.
@@ -252,7 +253,7 @@ function applyFilters<Q extends QueueFilterable>(q: Q, p: QueueParams): Q {
 }
 
 function todayISO() {
-  return new Date().toISOString().slice(0, 10);
+  return firmToday();
 }
 
 function queueSelect(cols:string,p:QueueParams){return p.reopen_from||p.reopen_to||p.reopen_reason ? cols+",complaint_reopenings!inner(reopened_at,reason_category)" : cols;}

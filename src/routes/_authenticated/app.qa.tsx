@@ -153,9 +153,10 @@ function QaContent({membership:m}:{membership:NonNullable<ReturnType<typeof useM
       </>}
 
       <Dialog open={!!approveFor} onOpenChange={(o) => !o && setApproveFor(null)}>
-        <DialogContent>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader><DialogTitle>Approve final response — {approveFor?.complaints?.reference}</DialogTitle></DialogHeader>
           <p className="text-sm text-muted-foreground">The final response is marked as sent to {approveFor?.complaints?.complainant_name ?? 'the customer'}. This cannot be undone.</p>
+          <LetterText letter={approveFor?.letters} />
           <div className="space-y-2">
             <Label htmlFor="qa-approve-comments">Comment (optional)</Label>
             <Textarea id="qa-approve-comments" rows={3} value={comments} onChange={(e) => setComments(e.target.value)} placeholder="Anything worth recording for the handler" />
@@ -168,8 +169,9 @@ function QaContent({membership:m}:{membership:NonNullable<ReturnType<typeof useM
       </Dialog>
 
       <Dialog open={!!returnFor} onOpenChange={(o) => !o && setReturnFor(null)}>
-        <DialogContent>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader><DialogTitle>Return to handler</DialogTitle></DialogHeader>
+          <LetterText letter={returnFor?.letters} />
           <p className="text-sm text-muted-foreground">The complaint goes back to Under investigation and the handler is notified.</p>
           <div className="space-y-2">
             <Label htmlFor="qa-comments">Feedback for the handler</Label>
@@ -212,4 +214,10 @@ function QaContent({membership:m}:{membership:NonNullable<ReturnType<typeof useM
       </Dialog>
     </div>
   );
+}
+
+/** The letter being decided on, so the reviewer reads exactly what the customer will get. */
+function LetterText({ letter }: { letter: ReviewRow['letters'] | undefined }) {
+  if (!letter?.body) return null;
+  return <section aria-label="The letter" tabIndex={0} className="max-h-72 overflow-y-auto rounded-md border bg-muted/40 p-4 text-sm"><p className="font-semibold">{letter.subject}</p><p lang={letter.language} className="mt-3 whitespace-pre-wrap break-words">{letter.body}</p></section>;
 }

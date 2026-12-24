@@ -427,7 +427,7 @@ const nextDay = (d: string) => new Date(Date.parse(d) + DAY).toISOString().slice
 export type FilterOp = { op: 'gte' | 'lt' | 'eq' | 'is_null' | 'not_null' | 'null_or_gte' | 'in' | 'or'; col: string; v?: string | boolean };
 export function reportFilterOps(s: QueueSearch): FilterOp[] {
   const ops: FilterOp[] = [];
-  if (s.ack_metric === 'overdue' && s.ack_today) ops.push({op:'is_null',col:'acknowledged_at'},{op:'lt',col:'ack_due',v:s.ack_today});
+  if (s.ack_metric === 'overdue' && s.ack_today) ops.push({op:'is_null',col:'acknowledged_at'},{op:'is_null',col:'closed_at'},{op:'lt',col:'ack_due',v:s.ack_today});
   else if (s.ack_metric && s.ack_from && s.ack_to && s.ack_zone) {
     ops.push({op:'not_null',col:'ack_due'},{op:'eq',col:'acknowledgement_on_time',v:s.ack_metric==='on_time'},
       {op:'lt',col:'acknowledged_at',v:auditDateBoundary(s.ack_to,s.ack_zone,true)},

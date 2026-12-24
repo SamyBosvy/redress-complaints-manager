@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { CalendarDays } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { FieldContext, FieldErrorContext } from '@/lib/field-context';
 
 /** ISO yyyy-mm-dd <-> dd/mm/yyyy, independent of the browser's locale. */
 export function isoToDisplay(iso: string | null | undefined): string {
@@ -34,6 +35,9 @@ export function DateInput({ value, onChange, min, max, disabled, required, class
   const [text, setText] = useState(isoToDisplay(value));
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLInputElement>(null);
+  // Inside a labelled field the date box takes the field's id, so its label and error message are announced.
+  const field = useContext(FieldContext), invalid = useContext(FieldErrorContext);
+  const own = id ?? (rest['aria-label'] ? undefined : field);
   useEffect(() => { setText(isoToDisplay(value)); }, [value]);
   function validity(iso: string | null, raw: string) {
     const el = ref.current; if (!el) return;
@@ -51,7 +55,7 @@ export function DateInput({ value, onChange, min, max, disabled, required, class
     if (iso) onChange({ target: { value: iso } });
   }
   return <div className={cn('relative flex items-center', className)}>
-    <input ref={ref} id={id} inputMode="numeric" autoComplete="off" placeholder="dd/mm/yyyy" disabled={disabled} required={required}
+    <input ref={ref} id={own} aria-invalid={invalid || undefined} aria-describedby={invalid ? `${field}-error` : undefined} inputMode="numeric" autoComplete="off" placeholder="dd/mm/yyyy" disabled={disabled} required={required}
       value={text} onChange={e => commit(e.target.value)}
       className="flex h-9 w-full min-w-[9.5rem] rounded-md border border-input bg-transparent px-3 py-1 pr-9 text-sm tabular shadow-xs outline-none transition-[color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive"
       {...rest} />

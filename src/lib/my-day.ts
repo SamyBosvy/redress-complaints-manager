@@ -25,7 +25,7 @@ export function dayFilterOps(section:DaySection,user:string,today:string,zone:st
   if(section==='ack')add('ack_due','lte',addDay(today,1));
   if(section==='qa')add('status','eq','pending_qa');
   if(section==='vulnerable'){add('vulnerable','eq',true);add('complaint_vulnerability.review_by','lte',today);}
-  if(section==='adr'){add('adr_cases.firm_response_sent_on','is',null);add('adr_cases.firm_response_due','gte',today);add('adr_cases.firm_response_due','lte',addDay(today,7));}
+  if(section==='adr'){add('adr_cases.firm_response_sent_on','is',null);add('adr_cases.firm_response_due','lte',addDay(today,7));}
   if(section==='returned'){add('qa_reviews.status','eq','returned');add('qa_reviews.decided_at','gte',c.qaFrom);add('qa_reviews.decided_at','lt',c.until);}
   if(section==='assigned'){add('complaint_events.kind','eq','reassigned');add('complaint_events.detail->>after','eq',user);add('complaint_events.created_at','gte',c.assignmentFrom);add('complaint_events.created_at','lt',c.until);}
   return ops;

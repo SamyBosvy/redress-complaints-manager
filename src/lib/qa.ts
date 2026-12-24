@@ -32,7 +32,7 @@ export const qaReviewsQuery = (orgId: string, filters: QaSearch = {}, zone = 'Eu
       const rows = await fetchQaPages((offset,end) => {
       let query = supabase
         .from("qa_reviews")
-        .select("*, complaints(reference, complainant_name, assigned_to), letters(sent_by)")
+        .select("*, complaints(reference, complainant_name, assigned_to), letters(sent_by, kind, language, subject, body)")
         .eq("org_id", orgId)
         .order("decided_at", { ascending: false, nullsFirst: true })
         .order("created_at", { ascending: false })

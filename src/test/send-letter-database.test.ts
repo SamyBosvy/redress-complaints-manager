@@ -63,6 +63,22 @@ describe('send_letter (0088)',()=>{
       await db.exec('ROLLBACK TO SAVEPOINT s');
     });
   });
+  it('refuses a letter that still holds a gap from its own template (0102), whoever writes it',async()=>{
+    const c=await caseId('Ciarán Doyle');
+    await tx(async()=>{
+      const gap=(await one<{b:string}>("SELECT body b FROM public.templates WHERE org_id=$1 AND kind='final_upheld' AND language='en'",[org])).b.match(/\[[^\][\n]+\]/)?.[0]??'';
+      expect(gap).not.toBe('');
+      const insert=(body:string)=>db.query("INSERT INTO public.letters(org_id,complaint_id,kind,language,subject,body,status) VALUES($1,$2,'final_upheld','en','x',$3,'pending_qa')",[org,c,body]);
+      await db.exec('SAVEPOINT s');
+      await expect(insert(`We uphold your complaint. ${gap}`)).rejects.toThrow(/Replace \[/);
+      await db.exec('ROLLBACK TO SAVEPOINT s');
+      await db.exec('SAVEPOINT s');
+      // Brackets that are not from the template never trigger the gap check (another guard may still refuse this letter).
+      const other=await insert('We uphold your complaint [see the statement].').then(()=>'',e=>String(e.message));
+      expect(other).not.toMatch(/Replace \[/);
+      await db.exec('ROLLBACK TO SAVEPOINT s');
+    });
+  });
   it('keeps the caller\'s own rights: Compliance cannot send, an acknowledgement moves Received to Acknowledged',async()=>{
     const received=await caseId('Daan Visser');
     await tx(async()=>{

@@ -54,7 +54,7 @@ export function CaseLetters({ letters, loading, error, anonymised, members, refe
           </span>
           <ChevronDown aria-hidden="true" className={`mt-1 h-4 w-4 shrink-0 ${expanded.has(letter.id) ? 'rotate-180' : ''}`} />
         </Button>
-        <div id={`letter-body-${letter.id}`} hidden={!expanded.has(letter.id)} className="mt-3 whitespace-pre-wrap break-words text-sm [overflow-wrap:anywhere]">{letter.body}{identity && letterFooter(identity, letter.language).length > 0 && <span className="mt-3 block border-t pt-2 text-xs text-muted-foreground">{letterFooter(identity, letter.language).join('\n')}</span>}</div>
+        <div id={`letter-body-${letter.id}`} className={`${expanded.has(letter.id) ? '' : 'hidden print:block '}mt-3 whitespace-pre-wrap break-words text-sm [overflow-wrap:anywhere]`}>{letter.body}{identity && letterFooter(identity, letter.language).length > 0 && <span className="mt-3 block border-t pt-2 text-xs text-muted-foreground">{letterFooter(identity, letter.language).join('\n')}</span>}</div>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button size="sm" variant="outline" disabled={letter.status!=='sent'} aria-label={`Copy ${letter.subject || letterTypeLabel(letter.kind, letter.custom_type_id, customTypes)}`} onClick={() => void copy(letter)}><Copy aria-hidden="true" className="h-4 w-4" />Copy</Button>
           <Button size="sm" variant="outline" disabled={downloading !== null || letter.status!=='sent'} aria-label={`Download PDF: ${letter.subject || letterTypeLabel(letter.kind, letter.custom_type_id, customTypes)}`} onClick={() => void pdf(letter)}><FileDown aria-hidden="true" className="h-4 w-4" />Download PDF</Button>

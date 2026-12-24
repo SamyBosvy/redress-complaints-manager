@@ -1,10 +1,11 @@
+import { DateTimeInput } from '@/components/date-time-input';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Zap } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { QUICK_OPEN_STATUSES, acceptanceIssue, quickLane } from '@/lib/quick-resolution';
-import { formatDateTime, formatDay } from '@/lib/dates';
+import { firmLocalToIso, firmToday, toFirmLocal, formatDateTime, formatDay } from '@/lib/dates';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Textarea } from './ui/textarea';
@@ -30,7 +31,7 @@ export function CaseQuickResolution({ c, letters, canChange, onSaved }: { c: C; 
   if (!lane || !c.received_at) return null;
   const isOpen = (QUICK_OPEN_STATUSES as readonly string[]).includes(c.status ?? '');
   if (!c.quick_resolution && !isOpen) return null;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = firmToday();
   const windowOpen = !!deadline && today <= deadline;
   const srcSent = letters.some(l => l.kind === 'summary_resolution' && l.status === 'sent');
 
@@ -65,17 +66,12 @@ export function CaseQuickResolution({ c, letters, canChange, onSaved }: { c: C; 
   </section>;
 }
 
-function localNow() {
-  const d = new Date();
-  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-  return d.toISOString().slice(0, 16);
-}
 
 function Editor({ c, deadline, onClose, onSaved }: { c: C; deadline: string; onClose: () => void; onSaved: () => Promise<unknown> }) {
-  const [when, setWhen] = useState(localNow());
+  const [when, setWhen] = useState(() => toFirmLocal(new Date()));
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
-  const iso = when ? new Date(when).toISOString() : '';
+  const iso = when ? firmLocalToIso(when) : '';
   const issue = acceptanceIssue(iso, note, c.received_at!, deadline);
   async function save() {
     if (issue) return;
@@ -93,7 +89,7 @@ function Editor({ c, deadline, onClose, onSaved }: { c: C; deadline: string; onC
       <DialogHeader><DialogTitle>Record the customer’s acceptance</DialogTitle></DialogHeader>
       <div className="space-y-4">
         <p className="text-sm text-muted-foreground">The acceptance does not need to be in writing, but say how and when the customer accepted. Window ends {formatDay(deadline)}.</p>
-        <AccessibleField label="Accepted on"><Input type="datetime-local" value={when} onChange={e => setWhen(e.target.value)} /></AccessibleField>
+        <AccessibleField label="Accepted on"><DateTimeInput timeLabel="Time accepted" value={when} max={toFirmLocal(new Date())} onChange={setWhen} /></AccessibleField>
         <AccessibleField label="How the customer accepted"><Textarea value={note} maxLength={1000} rows={3} placeholder="e.g. Called the customer back; she accepted the fee refund on the phone." onChange={e => setNote(e.target.value)} /></AccessibleField>
         {issue && note.trim().length > 0 && <p className="text-sm text-warning">{issue}</p>}
       </div>

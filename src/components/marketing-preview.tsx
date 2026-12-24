@@ -1,9 +1,9 @@
-// Real screenshots of the live demo firm (Northwind Payments EMI, fictional data), taken 9 Dec 2026.
+// Real screenshots of the demo firm (Northwind Payments EMI, fictional data), taken 24 Dec 2026.
 // Retake them if the queue, case page or MI dashboard changes visibly.
 const shots = {
-  queue: { src: '/screenshots/queue.webp', width: 1370, height: 756, alt: 'Complaint queue in the demo: complaints from five countries with flags, status, handler and business days left, one overdue in red, a paused Spanish clock, high-priority and vulnerable customers flagged.' },
+  queue: { src: '/screenshots/queue.webp', width: 1370, height: 755, alt: 'Complaint queue in the demo: complaints from five countries with flags, status, handler and business days left, one overdue in red, a paused Spanish clock, high-priority and vulnerable customers flagged.' },
   case: { src: '/screenshots/case.webp', width: 1370, height: 850, alt: 'A demo complaint three business days overdue: deadline strip, case journey, handling, complaint details, AI summary and customer link panels.' },
-  mi: { src: '/screenshots/mi.webp', width: 1370, height: 712, alt: 'Reports in the demo: 44 complaints received, 60% upheld or partly upheld, 100% resolved within deadline, 88.6% acknowledged on time, with possible systemic issues, AI complaint themes and unauthorised payments sections.' },
+  mi: { src: '/screenshots/mi.webp', width: 1370, height: 850, alt: 'Reports in the demo: 44 complaints received, 60% upheld or partly upheld, 100% resolved within deadline, 88.6% acknowledged on time, with uphold and breach rates by month and the top root causes.' },
 } as const;
 
 function Shot({ shot, caption }: { shot: (typeof shots)[keyof typeof shots]; caption: string }) {

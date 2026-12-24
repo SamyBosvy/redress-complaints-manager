@@ -69,8 +69,8 @@ function RulesContent({ org, edit }: { org: string; edit: boolean }) {
 
   return <div className="space-y-7">
     <h2 className="font-semibold">Rule sets</h2>
-    <div className="overflow-x-auto"><table className="w-full text-left text-sm">
-      <thead><tr className="border-b"><th scope="col" className="py-3">Name</th><th scope="col">Acknowledgement</th><th scope="col">Final</th><th scope="col">Extended</th><th scope="col">Progress updates</th><th scope="col">Legal basis</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
+    <div className="overflow-x-auto"><table className="w-full min-w-[52rem] text-left text-sm">
+      <thead><tr className="border-b [&>th]:pr-3 [&>th]:font-medium"><th scope="col" className="py-3">Name</th><th scope="col">Acknowledgement</th><th scope="col">Final</th><th scope="col">Extended</th><th scope="col">Progress updates</th><th scope="col">Legal basis</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
       <tbody>{data.rules.map(r => <tr key={r.id} className="border-b align-top">
         <td className="py-3 pr-3">{r.name}{r.is_default ? ' · Default' : ''}</td>
         <td className="py-3 pr-3">{unitLabel(r.ack_days, 'business_days')}</td>
@@ -108,26 +108,26 @@ function RulesContent({ org, edit }: { org: string; edit: boolean }) {
       <Field label="Final counted in"><Pick value={v.final_unit} options={DEADLINE_UNITS} onChange={u => set({ ...v, final_unit: asUnit(u) })} /></Field>
       <Field label="After a holding response, within"><Input type="number" min={1} max={1000} required value={v.extended_days} onChange={e => set({ ...v, extended_days: Number(e.target.value) })} /></Field>
       <Field label="Extended counted in"><Pick value={v.extended_unit} options={DEADLINE_UNITS} onChange={u => set({ ...v, extended_unit: asUnit(u) })} /></Field>
-      <Field label="Progress updates every (business days, blank = none)"><Input type="number" min={1} max={60} value={v.update_days ?? ''} onChange={e => set({ ...v, update_days: e.target.value === '' ? null : Number(e.target.value) })} /></Field>
+      <Field label="Progress update every (business days)"><Input type="number" min={1} max={60} placeholder="None" value={v.update_days ?? ''} onChange={e => set({ ...v, update_days: e.target.value === '' ? null : Number(e.target.value) })} /></Field>
       <Field label="Legal basis"><Input maxLength={200} placeholder="e.g. FCA DISP 1.6.2R" value={v.legal_basis} onChange={e => set({ ...v, legal_basis: e.target.value })} /></Field>
       <div className="flex gap-2"><Button disabled={busy}>{editing ? 'Save rule' : 'Create rule'}</Button>{editing && <Button type="button" variant="ghost" onClick={() => { setEditing(null); set(EMPTY); }}>Cancel</Button>}</div>
     </form>}
 
     <section className="space-y-3"><h3 className="font-semibold">Assignments</h3>
-      {edit && <form className="grid items-end gap-3 sm:grid-cols-4" onSubmit={e => { e.preventDefault(); void act(() => saveRuleAssignment(org, rule, country === 'all' ? null : country, product === 'all' ? null : product)); }}>
+      {edit && <form className="grid min-w-0 items-end gap-3 sm:grid-cols-4" onSubmit={e => { e.preventDefault(); void act(() => saveRuleAssignment(org, rule, country === 'all' ? null : country, product === 'all' ? null : product)); }}>
         <Field label="Country"><Pick value={country} options={{ all: 'Any country', ...Object.fromEntries(data.countries.map(c => [c.country_code, COUNTRIES[c.country_code] ?? c.country_code])) }} onChange={setCountry} /></Field>
         <Field label="Product"><Pick value={product} options={{ all: 'Any product', ...PRODUCTS }} onChange={setProduct} /></Field>
         <Field label="Rule"><Pick value={rule} options={options} onChange={setRule} /></Field>
         <Button disabled={busy || !rule}>Assign rule</Button>
       </form>}
       {data.assignments.map(a => <div key={a.id} className="flex items-center gap-3 border-b py-3 text-sm">
-        <p className="flex-1">{a.country_code ? COUNTRIES[a.country_code] : 'Any country'} · {a.product ? PRODUCTS[a.product as keyof typeof PRODUCTS] : 'Any product'} → {options[a.rule_set_id]}</p>
+        <p className="min-w-0 flex-1">{a.country_code ? COUNTRIES[a.country_code] : 'Any country'} · {a.product ? PRODUCTS[a.product as keyof typeof PRODUCTS] : 'Any product'} → {options[a.rule_set_id]}</p>
         {edit && <Button size="sm" variant="ghost" onClick={() => act(() => supabase.from('rule_set_assignments').delete().eq('id', a.id).eq('org_id', org))}>Remove</Button>}
       </div>)}
     </section>
 
     <section><h3 className="mb-3 font-semibold">Effective rules</h3>
-      <div className="overflow-x-auto"><table className="w-full text-left text-sm">
+      <div className="overflow-x-auto"><table className="w-full text-left text-sm [&_td]:pr-3">
         <thead><tr><th scope="col" className="py-3">Country</th><th scope="col">Product</th><th scope="col">Rule</th></tr></thead>
         <tbody>{data.countries.flatMap(c => Object.entries(PRODUCTS).map(([p, label]) => <tr key={`${c.country_code}-${p}`} className="border-b"><td className="py-2">{COUNTRIES[c.country_code]}</td><td>{label}</td><td>{options[effectiveRule(data.assignments, c.country_code, p, defaultId)] ?? 'None'}</td></tr>))}</tbody>
       </table></div>

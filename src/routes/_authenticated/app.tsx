@@ -12,9 +12,9 @@ import { TableSkeleton } from '@/components/table-skeleton';
 import { DemoBanner } from '@/components/demo-banner';
 import { getDensityPreference, setDensityPreference, type DensityPreference } from '@/lib/density';
 import { WorkspaceCommand } from '@/components/workspace-command';
-import { createFileRoute, Link, Outlet, redirect, useNavigate, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, redirect, useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import {useQueryClient} from '@tanstack/react-query';
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {toast} from 'sonner';
 import { CalendarDays, BarChart3, CheckCheck, FilePlus, FileText, History, Inbox, LogOut, Globe, ShieldCheck, Settings, UserRound, Menu, ChevronsUpDown, ScanText, Scale, Search as SearchIcon, PanelLeftClose, PanelLeftOpen, Wrench, Bot, Target } from "lucide-react";
 import { setFirmTimeZone } from "@/lib/dates";
@@ -90,6 +90,11 @@ function AppLayout() {
     finally {setBusy(false);}
   }
 
+  // On short windows the nav list scrolls: keep the current page's link in view.
+  const pathname = useRouterState({ select: s => s.location.pathname });
+  const navScroll = useRef<HTMLDivElement>(null);
+  useEffect(() => { navScroll.current?.querySelector('[data-status="active"]')?.scrollIntoView({ block: 'nearest' }); }, [pathname, m?.role]);
+
   const icons = { day: CalendarDays, queue: Inbox, workload: BarChart3, triage: ScanText, new: FilePlus, qa: CheckCheck, reports: BarChart3, remediation: Wrench, rootcause: Target, ai: Bot, ombudsman: Scale, audit: History, templates: FileText, forms: Globe, privacy: ShieldCheck, settings: Settings };
   // Profile name first (Account edits it; demo accounts only have it there), then sign-up metadata, then email.
   const members = useQuery({ ...membersQuery(m?.org?.id ?? ''), enabled: !!m?.org?.id });
@@ -164,7 +169,7 @@ function AppLayout() {
           <span className="text-sidebar-foreground [&_button]:hover:bg-sidebar-accent [&_button]:hover:text-sidebar-accent-foreground"><NotificationBell /></span>
         </div>
         <Button variant="outline" className="mx-3 shrink-0 justify-between border-sidebar-border bg-sidebar text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsed=true]/sidebar:mx-2 group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:px-0" onClick={() => setCommandOpen(true)} aria-label="Search commands and complaints" title={collapsed ? 'Search' : undefined}>{collapsed ? <SearchIcon aria-hidden="true" className="h-4 w-4" /> : <>Search… {shortcut && <kbd className="keyboard-hint text-xs">{shortcut}</kbd>}</>}</Button>
-        <div className="sidebar-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain">{groupedNav}</div>
+        <div ref={navScroll} className="sidebar-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain">{groupedNav}</div>
         <div className="shrink-0 px-3 pb-1 group-data-[collapsed=true]/sidebar:px-2">
           {!collapsed && <InstallAppButton variant="ghost" className="min-h-9 w-full justify-start text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" />}
           <Button variant="ghost" className="min-h-9 w-full justify-start gap-2 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:px-0" onClick={toggleSidebar} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed} title={collapsed ? 'Expand sidebar' : undefined}>{collapsed ? <PanelLeftOpen aria-hidden="true" className="h-4 w-4" /> : <><PanelLeftClose aria-hidden="true" className="h-4 w-4" />Collapse</>}</Button>
@@ -175,7 +180,7 @@ function AppLayout() {
         <header className="flex min-w-0 items-center justify-between gap-2 border-b px-4 py-2 md:hidden print:hidden">
           <Logo />
           <div className="flex shrink-0 items-center gap-1">
-            <Button variant="ghost" size="sm" className="px-1 text-xs" onClick={() => setCommandOpen(true)} aria-label="Search commands and complaints">Search… {shortcut && <kbd className="keyboard-hint">{shortcut}</kbd>}</Button>
+            <Button variant="ghost" size="sm" className="gap-1.5 px-2 text-xs" onClick={() => setCommandOpen(true)} aria-label="Search commands and complaints"><SearchIcon aria-hidden="true" className="h-4 w-4" />Search</Button>
             <NotificationBell />
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <SheetTrigger asChild><Button variant="ghost" size="icon" aria-label="Open navigation menu"><Menu aria-hidden="true" className="h-5 w-5" /></Button></SheetTrigger>

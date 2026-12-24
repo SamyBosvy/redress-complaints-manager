@@ -172,6 +172,12 @@ export function formatDate(d: string | null | undefined) {
   return formatDay(d);
 }
 
+/** Gaps still open in a letter: "[Findings and remedy]" style prompts from its own template, and merge fields nothing filled. Text the handler put in brackets is theirs. */
+export function openGaps(body: string, templateBody: string): string[] {
+  const prompts = (templateBody.match(/\[[^\][\n]+\]/g) ?? []).filter(gap => body.includes(gap));
+  return [...new Set([...prompts, ...(body.match(/\{[a-z_]+\}/g) ?? [])])];
+}
+
 /** Holding-letter placeholder the agent must replace with the reason for the delay. */
 export const DELAY_PLACEHOLDER = '[reason for the delay]';
 /** A letter being written, and where the delay reason sits in it. The place is remembered, never searched for by its text: a one-letter reason would match anywhere in the letter. */

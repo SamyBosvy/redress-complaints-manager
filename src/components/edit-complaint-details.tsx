@@ -29,7 +29,7 @@ function Editor({c,countries,onSaved,onClose}:{c:Partial<Case>&{id:string;org_id
  const dateChanged=v.received_at!==c.received_at?.slice(0,16)||v.customer_sent_on!==(c.customer_sent_on??'');
  const sentProblem=v.country_code==='FR'?sentOnProblem(v.customer_sent_on,v.received_at.slice(0,10)):null;
  async function save(confirm=false) {if(!detailReasonValid(reason))return;if(sentProblem){setError(sentProblem);return;}setBusy(true);setError('');try {
-   if(dateChanged&&!confirm){setNext(await previewDeadlines(c.org_id,v.country_code,v.product,new Date(v.received_at+'Z').toISOString(),v.customer_sent_on||null));return;}
+   if(dateChanged&&!confirm){setNext(await previewDeadlines(c.org_id,v.country_code,v.product,new Date(v.received_at+'Z').toISOString(),v.customer_sent_on||null,c.id));return;}
    const {error}=await supabase.rpc('edit_complaint_details',{_org:c.org_id,_case:c.id,_reason:reason.trim(),_patch:{...v,received_at:dateChanged?new Date(v.received_at+'Z').toISOString():c.received_at,complainant_email:v.complainant_email||null,complainant_phone:v.complainant_phone||null,customer_ref:v.customer_ref||null,desired_outcome:v.desired_outcome||null,customer_sent_on:v.customer_sent_on||null,duty_outcome:v.duty_outcome||null}});
    if(error)throw error;await onSaved();toast.success('Complaint details updated.');onClose();
  }catch(e){const message=e instanceof Error?e.message:typeof e==='object'&&e&&'message'in e?String(e.message):'Could not save complaint details.';setError(message);toast.error(message);}finally{setBusy(false);}}

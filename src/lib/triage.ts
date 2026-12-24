@@ -16,6 +16,19 @@ export function luhnValid(value:string) {
   const digits=value.replace(/\D/g,''); if(!/^\d{13,19}$/.test(digits)||/^0+$/.test(digits))return false;
   let sum=0; for(let i=digits.length-1;i>=0;i--){let n=Number(digits[i]);if((digits.length-1-i)%2){n*=2;if(n>9)n-=9;}sum+=n;}return sum%10===0;
 }
+/** How cards are written: one block, 4-4-4-4 (up to 3 more digits), 4-6-5 (Amex) or 4-6-4. */
+const CARD_SHAPE=/^(?:\d{13,19}|\d{4} \d{4} \d{4} \d{4}(?: \d{1,3})?|\d{4} \d{6} \d{4,5})$/;
+/** Finds cards inside a run of digit groups, so an amount, year or security code next to the card does not hide it. */
+function redactCards(run:string) {
+  const parts=run.split(/([ -])/); let count=0,text='';
+  for(let i=0;i<parts.length;i+=2){
+    let size=0;
+    for(const n of [5,4,3,1]){const groups=parts.slice(i,i+n*2-1).filter((_,k)=>k%2===0);if(groups.length===n&&CARD_SHAPE.test(groups.join(' '))&&luhnValid(groups.join(''))){size=n;break;}}
+    text+=(size?'[CARD]':parts[i]??'');if(size){count++;i+=(size-1)*2;}
+    text+=parts[i+1]??'';
+  }
+  return {text,count};
+}
 /** Metadata contains counts only: never original identifiers or excerpts. */
 export function redactMessage(input:string) {
   const redactions:Record<string,number>={}; let text=input;
@@ -27,9 +40,11 @@ export function redactMessage(input:string) {
     let digits=0,end=0;for(const char of match){end+=char.length;if(/[A-Z0-9]/i.test(char))digits++;if(digits===wanted)break;}
     if(digits!==wanted)return match;redactions['IBAN']=(redactions['IBAN']??0)+1;return '[IBAN]'+match.slice(end);
   });
+  // Cards first: "£50. 4111 1111 1111 1111" must not be protected below as one long amount.
+  text=text.replace(/(?<![\p{L}\p{N}])\d+(?:[ -]\d+)*(?![\p{L}\p{N}])/gu,run=>{const r=redactCards(run);if(r.count)redactions['CARD']=(redactions['CARD']??0)+r.count;return r.text;});
   // Protect dates, currency amounts and structured references before number matching.
   const protectedValues:string[]=[];
-  text=text.replace(/\b[A-Z]{2,12}-\d{2,4}-[A-Z0-9-]+\b|\b\d{4}[-/]\d{1,2}[-/]\d{1,2}\b|\b\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b|(?:[€£$]\s*\d[\d,. ]*\d|[€£$]\s*\d)|\b\d[\d,. ]*\s*(?:EUR|GBP|USD|PLN|CZK|HUF|RON|SEK|DKK|NOK|CHF|BGN|ISK)\b/giu,match=>{protectedValues.push(match);return String.fromCodePoint(0xf0000+protectedValues.length-1);});
+  text=text.replace(/\b[A-Z]{2,12}-\d{2,4}-[A-Z0-9-]+\b|\b\d{4}[-/]\d{1,2}[-/]\d{1,2}\b|\b\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b|[€£$]\s*(?:\d{1,3}(?:[,. ]\d{3})+(?!\d)|\d+)(?:[.,]\d{1,2}(?!\d))?|\b(?:\d{1,3}(?:[,. ]\d{3})+|\d+)(?:[.,]\d{1,2})?\s*(?:EUR|GBP|USD|PLN|CZK|HUF|RON|SEK|DKK|NOK|CHF|BGN|ISK)\b/giu,match=>{protectedValues.push(match);return String.fromCodePoint(0xf0000+protectedValues.length-1);});
   replace(/(?<![\p{L}\p{N}])\d(?:[ -]?\d){12,18}(?![\p{L}\p{N}])/gu,'CARD',luhnValid);
   replace(/(?<![\p{L}\p{N}])(?:\+\d{1,3}[ .()-]*|\(\d{2,4}\)[ .-]*|\d{2,5}[ .-]+|0(?=\d{9,14}\b))\d(?:[ .()-]*\d){5,13}(?![\p{L}\p{N}])/gu,'PHONE',s=>{const n=s.replace(/\D/g,'').length;return n>=7&&n<=15;});
   replace(/(?<![\p{L}\p{N}])\d{8,}(?![\p{L}\p{N}])/gu,'NUMBER');
@@ -64,11 +79,13 @@ const terms = {
     'lutto','deceduto*','morto','ospedale','cancro','disabilità','salute mentale','depressione','non posso pagare','perso il lavoro','debito','debiti','violenza domestica','abuso finanziario','vittima di truffa','anziano*','demenza','suicidio','autolesion*',
   ],
 } as const;
+/** Phones type ’ where keyboards type ': both must match the same keyword. */
+const plainApostrophes=(s:string)=>s.replace(/[\u2018\u2019\u02bc\u2032\u00b4\uff07`]/g,"'");
 export type RuleSignals = Record<keyof typeof terms,string[]>;
 export function ruleSignals(text:string):RuleSignals {
-  const normalized=text.normalize('NFC');
+  const normalized=plainApostrophes(text.normalize('NFC'));
   return Object.fromEntries(Object.entries(terms).map(([kind,words])=>[kind,words.filter(word=>{
-    const stem=word.endsWith('*');const literal=(stem?word.slice(0,-1):word).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    const stem=word.endsWith('*');const literal=plainApostrophes(stem?word.slice(0,-1):word).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
     return new RegExp(`(?<![\\p{L}\\p{N}])${literal}${stem?'[\\p{L}]*':''}(?![\\p{L}\\p{N}])`,'iu').test(normalized);
   }).map(word=>word.replace('*',''))])) as RuleSignals;
 }

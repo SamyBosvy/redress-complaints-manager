@@ -19,7 +19,7 @@ function RecalculationDialog({org,id,country,product,received,dates,onSaved,onCl
   const [error,setError]=useState('');
   const [saved,setSaved]=useState(false);
   const [old]=useState(dates);
-  useEffect(()=>{let active=true;void previewDeadlines(org,country,product,received).then(d=>{if(active)setNext(d);}).catch(()=>{if(active)setError('Could not load the new deadlines. Close and try again.');});return()=>{active=false;};},[org,country,product,received]);
+  useEffect(()=>{let active=true;void previewDeadlines(org,country,product,received,null,id).then(d=>{if(active)setNext(d);}).catch(()=>{if(active)setError('Could not load the new deadlines. Close and try again.');});return()=>{active=false;};},[org,id,country,product,received]);
   async function save(e:React.FormEvent) {
     e.preventDefault();if(!next||!validRecalculationReason(reason))return;
     setBusy(true);

@@ -14,6 +14,8 @@ export const Route = createFileRoute('/changelog')({
 /** Newest first. Keep each line to what a user would notice. */
 export const CHANGES: { month: string; items: string[] }[] = [
   { month: 'December 2026', items: [
+    'Safer records: the outcome of a closed complaint changes only after reopening it; editing a Spanish complaint keeps its paused days; overdue notices follow the deadline in force; an erasure request also clears names and reasons from the timeline and linked records',
+    'Typing the reason for a delay changes only that sentence of the holding letter; imports ask for the closing date of closed complaints and keep Excel dates on the right day',
     'The walkthrough video now loads only when you press play; the demo banner and tour take less room on phones and laptops; the demo links to the customer complaint form',
     '"Time used" on a case no longer counts holidays still to come; report periods read as 01 Jan 2026; a UK complaint offers GBP first for redress',
     'AI case summaries no longer fail on long cases; translation says when a complaint is already in English; rules with no extension say so on the holding letter',

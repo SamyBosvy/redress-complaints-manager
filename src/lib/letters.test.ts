@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { withDelayReason } from "./letters";
+import { DELAY_PLACEHOLDER, editLetterDraft, letterDraft, withDelayReason } from "./letters";
 import { hasAdrBlock, mergeTemplate, statusAfterLetter, caseMergeValues, unknownPlaceholders, insertAtCursor, MERGE_FIELDS, MERGE_GROUPS, SAMPLE_VALUES } from "./letters";
 import { adrScheme, adrReferralText, adrReferralLanguageIssue, BDE_REFERRAL, FOS_REFERRAL, FSPO_REFERRAL } from "./letters";
 import { composerGroups, choiceValue, parseChoice, letterTypeLabel, needsAdrBlock, validateLetterTypeName } from "./letters";
@@ -120,15 +120,29 @@ describe('custom letter types', () => {
 });
 
 describe('withDelayReason', () => {
-  const body = 'We could not finish because [reason for the delay].\n\nYours sincerely';
-  it('fills the placeholder and follows later edits', () => {
-    const one = withDelayReason(body, '', 'we are waiting for bank records');
-    expect(one).toBe('We could not finish because we are waiting for bank records.\n\nYours sincerely');
-    const two = withDelayReason(one, 'we are waiting for bank records', 'the merchant has not replied');
-    expect(two).toContain('because the merchant has not replied.');
-    expect(withDelayReason(two, 'the merchant has not replied', '')).toBe(body);
+  const body = `Dear Ms Jones,\n\nWe could not finish because ${DELAY_PLACEHOLDER}.\n\nYours sincerely`;
+  const filled = (reason: string) => body.replace(DELAY_PLACEHOLDER, reason);
+  const type = (draft: ReturnType<typeof letterDraft>, text: string) => { for (let n = 1; n <= text.length; n++) draft = withDelayReason(draft, text.slice(0, n)); return draft; };
+  it.each(['we are waiting for bank records', 'staff sickness', 'our card partner has not replied', 'awaiting merchant records', 'e', 'because'])('typing "%s" key by key changes only the reason', reason => {
+    const typed = type(letterDraft(body), reason);
+    expect(typed.body).toBe(filled(reason));
+    expect(type(withDelayReason(typed, ''), 'another reason').body).toBe(filled('another reason'));
+    expect(withDelayReason(typed, '').body).toBe(body);
+  });
+  it('keeps its place when the agent edits the letter around it', () => {
+    let draft = type(letterDraft(body), 'staff');
+    draft = editLetterDraft(draft, draft.body.replace('Dear Ms Jones', 'Dear Ms Jones and staff'));
+    draft = editLetterDraft(draft, draft.body + '\nThe staff team');
+    expect(withDelayReason(draft, 'staff sickness').body).toBe(filled('staff sickness').replace('Dear Ms Jones', 'Dear Ms Jones and staff') + '\nThe staff team');
   });
   it('leaves a letter alone when the agent already rewrote that sentence', () => {
-    expect(withDelayReason('Custom text.', '', 'anything')).toBe('Custom text.');
+    expect(withDelayReason(letterDraft('Custom text.'), 'anything').body).toBe('Custom text.');
+    const typed = type(letterDraft(body), 'staff sickness');
+    const rewritten = editLetterDraft(typed, typed.body.replace('sickness', 'shortages'));
+    expect(withDelayReason(rewritten, 'x').body).toBe(filled('staff shortages'));
+  });
+  it('finds the placeholder again when the agent types it back', () => {
+    const draft = editLetterDraft(letterDraft('Custom text.'), body);
+    expect(withDelayReason(draft, 'late post').body).toBe(filled('late post'));
   });
 });

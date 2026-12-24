@@ -174,10 +174,31 @@ export function formatDate(d: string | null | undefined) {
 
 /** Holding-letter placeholder the agent must replace with the reason for the delay. */
 export const DELAY_PLACEHOLDER = '[reason for the delay]';
-/** Puts the typed delay reason into the letter in place of the placeholder (or of the previously typed reason); clearing the reason restores the placeholder. */
-export function withDelayReason(body: string, previous: string, next: string): string {
-  const from = previous.trim() || DELAY_PLACEHOLDER;
-  const to = next.trim() || DELAY_PLACEHOLDER;
-  const at = body.indexOf(from);
-  return at === -1 ? body : body.slice(0, at) + to + body.slice(at + from.length);
+/** A letter being written, and where the delay reason sits in it. The place is remembered, never searched for by its text: a one-letter reason would match anywhere in the letter. */
+export type LetterDraft = { body: string; reasonAt: { start: number; end: number } | null };
+const placeholderAt = (body: string): LetterDraft['reasonAt'] => {
+  const start = body.indexOf(DELAY_PLACEHOLDER);
+  return start === -1 ? null : { start, end: start + DELAY_PLACEHOLDER.length };
+};
+export function letterDraft(body: string): LetterDraft { return { body, reasonAt: placeholderAt(body) }; }
+/** Puts the typed delay reason into its place in the letter; clearing the reason restores the placeholder. */
+export function withDelayReason(draft: LetterDraft, reason: string): LetterDraft {
+  const at = draft.reasonAt;
+  if (!at) return draft;
+  const text = reason.trim() || DELAY_PLACEHOLDER;
+  return { body: draft.body.slice(0, at.start) + text + draft.body.slice(at.end), reasonAt: { start: at.start, end: at.start + text.length } };
+}
+/** The agent edited the letter itself: the reason's place moves with the text around it, and is given up once the reason itself was rewritten. */
+export function editLetterDraft(draft: LetterDraft, body: string): LetterDraft {
+  const { body: old, reasonAt: at } = draft;
+  if (!at) return letterDraft(body);
+  const max = Math.min(old.length, body.length);
+  let head = 0;
+  while (head < max && old[head] === body[head]) head++;
+  let tail = 0;
+  while (tail < max - head && old[old.length - 1 - tail] === body[body.length - 1 - tail]) tail++;
+  if (head >= at.end) return { body, reasonAt: at };
+  const shift = body.length - old.length;
+  if (old.length - tail <= at.start) return { body, reasonAt: { start: at.start + shift, end: at.end + shift } };
+  return letterDraft(body);
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { batchImport, canImport, checkImportSize, importProblemsCsv, matchImportValue, parseImportDate, suggestColumns, validateImport, type ColumnMap, type ImportMember } from './import';
 import { PUBLIC_FORM_I18N } from './public-form-i18n';
 
-const columns: ColumnMap = { received_at: 'date', complainant_name: 'name', country_code: 'country', product: 'product', category: 'category', summary: 'summary', channel: 'channel', complainant_email: 'email', complainant_phone: 'phone', customer_ref: 'id', desired_outcome: 'outcome', external_reference: 'ref', agent_email: 'agent', vulnerable: 'vulnerable', priority: 'priority', status: 'status', language: 'language' };
+const columns: ColumnMap = { received_at: 'date', complainant_name: 'name', country_code: 'country', product: 'product', category: 'category', summary: 'summary', channel: 'channel', complainant_email: 'email', complainant_phone: 'phone', customer_ref: 'id', desired_outcome: 'outcome', external_reference: 'ref', agent_email: 'agent', vulnerable: 'vulnerable', priority: 'priority', status: 'status', closed_at: 'closed', language: 'language' };
 const base = { date: '13/11/2026', name: 'Alex', country: 'France', product: 'Card', category: 'Customer service', summary: 'Complaint', channel: 'Email' };
 const members: ImportMember[] = [{ user_id: 'handler', email: 'agent@example.com', active: true, role: 'agent' }];
 const validate = (changes: Record<string, string> = {}, available: ImportMember[] | null = members) => validateImport([{ ...base, ...changes }], columns, {}, 'DD/MM/YYYY', available, 'org', 'creator', '2026-11-14')[0];
@@ -73,6 +73,15 @@ describe('complaint import', () => {
     const row = { ...base, product: 'Local card' };
     expect(validateImport([row], columns, { product: { 'Local card': 'card' } }, 'DD/MM/YYYY', members, 'org', 'creator', '2026-11-14')[0]?.data?.product).toBe('card');
     expect(validateImport([base], columns, { product: { Card: '' } }, 'DD/MM/YYYY', members, 'org', 'creator', '2026-11-14')[0]?.state).toBe('blocked');
+  });
+  it('needs a real closing date for closed complaints and never invents one', () => {
+    expect(validate({ status: 'Closed' })).toMatchObject({ state: 'blocked', data: null, problems: ['Closed date is required for closed complaints.'] });
+    expect(validate({ status: 'Closed', closed: '13/11/2026' })?.data?.closed_at).toBe('2026-11-13T00:00:00.000Z');
+    expect(validate({ status: 'Closed', closed: '12/11/2026' })?.problems).toContain('Closed date is before the received date.');
+    expect(validate({ status: 'Closed', closed: '15/11/2026' })?.problems).toContain('Closed date is in the future.');
+    expect(validate({ status: 'Closed', closed: 'soon' })?.problems).toContain('Closed date is invalid for the selected format.');
+    expect(validate({ closed: '13/11/2026' })).toMatchObject({ state: 'warnings', data: { status: 'received', closed_at: null } });
+    expect(suggestColumns(['Date de clôture'])).toEqual({ closed_at: 'Date de clôture' });
   });
   it('validates optional email', () => { expect(validate({ email: 'bad' })?.state).toBe('blocked'); expect(validate({ email: '' })?.state).toBe('ready'); });
   it.each([['name',200],['email',255],['phone',50],['id',100],['summary',10000],['outcome',5000]] as const)('enforces %s length', (field, limit) => { expect(validate({ [field]: 'x'.repeat(limit + 1) })?.state).toBe('blocked'); });

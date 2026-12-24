@@ -67,7 +67,7 @@ import { membershipQuery, useMembership } from "@/lib/org";
 import { COUNTRIES } from "@/lib/countries";
 import { letterTemplateFor } from "@/lib/template-language";
 import { CATEGORIES, CHANNELS, LANGUAGES, PRODUCTS, STATUSES, countriesQuery, membersQuery, type Status } from "@/lib/complaints";
-import { CUSTOM_LETTER_NOTE, DELAY_PLACEHOLDER, withDelayReason, adrScheme, caseMergeValues, composerGroups, formatDate, hasAdrBlock, isFinal, letterTypeLabel, mergeTemplate, needsAdrBlock, parseChoice, statusAfterLetter, type CustomLetterType } from "@/lib/letters";
+import { CUSTOM_LETTER_NOTE, DELAY_PLACEHOLDER, editLetterDraft, letterDraft, withDelayReason, adrScheme, caseMergeValues, composerGroups, formatDate, hasAdrBlock, isFinal, letterTypeLabel, mergeTemplate, needsAdrBlock, parseChoice, statusAfterLetter, type CustomLetterType } from "@/lib/letters";
 import { customLetterTypesQuery } from "@/lib/custom-letter-types";
 import { SelectGroup, SelectLabel } from "@/components/ui/select";
 import { templatesQuery } from "./app.templates";
@@ -256,7 +256,7 @@ function CaseView() {
           <SupportNeeds org={orgId} id={id} role={m.role} user={m.user.id} assigned={c.assigned_to} locked={Boolean(c.anonymised_at||c.privacy_processing||c.legal_hold||status==='closed')} zone={m.org?.time_zone??'Europe/Dublin'} onSaved={refresh}/>
           {c.id && c.org_id && c.country_code === 'GB' && (c.category === 'fraud_or_scam' || c.product === 'credit_transfer') && <Card title="APP scam reimbursement (UK)"><AppScamClaimCard orgId={c.org_id} caseId={c.id} today={firmDate(new Date().toISOString(), m.org?.time_zone ?? 'Europe/Dublin')} vulnerable={!!c.vulnerable} canEdit={!c.anonymised_at && !c.privacy_processing && status !== 'closed' && (m.role === 'org_admin' || m.role === 'complaints_manager' || (m.role === 'agent' && c.assigned_to === m.user.id))} /></Card>}
           {c.id && c.org_id && c.product !== 'other' && <Card title="Payment disputes"><PaymentDisputes orgId={c.org_id} caseId={c.id} today={firmDate(new Date().toISOString(), m.org?.time_zone ?? 'Europe/Dublin')} currency={caseCurrency(c.country_code, m.org?.base_currency ?? 'EUR')} suggestUnauthorised={c.category === 'unauthorised_transaction'} canEdit={!c.anonymised_at && !c.privacy_processing && status !== 'closed' && (m.role === 'org_admin' || m.role === 'complaints_manager' || (m.role === 'agent' && c.assigned_to === m.user.id))} /></Card>}
-          <OutcomeCard causes={causes} c={c} baseCurrency={caseCurrency(c.country_code, m.org?.base_currency ?? 'EUR')} canEdit={canEdit} onSave={update} />
+          <OutcomeCard causes={causes} c={c} baseCurrency={caseCurrency(c.country_code, m.org?.base_currency ?? 'EUR')} canEdit={canEdit && c.status !== 'closed'} onSave={update} />
           {c.id && c.org_id && <section className="border-t pt-5"><h2 className="mb-4 text-sm font-semibold">Ombudsman case</h2><CaseOmbudsman c={{ id: c.id, org_id: c.org_id, status: c.status, assigned_to: c.assigned_to, anonymised_at: c.anonymised_at, privacy_processing: c.privacy_processing }} role={m.role} userId={m.user.id} today={firmDate(new Date().toISOString(), m.org?.time_zone ?? 'Europe/Dublin')} firm={m.org?.legal_name ?? ''} onSaved={refresh} /></section>}
           <CaseAdr timeZone={m.org?.time_zone??'Europe/Dublin'} orgId={orgId} id={id} role={m.role} userId={m.user.id} c={c} body={configuredCountries.find(x=>x.country_code===c.country_code)?.adr_name ?? ''} currency={caseCurrency(c.country_code, m.org?.base_currency ?? 'EUR')} noRoute={adrRoute(c,configuredCountries.find(x=>x.country_code===c.country_code)?.adr_name).open?undefined:'No ombudsman route for this complaint, so no escalation can be recorded. If the ombudsman has accepted it anyway, change the classification first.'} onSaved={refresh}/>
           </TabsContent>
@@ -394,6 +394,7 @@ function OutcomeCard({ c, causes, baseCurrency, canEdit, onSave }: { causes:Root
         </Field>
         <div className="sm:col-span-2"><Field label="Root cause details"><Textarea rows={2} disabled={!canEdit} value={v.root_cause_note} maxLength={2000} onChange={(e) => setV({ ...v, root_cause_note: e.target.value })} /></Field></div>
       </div>
+      {c.status === 'closed' && !c.anonymised_at && <p className="mt-4 text-sm text-muted-foreground">This complaint is closed. Reopen it to change the outcome.</p>}
       {canEdit && (
         <div className="mt-4 flex justify-end">
           <Button variant="outline" onClick={async () => {
@@ -423,7 +424,9 @@ function LetterDialog({ c, onClose, onSent }: { c: CaseRecord; onClose: () => vo
   const sameType = (x: { kind: string; custom_type_id: string | null }) => x.kind === kind && (x.custom_type_id ?? null) === customTypeId;
   const [lang, setLang] = useState<string>(c.language ?? "en");
   const [subject, setSubject] = useState("");
-  const [body, setBody] = useState("");
+  const [letter, setLetter] = useState(() => letterDraft(""));
+  const body = letter.body;
+  const setBody = (change: (body: string) => string) => setLetter((l) => editLetterDraft(l, change(l.body)));
   const [reason, setReason] = useState("");
   const [linkBusy, setLinkBusy] = useState(false);
   const [loadedKey, setLoadedKey] = useState("");
@@ -440,7 +443,7 @@ function LetterDialog({ c, onClose, onSent }: { c: CaseRecord; onClose: () => vo
     const t = templates.find((x) => sameType(x) && x.language === lang) ?? templates.find((x) => sameType(x) && x.language === "en");
     setSubject(mergeTemplate(t?.subject ?? "", values));
     // Keep an already-typed delay reason when the letter type or language is switched.
-    setBody(withDelayReason(mergeTemplate(stripReferral ? withoutAdrReferral(t?.body ?? "", lang).text : stripAckReferral ? withoutAdrReferral(t?.body ?? "", lang, false).text : t?.body ?? "", values), "", reason));
+    setLetter(withDelayReason(letterDraft(mergeTemplate(stripReferral ? withoutAdrReferral(t?.body ?? "", lang).text : stripAckReferral ? withoutAdrReferral(t?.body ?? "", lang, false).text : t?.body ?? "", values)), reason));
     setLoadedKey(key);
   }
   const tpl = templates.find((x) => sameType(x) && x.language === lang);
@@ -519,7 +522,7 @@ function LetterDialog({ c, onClose, onSent }: { c: CaseRecord; onClose: () => vo
           {!adr?.adr_name && isFinal(kind) && <p className="text-sm text-warning">No ADR body is set for this customer's country.</p>}
           {adrScheme(adr?.adr_name) === "fos" && isFinal(kind) && <p className="text-sm text-warning">Enclose the Financial Ombudsman Service consumer leaflet with this final response.</p>}
           <Input aria-label="Letter subject" value={subject} onChange={(e) => setSubject(e.target.value)} />
-          <Textarea aria-label="Letter body" rows={14} value={body} onChange={(e) => setBody(e.target.value)} />
+          <Textarea aria-label="Letter body" rows={14} value={body} onChange={(e) => { const next = e.target.value; setBody(() => next); }} />
           {m.org?.copilot_enabled && c.id && canCheckLetter(m.role, m.user.id, c.assigned_to) && <LetterCheck orgId={orgId} caseId={c.id} kind={(kind === "custom" ? (customType?.name ?? "custom") : kind).slice(0, 40)} language={lang} subject={subject} body={body} />}
           {m.org && (letterFooter(m.org, lang).length
             ? <p className="whitespace-pre-wrap border-t pt-2 text-xs text-muted-foreground"><span className="font-medium">Footer on the PDF and copied text:</span>{"\n"}{letterFooter(m.org, lang).join("\n")}</p>
@@ -527,7 +530,7 @@ function LetterDialog({ c, onClose, onSent }: { c: CaseRecord; onClose: () => vo
           {kind === "holding" && (
             <div className="space-y-1.5">
               <Label htmlFor="letter-delay-reason">Reason for the delay *</Label>
-              <Input id="letter-delay-reason" value={reason} maxLength={1000} onChange={(e) => { const next = e.target.value; setBody((b) => withDelayReason(b, reason, next)); setReason(next); }} />
+              <Input id="letter-delay-reason" value={reason} maxLength={1000} onChange={(e) => { const next = e.target.value; setLetter((l) => withDelayReason(l, next)); setReason(next); }} />
               <p className="text-xs text-muted-foreground">{!c.extended_due || c.extended_due === c.final_due
                 ? <>This rule gives no extra time: the holding response explains the delay, but the final response is still due {formatDate(c.final_due)}.</>
                 : <>Use a holding response only when the delay is caused by exceptional circumstances beyond the firm's control (PSD2 art. 101, FCA DISP 1.6.2AR). Give that reason here; the letter must also state the new deadline, {formatDate(c.extended_due)}.</>}</p>

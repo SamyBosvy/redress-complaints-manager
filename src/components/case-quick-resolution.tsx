@@ -1,5 +1,6 @@
 import { DateTimeInput } from '@/components/date-time-input';
-import { useState } from 'react';
+import { dateEntryErrors } from '@/components/date-input';
+import { useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Zap } from 'lucide-react';
@@ -71,8 +72,19 @@ function Editor({ c, deadline, onClose, onSaved }: { c: C; deadline: string; onC
   const [when, setWhen] = useState(() => toFirmLocal(new Date()));
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
-  const iso = when ? firmLocalToIso(when) : '';
+  const [entryError, setEntryError] = useState('');
+  // While someone is typing, DateTimeInput can temporarily hold a date without a time.
+  // Never pass that incomplete value to the time-zone converter during render.
+  const iso = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(when) ? firmLocalToIso(when) : '';
   const issue = acceptanceIssue(iso, note, c.received_at!, deadline);
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const errors = dateEntryErrors(e.currentTarget);
+    const message = Object.values(errors)[0] ?? '';
+    if (message) { setEntryError(message); return; }
+    setEntryError('');
+    void save();
+  }
   async function save() {
     if (issue) return;
     setBusy(true);
@@ -87,13 +99,15 @@ function Editor({ c, deadline, onClose, onSaved }: { c: C; deadline: string; onC
   return <Dialog open onOpenChange={o => { if (!o && !busy) onClose(); }}>
     <DialogContent>
       <DialogHeader><DialogTitle>Record the customer’s acceptance</DialogTitle></DialogHeader>
-      <div className="space-y-4">
-        <p className="text-sm text-muted-foreground">The acceptance does not need to be in writing, but say how and when the customer accepted. Window ends {formatDay(deadline)}.</p>
-        <AccessibleField label="Accepted on"><DateTimeInput timeLabel="Time accepted" value={when} max={toFirmLocal(new Date())} onChange={setWhen} /></AccessibleField>
-        <AccessibleField label="How the customer accepted"><Textarea value={note} maxLength={1000} rows={3} placeholder="e.g. Called the customer back; she accepted the fee refund on the phone." onChange={e => setNote(e.target.value)} /></AccessibleField>
-        {issue && note.trim().length > 0 && <p className="text-sm text-warning">{issue}</p>}
-      </div>
-      <DialogFooter><Button variant="outline" disabled={busy} onClick={onClose}>Cancel</Button><Button disabled={busy || !!issue} onClick={save}>{busy ? 'Saving…' : 'Record acceptance'}</Button></DialogFooter>
+      <form noValidate onSubmit={submit} className="space-y-4">
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">The acceptance does not need to be in writing, but say how and when the customer accepted. Window ends {formatDay(deadline)}.</p>
+          <AccessibleField label="Accepted on" error={entryError || undefined}><DateTimeInput name="accepted_at" timeLabel="Time accepted" value={when} max={toFirmLocal(new Date())} onChange={value => { setWhen(value); setEntryError(''); }} /></AccessibleField>
+          <AccessibleField label="How the customer accepted"><Textarea value={note} maxLength={1000} rows={3} placeholder="e.g. Called the customer back; she accepted the fee refund on the phone." onChange={e => setNote(e.target.value)} /></AccessibleField>
+          {issue && note.trim().length > 0 && <p className="text-sm text-warning">{issue}</p>}
+        </div>
+        <DialogFooter><Button type="button" variant="outline" disabled={busy} onClick={onClose}>Cancel</Button><Button type="submit" disabled={busy || !!issue}>{busy ? 'Saving…' : 'Record acceptance'}</Button></DialogFooter>
+      </form>
     </DialogContent>
   </Dialog>;
 }

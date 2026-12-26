@@ -1,4 +1,4 @@
-import { DateInput } from '@/components/date-input';
+import { DateInput, dateEntryErrors } from '@/components/date-input';
 import { DateTimeInput } from '@/components/date-time-input';
 import { firmLocalToIso, toFirmLocal } from '@/lib/dates';
 import { AccessibleField } from '@/components/accessible-field';
@@ -115,7 +115,9 @@ function NewComplaint() {
     e.preventDefault();
     if(saved&&triage){setBusy(true);try{await decideTriage(orgId,triage.id,'logged',saved.id);await finish(saved);}catch{toast.error(`Complaint ${saved.reference} is saved. Retry to record the triage link; do not log it again.`);}finally{setBusy(false);}return;}
     const p = schema.safeParse(v);
-    if (!p.success) { show(fieldErrors(p.error.issues)); return; }
+    const entryErrors = dateEntryErrors(form.current);
+    if (!p.success) { show({ ...fieldErrors(p.error.issues), ...entryErrors }); return; }
+    if (Object.keys(entryErrors).length) { show(entryErrors); return; }
     const received = firmLocalToIso(p.data.received_at, m.org!.time_zone);
     if (Date.parse(received) > Date.now() + 60_000) { show({ received_at: "The date received can't be in the future" }); return; }
     const d = p.data;
@@ -160,11 +162,11 @@ function NewComplaint() {
       {saved&&<p role="alert" className="mt-3 text-sm">Complaint {saved.reference} has already been saved. Retry only records its triage link.</p>}
 
       <Section title="Receipt">
-        <F label="Date and time received *" error={errors['received_at']}><DateTimeInput timeLabel="Time received" value={v.received_at} max={toFirmLocal(new Date(), m.org!.time_zone)} onChange={set("received_at")} /></F>
+        <F label="Date and time received *" error={errors['received_at']}><DateTimeInput name="received_at" timeLabel="Time received" value={v.received_at} max={toFirmLocal(new Date(), m.org!.time_zone)} onChange={set("received_at")} /></F>
         <F label="Channel *" error={errors['channel']}><Pick value={v.channel} onChange={set("channel")} options={CHANNELS} /></F>
         <F label="Customer country *" error={errors['country_code']}><Pick value={v.country_code} onChange={set("country_code")} options={countryOpts} /></F>
         <F label="Language"><Pick value={v.language} onChange={set("language")} options={LANGUAGES} /></F>
-        {v.country_code === 'FR' && <F label="Date the customer sent it" error={errors['customer_sent_on']}><DateInput className="tabular" value={v.customer_sent_on} max={v.received_at.slice(0, 10)} onChange={(e) => set("customer_sent_on")(e.target.value)} /><span className="mt-1 block text-xs text-muted-foreground">Postmark date for letters. France: the 2-month answer deadline counts from this date (ACPR 2022-R-01).</span></F>}
+        {v.country_code === 'FR' && <F label="Date the customer sent it" error={errors['customer_sent_on']}><DateInput name="customer_sent_on" className="tabular" value={v.customer_sent_on} max={v.received_at.slice(0, 10)} onChange={(e) => set("customer_sent_on")(e.target.value)} /><span className="mt-1 block text-xs text-muted-foreground">Postmark date for letters. France: the 2-month answer deadline counts from this date (ACPR 2022-R-01).</span></F>}
         {phoneWarning(v.country_code, v.channel) && <p role="note" className="border-l-4 border-warning bg-muted p-3 text-sm sm:col-span-2">{phoneWarning(v.country_code, v.channel)}</p>}
       </Section>
 

@@ -22,6 +22,15 @@ export function displayToIso(text: string): string | null {
 const toDate = (iso?: string) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso ?? ''); return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : undefined; };
 const toIso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
+/** Custom date/time validity must also be checked by forms using noValidate. */
+export function dateEntryErrors(form: HTMLFormElement | null): Record<string, string> {
+  const errors: Record<string, string> = {};
+  form?.querySelectorAll<HTMLInputElement>('input[data-date-entry][name]').forEach(input => {
+    if (!input.disabled && input.validity.customError) errors[input.name] ??= input.validationMessage;
+  });
+  return errors;
+}
+
 type Props = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type' | 'value' | 'onChange' | 'min' | 'max'> & {
   value: string | null | undefined;
   /** Receives an event-shaped object so it drops in where a native date input was used. */
@@ -46,7 +55,7 @@ export function DateInput({ value, onChange, min, max, disabled, required, class
     else if (iso && max && iso > max) el.setCustomValidity(`Choose ${isoToDisplay(max)} or earlier.`);
     else el.setCustomValidity('');
   }
-  useEffect(() => { validity(value ? value : null, text); });
+  useEffect(() => { validity(displayToIso(text), text); });
   function commit(raw: string) {
     setText(raw);
     if (!raw.trim()) { onChange({ target: { value: '' } }); return; }
@@ -55,7 +64,7 @@ export function DateInput({ value, onChange, min, max, disabled, required, class
     if (iso) onChange({ target: { value: iso } });
   }
   return <div className={cn('relative flex items-center', className)}>
-    <input ref={ref} id={own} aria-invalid={invalid || undefined} aria-describedby={invalid ? `${field}-error` : undefined} inputMode="numeric" autoComplete="off" placeholder="dd/mm/yyyy" disabled={disabled} required={required}
+    <input ref={ref} data-date-entry id={own} aria-invalid={invalid || undefined} aria-describedby={invalid ? `${field}-error` : undefined} inputMode="numeric" autoComplete="off" placeholder="dd/mm/yyyy" disabled={disabled} required={required}
       value={text} onChange={e => commit(e.target.value)}
       className="flex h-9 w-full min-w-[9.5rem] rounded-md border border-input bg-transparent px-3 py-1 pr-9 text-sm tabular shadow-xs outline-none transition-[color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive"
       {...rest} />

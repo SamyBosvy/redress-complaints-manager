@@ -31,7 +31,8 @@ describe('APP scam claims (0094)',()=>{
     try{
       const c=await one<{id:string}>("SELECT id FROM public.complaints WHERE org_id=$1 AND country_code='GB' AND status<>'closed' AND NOT vulnerable AND id NOT IN (SELECT complaint_id FROM public.app_scam_claims) ORDER BY reference LIMIT 1",[org]);
       const v=await one<{id:string}>("SELECT a.id FROM public.app_scam_claims a WHERE a.org_id=$1",[org]);
-      const ins=(extra='',vals='')=>db.query(`INSERT INTO public.app_scam_claims(org_id,complaint_id,claimed_on,last_payment_on,amount_lost,excess${extra}) VALUES($1,$2,current_date-10,current_date-11,90000,100${vals}) RETURNING id, due_on, final_due`,[org,c.id]);
+      // 20 days, not 10: with UK bank holidays (Christmas, Easter) 5 business days can take longer than 10 calendar days.
+      const ins=(extra='',vals='')=>db.query(`INSERT INTO public.app_scam_claims(org_id,complaint_id,claimed_on,last_payment_on,amount_lost,excess${extra}) VALUES($1,$2,current_date-20,current_date-21,90000,100${vals}) RETURNING id, due_on, final_due`,[org,c.id]);
       await db.exec('SAVEPOINT a');
       await expect(db.query("UPDATE public.app_scam_claims SET excess=50 WHERE id=$1",[v.id])).rejects.toThrow(/recorded|vulnerable/);
       await db.exec('ROLLBACK TO SAVEPOINT a');

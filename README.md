@@ -19,6 +19,36 @@ I spent four years at Square/Block, ending as EU/UK Complaints Manager. Complain
 
 Most teams handle this with a CRM, spreadsheets and memory. Redress makes the rules part of the system.
 
+![Complaint queue sorted by time left, with overdue, at-risk and paused clocks for customers in several countries](public/screenshots/queue.webp)
+
+*The queue: fictional firm and customers.*
+
+<details>
+<summary><b>More screenshots</b>: a case and the reports page</summary>
+
+![A complaint three business days overdue, with its deadline rule, next step and AI summary panel](public/screenshots/case.webp)
+
+![Reports page with uphold rate, breach rate by month and root causes](public/screenshots/mi.webp)
+
+</details>
+
+## How it works
+
+```mermaid
+flowchart TD
+    A[Customer message or form] --> B[Keyword rules in 14 languages<br/>and AI triage suggestion]
+    B --> C{A person decides}
+    C -->|Ordinary query| D[AI may draft a reply<br/>a person checks and sends it]
+    C -->|Complaint| E[Complaint logged<br/>deadline set by the database]
+    E --> F[Investigation and final response letter]
+    F --> G{A different person approves}
+    G -->|Returned| F
+    G -->|Approved| H[Letter sent, complaint closed]
+    E & F & G & H --> L[(Append-only audit log)]
+```
+
+In words: a person decides whether a message is a complaint, the database sets the deadline, a second person approves the final response, and every step lands in a log nobody can edit.
+
 ## Key decisions
 
 - **Rules live in the database, not the screen.** Status changes, letters, QA approval, ombudsman escalation and closure are checked by PostgreSQL triggers. The app cannot skip a step even if someone calls the API directly. For example, a complaint cannot be acknowledged without a recorded acknowledgement letter, or closed without a root cause, an outcome and a final letter that names the ombudsman.
@@ -40,6 +70,15 @@ The demo had to be public without becoming a risk:
 - **A guided tour** for each role and a role switcher in the demo banner.
 
 ## What it does
+
+- **Intake and triage:** a two-minute complaint form, a public form in 14 languages, and an AI copilot that flags likely complaints and quotes why
+- **Deadlines:** the right clock per country and product, with public holidays for 32 countries
+- **Case handling:** queues, letters from templates, ombudsman escalations and a Next step button that only offers allowed moves
+- **Quality:** a second person approves every final response, and closed cases are sampled
+- **Reporting:** uphold rate, breaches and root causes, a board report and regulatory packs
+
+<details>
+<summary><b>Full feature list</b></summary>
 
 **Intake and triage**
 - A two-minute New complaint form, plus a branded public complaint form for each firm in 14 languages, with per-language privacy notices and a receipt
@@ -90,6 +129,8 @@ The demo had to be public without becoming a risk:
 - Email verification, TOTP two-factor authentication with recovery codes, device and session management, and idle sign-out
 - No analytics or third-party trackers, and fonts are bundled locally
 
+</details>
+
 ## SQL
 
 [`sql/queries/`](sql/queries/) holds eight read-only PostgreSQL queries for complaints MI: volumes, uphold rate, PSD2 deadline compliance, open-queue ageing, root-cause Pareto, redress per currency, vulnerable-customer outcomes and ombudsman overturn rate. Each one is checked against seeded data in `src/test/sql-queries.test.ts`. The MI views behind the Reports page live in migration `0050_mi_views.sql` and are tested against the full demo seed in `src/test/mi-views-database.test.ts`.
@@ -107,10 +148,14 @@ Org Admin, Team Lead, Complaints Manager, QA Reviewer and Read-only (Compliance/
 
 ## Testing
 
-- Over 1,400 tests with Vitest, run in both UTC and Australia/Sydney time so date handling can't hide a time-zone bug
+- Over 1,500 automated tests with Vitest, run on GitHub on every change to `main`. Date handling is tested in both UTC and Australia/Sydney time so it can't hide a time-zone bug
 - The security and workflow rules are tested against real PostgreSQL running in memory (PGlite). `src/test/full-schema.ts` loads every migration over stand-ins for Supabase's auth and storage, so features like the demo seed are tested end to end against the real triggers.
 
-## Status
+## How I built this
+
+I designed Redress from the complaints work I ran: the workflow, the controls and what the AI is never allowed to do. I built it with [Lovable](https://lovable.dev), an AI app builder, so many commits show Lovable's bot as the author. The engineering rules every change has to follow are in [`AGENTS.md`](AGENTS.md).
+
+## Status and limits
 
 Redress is a portfolio project, not a commercial product, and it does not take customers. Not built yet: a sending domain for email (invitations, daily digest, sign-in emails), an API and webhooks, and native-speaker review of the translations. The EU is replacing PSD2 with a new Payment Services Regulation (PSR) and PSD3: the Council adopted its position in October 2026 and Parliament approved both texts at second reading on 15 December 2026, which completes adoption. They enter into force 20 days after publication in the Official Journal, and most PSR rules apply 21 months later (around late 2028). Deadline rules are data (rule sets with a legal basis), not code, so they can follow the new text when it applies.
 
